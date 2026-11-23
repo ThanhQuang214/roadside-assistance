@@ -1,75 +1,59 @@
-# Tóm tắt Tiến độ Dự án (Sau Tuần 2) – Ngữ cảnh Tạo Slide Báo cáo
+# Tiến độ dự án sau Tuần 3 – ngữ cảnh báo cáo tiến độ lần 1
 
-Tài liệu này tóm gọn trạng thái thực tế trên nhánh `main` (đã hoàn thành **Tuần 1 + Tuần 2** theo `kehoach.md`), dành cho agent khác đọc để tổng hợp **slide báo cáo tiến độ lần đầu** (tập trung vào kiến trúc, tech stack, thiết kế cốt lõi, luồng đã chạy và các tài liệu có sẵn).
+**Đề tài:** Hệ thống hỗ trợ sự cố xe trên đường · **Môn học:** Thiết kế và Xây dựng Phần mềm (IT4490) · **Nhóm:** 4 thành viên M1–M4.
 
----
+**Mốc đối chiếu:** nhánh `main`, commit `f0aeb65`, chứa `7522811` (Tuần 3), `6de5316` (dữ liệu demo) và `f1df317` (địa chỉ, quy tắc đánh giá). Đây là ảnh chụp tại thời điểm rà soát; kiểm tra lại Git và chạy kiểm thử trước khi báo cáo. Tài liệu này phục vụ chuẩn bị báo cáo lần đầu cho giảng viên, không phải bằng chứng rằng mọi tính năng đã được nghiệm thu thực tế.
 
-## 1. Mức độ hoàn thành so với `kehoach.md`
+Theo [kế hoạch](../kehoach.md), báo cáo lần 1 ban đầu dự kiến sau giai đoạn thiết kế khung và trước khi code. Hiện mã nguồn đã tiến tới Tuần 3, vì vậy cần nói rõ đây là **báo cáo lần đầu được chuẩn bị tại mốc sau Tuần 3**, không diễn đạt như báo cáo đúng thời điểm kết thúc giai đoạn 0.
 
-* **Đã hoàn thành & kiểm thử trên `main`:**
-  * **Tuần 1 (Nền tảng & Danh mục):** Khởi tạo repo, khóa 3 file contract, cài đặt `State Pattern` & `Strategy Pattern`, hoàn thiện module Xác thực & phân quyền 3 vai trò (`USER`, `COMPANY`, `ADMIN`), Quản lý công ty & Admin thẩm định, bộ UI Kit & Bản đồ dùng chung.
-  * **Tuần 2 (Luồng nghiệp vụ lõi End-to-End):** Hoàn thiện `MapsSubsystem` (OSRM) + Matching Engine, luồng Người gặp sự cố (gửi yêu cầu → ghép nối → theo dõi polling 5s → hủy đơn) và luồng Công ty (tiếp nhận → ETA → xử lý → hoàn tất + ghi thanh toán).
-* **Chưa triển khai (thuộc Tuần 3–4):** AI phân loại sự cố (`S1` Python/FastAPI – hiện `/api/ai/classify` trả `503` để chạy luồng fallback chọn tay), Đánh giá (`UC06`), Chat (`UC07`), Thống kê & Kiểm duyệt Admin (`UC11–UC12`), Cẩm nang sự cố.
+## 1. Tiến độ theo kế hoạch
 
----
+| Giai đoạn / phụ trách | Sản phẩm đã có trong mã nguồn và thiết kế | Cần hoàn thiện |
+|---|---|---|
+| Tuần 1 | Kiến trúc, hợp đồng, State/Strategy; đăng ký, đăng nhập, phân quyền; quản lý công ty, dịch vụ, phương tiện, duyệt đối tác; UI kit và bản đồ. | Rà lại sơ đồ và ảnh giao diện với bản chạy thực tế. |
+| Tuần 2 | Ghép nối công ty, ETA qua OSRM và dự phòng; tạo/theo dõi/hủy đơn; công ty tiếp nhận, điều phối, hoàn tất, ghi thanh toán. | Xác nhận lại toàn bộ kịch bản E2E trên bản chạy. |
+| Tuần 3 – M1 | AISubsystem tách qua interface, dịch vụ Python TF-IDF + Logistic Regression, dữ liệu 420 câu bán tổng hợp; phân loại loại sự cố, mức khẩn cấp và gợi ý dịch vụ. Có báo cáo thử nghiệm LR/SVM. | Làm rõ kết quả đánh giá và tập kiểm thử cuối độc lập; kiểm tra AI thật với dữ liệu mới và nhánh dịch vụ lỗi. |
+| Tuần 3 – M2 | Đánh giá 1–5 sao, nhận xét sau đơn hoàn tất; điểm trung bình tính lại theo đánh giá hiển thị. Đơn vẫn được đánh dấu đã đánh giá sau khi Admin xóa nội dung. | Kiểm thử người dùng–công ty–admin xuyên suốt; cập nhật tài liệu thiết kế cho quy tắc xóa. |
+| Tuần 3 – M3 | Dashboard thống kê trạng thái, tỷ lệ hoàn thành, tần suất dịch vụ; ẩn/hiện/xóa đánh giá và tính lại điểm. | Làm rõ định nghĩa “tỷ lệ phản hồi” trong đề bài trước khi bổ sung; kiểm thử nghiệp vụ và cập nhật thiết kế. |
+| Tuần 3 – M4 | Chat theo đơn với polling, lịch sử tin; cẩm nang theo sự cố; sơ đồ và đặc tả giao diện tuần 3. | Sửa khả năng tin hiển thị sai thứ tự khi phản hồi chồng nhau; cập nhật sơ đồ chuyển màn hình và ảnh thực tế. |
 
-## 2. Tech Stack & Kiến trúc tổng quát (Dùng cho Slide Kiến trúc / Công nghệ)
+**Bổ sung đã có:** `npm run seed:demo` tạo dữ liệu cho ba vai trò và các trạng thái đơn; khi chọn tọa độ ở màn tạo đơn, hệ thống tra địa chỉ gần đúng và cho phép sửa hoặc nhập tay. Cần Internet cho dịch vụ tra địa chỉ; xem [README](../README.md) về cấu hình và giới hạn sử dụng.
 
-| Thành phần | Công nghệ đã chọn | Ghi chú triển khai |
-| :--- | :--- | :--- |
-| **Ngôn ngữ** | TypeScript (Full-stack) | Kiểu dữ liệu dùng chung giữa API và UI |
-| **Backend** | Node.js ≥ 22.18 + Express 5 | Chạy `.ts` trực tiếp; kiến trúc 3 tầng theo lát cắt dọc (Vertical Slicing) |
-| **CSDL** | SQLite (`node:sqlite`) | File `data/app.db` tự tạo từ `docs/contracts/schema.sql` (11 bảng) |
-| **Frontend** | React 19 + Vite + React Router + Tailwind CSS v4 | Mobile-first cho Người dùng (`390px`), Desktop cho Công ty & Admin (`1440px`) |
-| **Bản đồ (S2)** | Leaflet + `react-leaflet` + OpenStreetMap + OSRM | OSRM Table API tính quãng đường/ETA; lỗi/quá 3s tự fallback đường chim bay |
-| **Xác thực & Upload** | JWT + `bcryptjs` + `multer` | Phân quyền 3 vai trò; upload ảnh/giấy phép ≤ 5 MB |
-| **Thời gian thực** | Polling 5 giây/lần (`usePolling`) | Dừng polling khi tab ẩn hoặc đơn đã kết thúc |
+## 2. Bài toán, phạm vi và luồng minh họa
 
-**Quy chuẩn thiết kế & chống xung đột:**
-* **Single Source of Truth (`docs/contracts/`):** `schema.sql`, `api-contract.md` (v1.1), `design-tokens.css` (không viết mã màu hex cứng trong UI).
-* **Tổ chức module (`src/`):** `auth/` (M2), `company-management/` (M3), `matching-ai/` (M1), `rescue-request/` (M2+M3), `shared/` (`state/`, `strategy/`, `ui/`, `db.ts`, `http.ts`).
+- **Tác nhân:** người gặp sự cố, công ty cứu hộ, quản trị viên; hai hệ thống ngoài theo mô hình thiết kế là dịch vụ AI và hệ thống bản đồ/GPS. Tra địa chỉ hiện còn dùng Nominatim/OpenStreetMap; cần thể hiện rõ trong sơ đồ nếu trình bày chi tiết tích hợp.
+- **Luồng chính:** người dùng chọn vị trí và mô tả → AI gợi ý loại sự cố, mức khẩn cấp, dịch vụ → hệ thống tìm công ty phù hợp → gửi đơn → công ty tiếp nhận, phản hồi ETA, xử lý và hoàn tất → khách đánh giá; hai bên có thể chat trong lúc đơn còn hoạt động.
+- **Admin:** duyệt công ty, xem thống kê, ẩn/hiện/xóa đánh giá. Cẩm nang là nội dung tĩnh hướng dẫn tự xử lý, không phải trợ lý AI hội thoại.
+- **Ngoại lệ:** không có AI thì tự chọn dịch vụ; OSRM lỗi thì ETA dùng ước tính dự phòng; tra địa chỉ thất bại thì nhập tay. Trạng thái đơn và chat dùng polling, không phải cập nhật tức thời qua WebSocket.
 
----
+## 3. Kiến trúc và quyết định thiết kế
 
-## 3. Các Design Patterns & Cách xử lý cốt lõi (Dùng cho Slide Thiết kế)
+| Thành phần | Triển khai |
+|---|---|
+| Giao diện | React 19, Vite, TypeScript, React Router, Tailwind CSS; Leaflet/OpenStreetMap. |
+| Backend và dữ liệu | Node.js ≥ 22.18, Express 5, SQLite `node:sqlite`; JWT, bcrypt, upload bằng multer. Schema hiện có 12 bảng, bao gồm bảng chỉ lưu mã đơn có đánh giá đã xóa. |
+| AI | Python `http.server`, scikit-learn; mô hình loại sự cố và mức khẩn cấp độc lập, không phải FastAPI hay LLM. |
+| Thiết kế | Phân tích BCE; module theo lát cắt nghiệp vụ; hợp đồng trong `docs/contracts/`. `RescueRequestContext` dùng State cho vòng đời; Strategy cho xếp hạng/ETA; `IMapsSubsystem` và `IAiSubsystem` tách tích hợp ngoài. |
+| Đồng thời và toàn vẹn | Cập nhật trạng thái có điều kiện để xử lý xung đột; server kiểm tra quyền và tính lại giá/khoảng cách; cập nhật đánh giá và điểm trong transaction. |
+| Đồng bộ | Trạng thái đơn polling 5 giây; chat 3 giây khi đơn hoạt động. |
 
-1. **State Pattern (`src/shared/state/`):** Quản lý vòng đời `RescueRequest` (`Pending` → `Accepted` → `InProgress` → `Completed` / `Cancelled` / `Rejected`). Chuyển trạng thái kèm optimistic lock (`WHERE status = expectedStatus`) để chống xung đột khi User hủy cùng lúc Công ty nhận (trả HTTP `409`).
-2. **Strategy Pattern (`src/shared/strategy/`):**
-   * `IMatchingStrategy`: Xếp hạng công ty theo 3 chiến lược (`nearest`, `rating`, `weighted`).
-   * `IEtaEstimator`: Hoán đổi giữa `MapsEtaEstimator` (OSRM, `ceil(10 + phút lái × 1.5)`) và `AverageSpeedEtaEstimator` (đường chim bay khi offline/lỗi).
-3. **Subsystem Interface (`src/matching-ai/maps-subsystem.ts`):** `IMapsSubsystem` tách biệt Actor ngoài S2 (OSRM), dễ thay nhà cung cấp bản đồ mà không sửa controller.
-4. **Validation & Error Handling thống nhất:** Mọi lỗi API trả cùng cấu trúc `{ error: { code, message, details: { field } } }`, hàm validate dùng chung giữa Backend và Frontend để báo lỗi đúng từng ô nhập.
+## 4. AI: dữ liệu, đầu vào, đầu ra và giới hạn
 
----
+Ví dụ đầu vào: “Xe máy bị thủng lốp sau, không thể đi tiếp”. Đầu ra gồm nhãn sự cố, mức khẩn cấp, độ tin cậy của **nhãn sự cố**; backend ánh xạ nhãn sang loại dịch vụ gợi ý. Người dùng có thể chọn dịch vụ khác. AI hiện xử lý văn bản, chưa xử lý ảnh hoặc hội thoại.
 
-## 4. Các màn hình & Luồng đã chạy thực tế (Dùng cho Slide Demo / Tiến độ)
+Theo [metrics.md](../ai-service/metrics.md), phép đánh giá Logistic Regression huấn luyện trên 420 câu bán tổng hợp và thử 98 câu viết tay cho accuracy 0,898 ở cả loại sự cố và mức khẩn cấp; macro-F1 lần lượt 0,895 và 0,875. **Không trình bày đây là độ chính xác thực tế đã được xác nhận:** tập viết tay đã được dùng trong quá trình điều chỉnh dữ liệu, và `serve.py` huấn luyện mô hình phục vụ trên cả hai tập. Cần tập kiểm thử cuối mới, độc lập và đánh giá lại cấu hình phục vụ.
 
-* **Xác thực & Tài khoản (M2):** `/login` (A-01), `/register` (A-02, chọn vị trí trạm + upload giấy phép), `/account` (A-03).
-* **Công ty & Admin (M3):** `/company` (C-01: hồ sơ, dịch vụ, phương tiện), `/admin` (AD-01: duyệt/từ chối hồ sơ công ty kèm bản đồ & xem giấy phép).
-* **Luồng cứu hộ End-to-End (M1 + M2 + M3 + M4):**
-  * Người gặp sự cố: `/` (S01) → `/requests/new` (S02 nhập sự cố + GPS, S03 chọn công ty theo bán kính/chiến lược) → `/requests/:id` (S04 theo dõi trạng thái + bản đồ + hủy đơn).
-  * Công ty cứu hộ: `/company/dispatch` (C-02: nhận đơn + ETA, bắt đầu xử lý, hoàn tất + ghi thanh toán).
-* **UI Kit dùng chung (M4):** `/ui-kit` (hiển thị toàn bộ component chuẩn hóa theo `design-tokens.css` và bản đồ `LocationPicker` / `MarkersMap`).
+## 5. Bằng chứng kiểm thử và các điểm chưa xác nhận
 
----
+- Lần kiểm tra trước các thay đổi địa chỉ/đánh giá: `npm test` đạt 35/35, `npm run test:ui` đạt 18/18 và `npm run typecheck` đạt. Đây là **kết quả lịch sử**, không coi là kết quả mới nhất của commit hiện tại.
+- Sau sửa quy tắc xóa đánh giá: bộ test API liên quan đạt 5/5 và typecheck đạt. Sau thêm tra địa chỉ: test API tra địa chỉ đạt 1/1, bộ test UI luồng liên quan đạt 6/6 và typecheck đạt; các test tra địa chỉ dùng dịch vụ giả lập.
+- Chưa xác nhận trong lượt rà soát này: chạy lại toàn bộ test/build trên commit hiện tại, AI Python thật, tra địa chỉ với dịch vụ thật và E2E thủ công đầy đủ. Không ghi chúng là đã pass trong slide khi chưa có kết quả mới.
+- Còn lỗi đã nhận diện: AI lỗi có thể giữ dịch vụ lựa chọn từ lượt phân tích trước; phản hồi chat chồng nhau có thể làm tin hiển thị sai thứ tự. Các đánh giá đã xóa trước khi có cơ chế lưu dấu không thể khôi phục lịch sử chỉ từ dữ liệu hiện tại.
 
-## 5. Chỉ số kiểm chứng kỹ thuật hiện tại
+## 6. Nguồn cho người chuẩn bị slide
 
-* `npm run typecheck` (`tsc --noEmit`): **Pass**
-* `npm test` (`node --test`, API & Pattern): **30/30 pass**
-* `npx vitest run` (UI & Polling): **14/14 pass** (3 test files)
-* `npm run build` (`vite build`): **Pass**
-
----
-
-## 6. Bản đồ tài liệu chi tiết để trích xuất sơ đồ cho Slide
-
-Agent tạo slide **không cần đọc code**, chỉ cần mở các file sau nếu cần lấy sơ đồ Mermaid (Class, Sequence, State, Screen Transition) hoặc bảng đặc tả:
-
-* **Kiến trúc tổng thể, State Pattern, Strategy Pattern, Entity Class Diagram:** `docs/design/M1-tuan1-kien-truc.md`
-* **MapsSubsystem & luồng ghép nối:** `docs/design/M1-tuan2-ghep-noi-maps.md`
-* **Sequence & UI Spec (Auth, Tạo/Hủy yêu cầu):** `docs/design/M2-tuan1-xac-thuc.md`, `docs/design/M2-tuan2-yeu-cau-cuu-ho.md`
-* **Sequence & UI Spec (Quản lý công ty, Duyệt, Điều phối):** `docs/design/M3-tuan1-cong-ty-admin.md`, `docs/design/M3-tuan2-dieu-phoi.md`
-* **Sơ đồ chuyển màn hình, UI Kit & Quy chuẩn giao diện:** `docs/design/M4-tuan1-ui-kit.md`, `docs/design/M4-tuan2-ghep-noi-ui.md`
-* **Hợp đồng dữ liệu & API:** `docs/contracts/schema.sql`, `docs/contracts/api-contract.md`, `docs/contracts/design-tokens.css`
-
+- Đề tài: [topic.pdf](topic.pdf); phân công và mốc: [kehoach.md](../kehoach.md); hướng trình bày: [kế hoạch slide](review-slide-bao-cao-lan-1.md).
+- Kiến trúc, State/Strategy: [M1 Tuần 1](design/M1-tuan1-kien-truc.md); Maps/ghép nối: [M1 Tuần 2](design/M1-tuan2-ghep-noi-maps.md); AI: [M1 Tuần 3](design/M1-tuan3-ai-phan-loai.md).
+- Yêu cầu/công ty/điều phối: [M2 Tuần 2](design/M2-tuan2-yeu-cau-cuu-ho.md), [M3 Tuần 2](design/M3-tuan2-dieu-phoi.md); đánh giá: [M2 Tuần 3](design/M2-tuan3-danh-gia.md).
+- Thống kê/kiểm duyệt: [M3 Tuần 3](design/M3-tuan3-thong-ke-kiem-duyet.md); chat/cẩm nang và chuyển màn hình: [M4 Tuần 3](design/M4-tuan3-chat-cam-nang.md).
+- Hợp đồng: [schema.sql](contracts/schema.sql), [api-contract.md](contracts/api-contract.md), [design-tokens.css](contracts/design-tokens.css). Các sơ đồ tuần 3 cần đối chiếu lại với thay đổi sau commit `7522811` trước khi đưa vào báo cáo.
