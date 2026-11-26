@@ -60,7 +60,7 @@ Khi vẽ tổng quan, ưu tiên quan hệ có ý nghĩa với mục tiêu. Ở U
 | A3 | Đại diện công ty cứu hộ, COMPANY | UC07–09 và UC15. A3 báo giá, có thể rút khi chờ duyệt và xác nhận nhận đủ sau cứu hộ. [Hồ sơ](../../src/company-management/company.api.ts) cho phép xem của mình. [Điều phối](../../src/rescue-request/rescue-dispatch.api.ts) yêu cầu đã duyệt và đúng đơn. | Chờ duyệt vẫn đăng nhập được. Trạng thái duyệt giới hạn thao tác, chưa tạo một vai trò nghiệp vụ mới. |
 | A4 | Quản trị viên, ADMIN | UC10–UC12 và [UC13 – Quản lý tài khoản người dùng](../../src/company-management/admin.api.ts). | A4 không tham gia trò chuyện theo đơn. Tài khoản bị khóa là đối tượng bị quản lý, chưa có bằng chứng về một cuộc trao đổi trực tiếp trong thao tác khóa. |
 
-Kiểm tra A0 chỉ có liên kết trực tiếp với UC02 và UC13 liên kết với A4. Nếu gán UC13 cho A0 thì A2 và A3 cũng thừa hưởng thao tác quản trị, trái với quyền trong API. [Form đăng ký](../../src/auth/RegisterPage.tsx) dòng 60–62 tự đăng nhập sau khi đăng ký. Đó là một lời gọi có thật, cần xem đặc tả UC01 trước khi quyết định có tái sử dụng toàn bộ hành vi UC02 bằng `include` hay không.
+Kiểm tra A0 chỉ có liên kết trực tiếp với UC02 và UC13 liên kết với A4. Nếu gán UC13 cho A0 thì A2 và A3 cũng thừa hưởng thao tác quản trị, trái với quyền trong API. [Form đăng ký](../../src/auth/RegisterPage.tsx) dòng 60–62 tự đăng nhập sau khi đăng ký. Đây là một bước của UC01. Xem [quyết định về quan hệ giữa các UC](use-case.md#5-những-mối-nối-dễ-suy-diễn-sai).
 
 ## 5. Phạm vi và điểm cần đồng bộ
 

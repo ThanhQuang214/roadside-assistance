@@ -1,0 +1,112 @@
+@startuml hoat-dong-cuu-ho
+' R02 · Một đơn, từ khi tìm được gói hợp lệ đến khi kết thúc.
+' Hai quyết định trong làn ứng dụng xét thao tác hợp lệ đầu tiên.
+' Khi chưa có phản hồi, đơn tiếp tục chờ. Chi tiết xem R05, R06, R07.
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide stereotype
+<style>
+activityDiagram {
+  .waiting {
+    BackgroundColor #FFF3CD
+  }
+  .closed {
+    BackgroundColor #FCE5E2
+  }
+  .paid {
+    BackgroundColor #D5F1E5
+  }
+}
+</style>
+skinparam dpi 144
+skinparam ArrowColor #35566D
+skinparam ArrowFontColor #1E415A
+skinparam ArrowFontSize 15
+skinparam ActivityBorderColor #40617B
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityFontColor #132E43
+skinparam ActivityFontSize 17
+skinparam ActivityDiamondFontSize 16
+skinparam ActivityDiamondBackgroundColor #FFF3CD
+skinparam ActivityDiamondBorderColor #947233
+skinparam ActivityDiamondFontColor #332B19
+skinparam SwimlaneBorderColor #98B0BF
+skinparam SwimlaneTitleBackgroundColor #DCECF4
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneTitleFontSize 18
+skinparam defaultTextAlignment center
+|#F7FAFC|A2 · Người gặp sự cố|
+|#EEF5F9|Ứng dụng web|
+|#F7FAFC|A3 · Công ty cứu hộ|
+|A2 · Người gặp sự cố|
+start
+:Cung cấp thông tin\nsự cố;
+|Ứng dụng web|
+:Đề xuất công ty\nvà gói phù hợp;
+|A2 · Người gặp sự cố|
+:Chọn công ty và gói,\ngửi yêu cầu;
+|Ứng dụng web|
+:Tạo đơn và chờ\nphản hồi đầu tiên;
+if (Ai phản hồi trước?) then ([Khách])
+  |A2 · Người gặp sự cố|
+  :Xác nhận hủy\nkèm lý do;
+  |Ứng dụng web|
+  :Hủy đơn; <<closed>>
+  stop
+else ([Công ty])
+  |A3 · Công ty cứu hộ|
+  if (Có thể cứu hộ?) then ([Không])
+    :Từ chối đơn\nkèm lý do;
+    |Ứng dụng web|
+    :Ghi nhận\nđơn bị từ chối; <<closed>>
+    stop
+  else ([Có])
+    |A3 · Công ty cứu hộ|
+    :Báo tổng giá\nvà thời gian\ndự kiến đến;
+  endif
+endif
+|Ứng dụng web|
+:Hiển thị báo giá\nvà chờ phản hồi;
+if (Ai phản hồi trước?) then ([Khách])
+  |A2 · Người gặp sự cố|
+  if (Khách duyệt giá?) then ([Không])
+    if (Khách chọn?) then ([Hủy])
+      :Xác nhận hủy\nkèm lý do;
+    else ([Từ chối giá])
+      :Từ chối\nbáo giá;
+    endif
+    |Ứng dụng web|
+    :Hủy đơn; <<closed>>
+    stop
+  else ([Có])
+    |A2 · Người gặp sự cố|
+    :Duyệt\ntổng giá;
+  endif
+else ([Công ty])
+  |A3 · Công ty cứu hộ|
+  :Rút báo giá\nkèm lý do;
+  |Ứng dụng web|
+  :Ghi nhận\nđơn bị từ chối; <<closed>>
+  stop
+endif
+|Ứng dụng web|
+:Tiếp nhận đơn\nvà cố định giá;
+|A3 · Công ty cứu hộ|
+:Bắt đầu cứu hộ;
+:Thực hiện dịch vụ và\nbáo đã xử lý xong;
+|Ứng dụng web|
+:Chuyển sang\nchờ thanh toán; <<waiting>>
+|A2 · Người gặp sự cố|
+:Thanh toán ngoài\nứng dụng;
+if (Khách báo đã trả trước?) then ([Có])
+  :Báo đã trả tiền;
+  |Ứng dụng web|
+  :Ghi nhận thông báo,\nchờ công ty xác nhận;
+else ([Không])
+endif
+|A3 · Công ty cứu hộ|
+:Xác nhận đã\nnhận đủ tiền;
+|Ứng dụng web|
+:Ghi nhận đã thanh toán\nvà hoàn tất đơn; <<paid>>
+stop
+@enduml

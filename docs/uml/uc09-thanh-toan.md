@@ -81,7 +81,7 @@ Ví dụ gói niêm yết 150.000 đồng và phụ phí đêm 30.000 đồng. N
 |---|---|---|
 | Pending, chưa báo giá | A3 gửi một tổng giá gồm phụ phí đã thông báo và thời gian dự kiến đến (ETA) | Pending, hiển thị “Chờ khách duyệt giá”. Chưa được bắt đầu. |
 | Chờ khách duyệt | A2 đồng ý đúng báo giá còn hiệu lực của đơn | Lưu tổng giá được duyệt, người duyệt và thời điểm. Chuyển Accepted. A3 có thể bắt đầu. |
-| Chờ khách duyệt | A2 từ chối giá | Kết thúc đơn theo UC05, Cancelled với lý do không đồng ý giá. Khách có thể tìm đơn vị khác. |
+| Chờ khách duyệt | A2 từ chối giá | [UC09, nhánh 4b](uc09.md) kết thúc đơn ở Cancelled với lý do “Không đồng ý giá”. Khách có thể tìm đơn vị khác. |
 | Chờ khách duyệt | A2 chưa phản hồi | Giữ Pending, không tự duyệt hoặc tự hủy theo thời gian. |
 | Chờ khách duyệt | A3 rút đề nghị và nêu lý do | Rejected. Báo giá hết hiệu lực. A2 có thể tìm công ty khác. |
 | Pending, chưa báo giá | A3 từ chối kèm lý do hoặc A2 hủy | Rejected nếu A3 từ chối, Cancelled nếu A2 hủy. Không được gửi hoặc duyệt giá cho đơn đã kết thúc. |

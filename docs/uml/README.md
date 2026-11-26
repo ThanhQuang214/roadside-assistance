@@ -1,22 +1,61 @@
 # Nền kiểm tra sơ đồ IT4490
 
-**Quyết định sau `f12d6b4`.** UC09 đưa đơn sang Chờ thanh toán sau khi xử lý xong. Chỉ khi A3 xác nhận đã nhận đủ tiền ở UC15 thì đơn mới hoàn tất. Mốc `f12d6b4` còn dùng luồng hoàn tất trước thanh toán. Chưa có kết luận duyệt nội dung hay đủ số lượng để nộp. Ưu tiên bài 02 bản `-new`. Đã chốt biên ứng dụng web React và Node.js, S1 là dịch vụ AI ngoài biên do nhóm xây dựng, S2 gộp bản đồ và định vị ở mức tổng quan. Các quan hệ giữa các Use Case, đặc tả chi tiết và quy tắc của những loại sơ đồ khác vẫn đang được thảo luận.
+**Mốc đối chiếu `c46d90f`.** UC09 đưa đơn sang Chờ thanh toán sau khi xử lý xong. Chỉ khi A3 xác nhận đã nhận đủ tiền ở UC15 thì đơn mới hoàn tất. Luồng này đã triển khai ở `a91f82b`. Chưa có kết luận duyệt nội dung hay đủ số lượng để nộp. Ưu tiên bài 02 bản `-new`. Đã chốt biên ứng dụng web React và Node.js, S1 là dịch vụ AI ngoài biên do nhóm xây dựng, S2 gộp bản đồ và định vị ở mức tổng quan. Đang thử quy tắc đặc tả UC-04 trên UC09.
 
 **[Danh mục 15 UC đã chốt](use-case.md)** gồm UC13 quản lý tài khoản người dùng, UC14 tìm dịch vụ cứu hộ phù hợp và UC15 xác nhận thanh toán cứu hộ bên cạnh 12 mã tuần 4. UC08 giữ ba luồng. A3 báo giá và A2 duyệt trong UC09. Bỏ nút “Đã nhận dịch vụ”. UC06 tự chọn sau khi đơn hoàn tất. A0 là actor cha trừu tượng của A2, A3 và A4, dùng chung UC02. A1 độc lập ở UC01.
 
-**Phạm vi bản làm việc** gồm hình tổng quan, vòng đời một đơn và trạng thái thanh toán. Khi có khác biệt, dùng [đặc tả UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán) và [điều kiện khóa trong UC13](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có). Hình báo cáo cũ vẫn có luồng nhận đơn trực tiếp và nhập tiền, cần rà trước khi dùng.
+**Phạm vi bản làm việc** gồm hình tổng quan, [quy trình cứu hộ ba làn](hoat-dong-cuu-ho.puml), vòng đời một đơn và trạng thái thanh toán. Khi có khác biệt, dùng [đặc tả UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán) và [điều kiện khóa trong UC13](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có). Hình báo cáo cũ vẫn có luồng nhận đơn trực tiếp và nhập tiền, cần rà trước khi dùng.
 
 - [Phạm vi theo hai mẫu và hiện trạng từng nhóm hình](pham-vi.md)
 - [Danh mục nguồn và các quy tắc cần chốt](quy-tac.md)
 - [Biên hệ thống, vai trò A0–A4 và ca thử S1/S2](tac-nhan.md)
-- [Bản làm việc của sơ đồ tổng quan 15 UC](tong-quan-use-case.puml). Hình thể hiện liên kết tác nhân và kế thừa A0. Chưa duyệt quan hệ giữa các UC. S2 nối UC14 theo phần ước tính tuyến khi tìm dịch vụ. Các đường ẩn trong nguồn chỉ điều khiển bố cục.
+- [Bản làm việc của sơ đồ tổng quan 15 UC](tong-quan-use-case.puml). Hình thể hiện liên kết tác nhân và kế thừa A0. Quan hệ duy nhất giữa các UC là UC05 `«extend»` UC04 tại điểm “Xem đơn ở trạng thái Pending”. S2 nối UC14 theo phần ước tính tuyến khi tìm dịch vụ. Các đường ẩn trong nguồn chỉ điều khiển bố cục.
 - [Mục tiêu từng UC, nhóm CRUD và cách kiểm tra các quan hệ](use-case.md)
 - [Rà soát 13 mục tiêu ban đầu và các quyết định sau rà soát](ra-soat-use-case.md)
-- [Bộ tình huống thử UC09](uc09.md)
+- [Đặc tả thử nghiệm UC09 và các ca kiểm tra](uc09.md)
 - [Đặc tả thanh toán](uc09-thanh-toan.md) và [vòng đời đơn UC09 và UC15](duyet-gia-cuu-ho.puml) cùng [ba trạng thái UC15](xac-nhan-thanh-toan.puml). [Sơ đồ cũ tại b271abe](uc09-thanh-toan.puml) dùng để đối chiếu.
 - [Kiểm kê và thử dựng bằng Node.js](../../scripts/uml-check.mjs)
 
-## Chạy tại gốc dự án
+## Vẽ và bàn giao bằng Astah
+
+Khi tạo hoặc sửa sơ đồ, cập nhật [dự án Astah chung](astah/roadside-assistance.asta) và [ảnh xuất](exports/) trong cùng lượt. Mỗi sơ đồ mang mã R trong tên để tìm được ngay khi mở Astah UML. Bản đầu có [R21 · Thanh toán](exports/R21-UC15.png) ở mức thử nghiệm. Các nguồn PlantUML đã có vẫn dùng để phân tích và đối chiếu.
+
+1. Mở bản mới nhất, kiểm tra thay đổi bằng tay trước khi sửa. Chỉ một người ghi vào file chung tại một thời điểm. Khi tự động hóa, làm trên bản sao và giữ nguyên các hình ngoài phạm vi. Tránh tạo lại cả dự án từ đầu.
+2. Dùng các đối tượng và liên kết UML chỉnh sửa được. Nếu phiên bản Astah hoặc API hạn chế một loại hình, nêu rõ phần còn thiếu và thống nhất phương án trước khi duyệt. Ảnh dán vào khung vẽ không đáp ứng yêu cầu kéo thả.
+3. Lưu, mở lại, kiểm tra nhãn, đường nối, màu và vị trí. Xuất PNG hoặc SVG từ đúng sơ đồ trong bản đã lưu. Sau khi kéo thả hoặc sửa chữ, xuất lại ảnh. Kiểm tra ở cỡ chèn thật và cập nhật [bảng bàn giao](pham-vi.md#bàn-giao-uml-và-báo-cáo) với mã hình, nguồn, ảnh và tình trạng duyệt. Chỉ đưa file dự án và ảnh cần thiết vào Git, bỏ qua file khóa và bản sao lưu.
+
+### Đặt màu khi vẽ tay trong Astah UML
+
+**Custom IT4490** là bộ màu nền mặc định cho phần tử vẽ mới trong [dự án chung](astah/roadside-assistance.asta). Cấu hình mặc định của ứng dụng thuộc từng tài khoản Windows.
+
+| Muốn làm gì | Thao tác |
+|---|---|
+| Vẽ một hình riêng hoặc tạo dự án với màu đã chọn | Mở [Custom](astah/IT4490-Custom.asta) hoặc [Eggshell](astah/IT4490-Eggshell.asta) bằng `File → Open`, sau đó `Save As` sang tên mới trước khi vẽ. Cả hai file trống. Cách này giữ nguyên mặc định cá nhân. |
+| Đổi mặc định lâu dài cho `File → New` | Lưu và đóng Astah UML, nhấp đúp [Chon-mau.cmd](astah/Chon-mau.cmd) trong File Explorer. Chọn `1` Custom hoặc `2` Eggshell, mở lại Astah. Chọn `0` để thoát mà không thay đổi. |
+| Đổi mặc định vẽ mới của dự án cũ | Sau khi chọn bộ màu cá nhân, chọn nút gốc dự án, kiểm tra `Project Setting` và đồng bộ từ thiết lập hệ thống vào dự án. Xem kỹ các mục khác trước khi đồng bộ. Lưu lại file. |
+| Tùy chỉnh riêng một vài ô | Dùng `Set Color` trên thanh công cụ. Tắt `Apply to Created Elements` khi muốn trở lại màu mặc định theo loại. |
+
+Hai bộ màu áp dụng theo dự án cho các phần tử tạo sau đó. Các đối tượng đã vẽ giữ nguyên màu. Khi thử trên Astah UML 11, API tạo dự án từ template lấy màu của ứng dụng. Mở trực tiếp hai file trống giữ đúng màu từng file dù ứng dụng đang dùng bộ còn lại.
+
+Bộ chọn chạy trên Windows với Node.js của dự án. Giữ [palette.mjs](astah/palette.mjs) cùng thư mục với file CMD. Trước khi đổi, công cụ sao lưu `%USERPROFILE%\.astah\uml\JudeU.properties` cạnh file gốc với hậu tố thời gian và `.bak`. Công cụ đặt màu nền theo loại, năm vị trí stereotype có sẵn và tắt ghi đè màu nền từ thanh công cụ. Eggshell khôi phục màu nền chuẩn của Astah UML 11 cho các mục này. Không đưa file cấu hình cá nhân hoặc bản sao lưu vào Git.
+
+**Màu theo nghiệp vụ, chữ và đường nối** được đặt riêng trên hình. Ví dụ, khi vẽ tay, chọn các trạng thái chờ, hoàn tất, hủy và đổi màu bằng thanh công cụ. Giữ nhãn rõ ràng để đọc được cả khi in đen trắng.
+
+| Thành phần | HEX gợi ý | RGB |
+|---|---|---|
+| Use Case | `#EEF6FB` | 238, 246, 251 |
+| State, Class, Lifeline | `#EDF5FA` | 237, 245, 250 |
+| Package, Partition | `#DCECF4` | 220, 236, 244 |
+| Action | `#FFFFFF` | 255, 255, 255 |
+| Decision, chờ xử lý | `#FFF3CD` | 255, 243, 205 |
+| Hoàn tất | `#DBF4E8` | 219, 244, 232 |
+| Hủy, từ chối | `#FCE5E2` | 252, 229, 226 |
+| Chữ | `#132E43` | 19, 46, 67 |
+| Đường nối | `#244860` | 36, 72, 96 |
+
+Tham khảo [chọn màu và thứ tự ưu tiên](https://astah.net/support/astah-pro/user-guide/diagram-editor/), [thiết lập cá nhân của Astah UML](https://astah.net/support/astah-uml/faqs/), [khả năng chỉnh sửa theo loại sơ đồ](https://astah.net/support/astah-api/) và [xuất ảnh](https://astah.net/support/astah-pro/user-guide/command-line-tools/).
+
+## Kiểm tra kho PlantUML cũ tại gốc dự án
 
 ```powershell
 node scripts/uml-check.mjs
@@ -53,4 +92,4 @@ node scripts/uml-check.mjs --render
 - [Software Architect](https://github.com/msitarzewski/agency-agents/blob/main/engineering/engineering-software-architect.md) gợi ý xem lại biên, trách nhiệm, chiều phụ thuộc. Ví dụ kiểm tra lớp giao tiếp AI thuộc Node và dịch vụ S1 Python ở hai phía của biên ứng dụng web.
 - [Reality Checker](https://github.com/msitarzewski/agency-agents/blob/main/testing/testing-reality-checker.md) gợi ý yêu cầu bằng chứng và thử đường đi thực tế. Áp dụng bằng cách tìm phản ví dụ như nhận đơn sau khi khách đã hủy.
 
-Hai vai trò này thiên về kiến trúc và nghiệm thu phần mềm. Không dùng các yêu cầu riêng về C4, ảnh giao diện hoặc phát hành sản phẩm để chấm UML. Chưa cài agent, chưa thay đổi cấu hình Codex toàn máy. Công cụ dựng hình ở đây là PlantUML.
+Hai vai trò này thiên về kiến trúc và nghiệm thu phần mềm. Không dùng các yêu cầu riêng về C4, ảnh giao diện hoặc phát hành sản phẩm để chấm UML. Chưa cài agent, chưa thay đổi cấu hình Codex toàn máy.

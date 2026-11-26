@@ -1,5 +1,44 @@
 # Đối chiếu phạm vi sơ đồ
 
+## Bàn giao UML và báo cáo
+
+**Cách dùng.** Đọc các dòng liên quan đến phần sắp viết và mở nguồn ở cột cuối. Bảng này chỉ ghi điều cần lưu ý khi viết, chọn hình hoặc bảo vệ. Chi tiết nghiệp vụ nằm trong đặc tả được liên kết. Mốc đối chiếu code là `c46d90f`. Các nguồn UML có thể còn thay đổi trong checkout.
+
+- **Phía UML** duy trì mỗi lưu ý ở một dòng. Giữ mã khi sửa, tăng số sau `v` khi đổi nội dung, trạng thái hoặc phiên bản hình. Thay nội dung cũ tại chỗ. Lịch sử đã commit nằm trong Git.
+- **Phía báo cáo** ghi các mã và phiên bản đã đối chiếu cùng vị trí trong bản thảo tại nơi theo dõi tiến độ báo cáo. Dòng mới, thiếu vị trí hoặc khác phiên bản cần rà lại. Khi chưa có bản thảo, chỉ xác nhận đã đọc. Nếu có mâu thuẫn với đặc tả, mã hay mẫu, nêu mã và điểm lệch trước khi khẳng định.
+- **Đã chốt** áp dụng cho nội dung. **Cần rà** là việc còn mở. **Chưa dùng hình** cảnh báo về ảnh cũ hoặc chưa duyệt. Chỉ ghi **Hình đã duyệt** khi có liên kết đến đúng ảnh, nguồn và mốc duyệt. Một quyết định đã chốt không tự duyệt ảnh đi kèm.
+
+| Mã | Phần cần đọc | Trạng thái | Điều cần thể hiện hoặc tránh | Căn cứ |
+|---|---|---|---|---|
+| BIEN v1 | Phạm vi, kiến trúc | Đã chốt | Biên tổng quan là ứng dụng web React và Node.js. S1 ở ngoài biên dù nhóm xây dựng dịch vụ AI. S2 gộp bản đồ và định vị. Khi mô tả thiết kế, tách nguồn theo kịch bản. | [Tác nhân](tac-nhan.md) |
+| UC-TQ v1 | Tổng quan, bảo vệ | Đã chốt | 15 UC. Quan hệ duy nhất giữa các UC là UC05 `«extend»` UC04 khi chủ đơn yêu cầu hủy lúc xem đơn Pending, kể cả đang chờ duyệt giá. Không áp dụng cho Chờ thanh toán. | [Điểm mở rộng](use-case.md#6-điểm-mở-rộng-của-uc04) |
+| UC-CHIA v1 | Đặc tả, bảo vệ | Đã chốt | UC14 trả các lựa chọn hoặc kết quả rỗng. UC03 tạo mã đơn khi gửi thành công. UC08 giữ ba luồng riêng về gói và giá, phương tiện, hồ sơ và phạm vi. Công ty có thể chỉ thực hiện một luồng. | [Mục tiêu và luồng](use-case.md) |
+| UC-HUY v2 | Đặc tả UC05 và UC09 | Đã chốt | R05 mô tả chủ đơn chủ động nêu lý do và hủy ở cả hai bước Pending (UC05). R06 mô tả khách từ chối báo giá, hệ thống ghi “Không đồng ý giá” (UC09, nhánh 4b). Cả hai kết thúc ở Cancelled. Không thêm quan hệ giữa UC05 và UC09. | [Điểm mở rộng](use-case.md#6-điểm-mở-rộng-của-uc04), [nhánh 4b](uc09.md), [đối chiếu trạng thái](uc09-thanh-toan.md) |
+| DON v1 | Trình tự, trạng thái, UI, demo | Đã chốt | UC09 dừng ở AwaitingPayment. Khách báo đã trả vẫn chờ. Công ty xác nhận đã nhận đủ thì Paid và Completed cùng lúc, kể cả khi khách chưa báo. Bỏ bước “Đã nhận dịch vụ”. UC06 tùy chọn sau Completed. | [Đặc tả mục 4](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán), [State](../../src/shared/state/rescue-request-state.ts) |
+| QUAN-TRI v1 | Quản trị, thống kê, kiểm thử | Đã chốt | UC13 chặn khóa công ty còn đơn mở, gồm cả AwaitingPayment. UC12 tính tỷ lệ hoàn thành trên các đơn đã kết thúc. Không gọi chỉ số này là tỷ lệ phản hồi. | [Quản trị](../../src/company-management/admin.api.ts), [trạng thái mở](../../src/rescue-request/rescue-validation.ts) |
+| ASTAH v2 | Nguồn hình, báo cáo và demo | Đã chốt | Dự án chung dùng Custom IT4490 cho phần tử mới. Chọn riêng màu theo nghiệp vụ. Mỗi lần tạo hoặc sửa sơ đồ, lưu đối tượng chỉnh sửa được trong dự án Astah chung và xuất ảnh từ chính bản đã lưu. Đối chiếu bằng mã R và phiên bản. Nếu còn thiếu bản chỉnh sửa được, ghi rõ và giữ trạng thái chưa duyệt. | [Quy trình và bộ màu](README.md#vẽ-và-bàn-giao-bằng-astah), [dự án Astah](astah/roadside-assistance.asta), [ảnh](exports/) |
+| HINH-UC v3 | R01, R20, R21 | Chưa dùng hình | R01 đã rà 15 UC và điểm mở rộng, hình tuần 4 chỉ có 12 UC. R01 và R20 mới có bản PlantUML. R21 có bản thử trong Astah và PNG xuất từ cùng file. Cần đối chiếu R20 và R21 với R06 và R07, kiểm tra bản in A4 trước khi duyệt. | [R01](tong-quan-use-case.puml), [R20](duyet-gia-cuu-ho.puml), [R21 đối chiếu](xac-nhan-thanh-toan.puml), [Astah](astah/roadside-assistance.asta), [PNG R21](exports/R21-UC15.png) |
+| HINH-HD v1 | R02, quy trình cứu hộ | Chưa dùng hình | Bản thử theo một đơn, giả định tìm thấy gói còn hiệu lực khi gửi. Trong mỗi bước Pending, xét thao tác hợp lệ đầu tiên. Chưa có phản hồi thì tiếp tục chờ. Xem R04 và R03 cho kết quả rỗng và gói hết hiệu lực, R05–R07 cho xung đột và xác nhận tiền. Cần kiểm tra cỡ chữ A4. | [Activity ba làn](hoat-dong-cuu-ho.puml), [ACT-01](quy-tac.md) |
+| HINH-09 v1 | Sequence, lớp, ERD, UI | Chưa dùng hình | Bộ ảnh cũ có luồng nhận đơn trực tiếp và nhập tiền. Rà các nhánh từ chối, vai trò A2 duyệt giá, mốc hoàn tất và dữ liệu thanh toán trước khi dùng. | [Sequence cũ](../report/diagrams/seq-uc09-dieu-phoi.puml), [đối chiếu UC09](uc09.md), [schema](../contracts/schema.sql) |
+| GIOI-HAN v1 | Đối chiếu đề bài, bảo vệ | Cần rà | Phân biệt cẩm nang tĩnh với tư vấn cộng đồng, quản lý danh sách xe với phân công xe và nhân viên cho đơn. Tránh tuyên bố đã bao phủ toàn bộ đề bài khi chưa có bằng chứng. | [Đối chiếu phạm vi](ra-soat-use-case.md#4-mục-tiêu-hỗ-trợ-và-yêu-cầu-chưa-được-chứng-minh) |
+
+## Thứ tự rà sơ đồ
+
+Mã R theo kế hoạch của 03. Có 14 hình ưu tiên (P1) và 8 hình rà sau (P2) trong thân bài dự kiến. Số lượng có thể thay đổi theo giá trị giải thích của từng hình. Tình trạng duyệt xem bảng trên.
+
+| Đợt | Hình và nguồn xuất phát | Điều cần kiểm tra |
+|---|---|---|
+| 1 · P1 | R01, R02, R20, R21 trong [bộ nguồn UML](./) | Đối chiếu mục tiêu, bên quyết định và kết quả của từng nhánh trên cùng một đơn. Hình hoạt động giải thích ai làm gì, hình trạng thái giải thích lúc nào đơn hoặc thanh toán đổi trạng thái. |
+| 2 · P1 | R06 thay [trình tự UC09 cũ](../report/diagrams/seq-uc09-dieu-phoi.puml), R07 dựng mới theo [UC15](uc09-thanh-toan.md), R05 theo [UC04 và UC05](use-case.md#6-điểm-mở-rộng-của-uc04) | Dùng UC09 làm ca thử. Phân biệt hành động, điều kiện và phản hồi khi đơn đã đổi. Nối UC09 với UC15 tại Chờ thanh toán. Rà hai thứ tự xác nhận. |
+| 3 · P1 | R04 tách từ [tìm dịch vụ](../report/diagrams/seq-matching-maps.puml), R03 theo [gửi yêu cầu](../design/M2-tuan2-yeu-cau-cuu-ho.md), R09 rà [lớp phân tích](../report/diagrams/class-analysis-tong-the.puml) | Tìm kiếm không tạo đơn. So R03 và R05 với hình trong bản thảo. Xác định đối tượng giao tiếp, điều khiển và thực thể (BCE) từ các trình tự rồi tổng hợp R09. |
+| 4 · P1 | R10 [kiến trúc](../report/diagrams/arch-tong-the.puml), R18 [State](../report/diagrams/class-state-pattern.puml), R19 [Strategy](../report/diagrams/class-strategy-pattern.puml), R22 [ERD](../report/diagrams/erd.puml) | Kiểm tra biên web, trách nhiệm từng lớp khi chuyển trạng thái và xếp hạng. Đối chiếu dữ liệu giá, thanh toán, hoàn tất và đánh giá với [schema](../contracts/schema.sql) và [migration](../../db/migrations/). |
+| 5 · P2 | R08 đánh giá, R11 gói, R12–R14 chuyển màn hình, R15–R16 giao diện AI và bản đồ, R17 lớp thiết kế từ [kho hình cũ](../report/diagrams/) | Đối chiếu quyền đánh giá, phụ thuộc module, điều hướng thật của ba vai trò, dữ liệu qua biên hệ thống và ánh xạ từ R09. Rà lại R09 khi thêm R08. |
+| Phụ lục | R23 [UC08](../report/diagrams/seq-uc08-quan-ly-dich-vu.puml), R24 [UC10](../report/diagrams/seq-uc10-tham-dinh.puml), R25 Communication | Chọn luồng đại diện UC08. Chỉ giữ R25 nếu làm rõ phân công trách nhiệm hơn R06 trên cùng kịch bản. |
+
+Giữ nguồn chỉnh sửa được cho ba cụm có thể trích sang khung 16:9 sau này gồm R10, R04 cùng R19, R20 cùng R21.
+
+## Đối chiếu hai mẫu báo cáo
+
 Hai bài trong thư mục cục bộ `docs/mau-bao-cao/` cho thấy cách các nhóm trình bày. Chưa có thang điểm IT4490 quy định số hình hoặc yêu cầu mỗi UC phải có đủ mọi loại hình. Đối chiếu dựa vào mục lục, tiêu đề trong nội dung, các hình đính kèm và một số hình xem trực tiếp. Số mục bên dưới là của từng mẫu.
 
 - **A** là `Báo cáo cuối kỳ ITSS IT4945 - Nhóm 02 (1).docx`, nhóm làm ứng dụng học từ vựng. Mã môn trên tên tệp khác IT4490.
@@ -9,7 +48,7 @@ Hai bài trong thư mục cục bộ `docs/mau-bao-cao/` cho thấy cách các n
 |---|---|---|---|
 | Actor, Use Case tổng quan, đặc tả | 2.2–2.3 | 3.2.1–3.2.2, 3.3 | Hình 1 tuần 4 có 12 UC. Sau rà soát đã thêm UC13 cho A4, UC14 cho A2 và UC15 cho A2, A3. [Biên ứng dụng web và S1/S2 đã chốt](tac-nhan.md). Đã có [nguồn tổng quan 15 UC](tong-quan-use-case.puml) dựng mới, chưa thay thế ảnh tuần 4. |
 | Phân rã Use Case | Không thấy mục riêng ở 2.2 | 3.2.3 | Kế hoạch nhóm có danh mục theo actor. Chỉ tách khi giúp đọc được mục tiêu và quan hệ. Tránh sao chép cách chia CRUD từ B. |
-| Activity và quy trình | 2.4, có nhiều hình theo UC | 3.2.4, có hình quy trình phân làn | Chưa nhận diện được nguồn Activity UML chuyên biệt trong hai kho sơ đồ. Ưu tiên thảo luận luồng khách gửi → công ty nhận hoặc từ chối → xử lý → chờ thanh toán → hoàn tất, cùng nhánh khách hủy trước khi nhận. |
+| Activity và quy trình | 2.4, có nhiều hình theo UC | 3.2.4, có hình quy trình phân làn | Hai kho cũ chưa có nguồn Activity UML chuyên biệt được nhận diện. Đã bổ sung [bản thử R02](hoat-dong-cuu-ho.puml) cho khách, ứng dụng và công ty. |
 | BCE, Sequence, lớp phân tích | 3.1–3.3, có tổng hợp và hình theo UC | 4.1–4.6, độ chi tiết thay đổi theo UC | Có lớp phân tích tổng thể và các nguồn trình tự bên dưới. Rà xem vai trò, trách nhiệm và nhánh của sáu UC trọng tâm đã được thể hiện ở đúng mức chưa. |
 | Communication | Chưa thấy mục riêng | Có ở 4.1, 4.2 và 4.6 | Chưa thấy nguồn riêng. Có thể thử cùng một kịch bản UC09 sau khi thống nhất sequence. Chưa có căn cứ nhân ra 12 bộ. |
 | Kiến trúc, lớp thiết kế | 3.3, 4.1 | Chương 4 triển khai theo UC, 5.2 chia lớp theo nhóm chức năng | Có kiến trúc, gói, lớp tổng thể, hai subsystem và hai mẫu thiết kế. Kiểm tra ánh xạ lớp phân tích sang module thực tế. |
@@ -17,6 +56,8 @@ Hai bài trong thư mục cục bộ `docs/mau-bao-cao/` cho thấy cách các n
 | Chuyển màn hình | 5.3 | 5.1.3.3 | Ba hình A2, A3, A4. Cần kiểm tra màn hình dùng chung, khách và AD-04 trước khi xác nhận bao phủ. |
 
 ## Kho nguồn
+
+22 hình cũ và 22 hình dự kiến cho thân bài khác nhau về thành phần. Ví dụ, kho cũ có trình tự nhắn tin nhưng thiếu Activity R02 và trình tự thanh toán R07.
 
 [PlantUML](../report/diagrams/) có 22 cặp nguồn và PNG, hai include. Git ghi nhận ThanhQuang214 trong ba commit `130d9bd` (sequence, lớp phân tích), `df8c55a` (kiến trúc và thiết kế), `ec576f5` (chuyển màn hình). Gồm 9 sequence, 6 hình lớp, 3 hình chuyển màn hình, 1 kiến trúc, 1 gói, 1 ERD, 1 máy trạng thái.
 

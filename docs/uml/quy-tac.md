@@ -1,6 +1,6 @@
 # Quy tắc để thảo luận
 
-**Đã chốt UC-01 và UC-02 cho dự án.** Các nhóm khác là dự thảo. Ưu tiên bản 02 `-new` theo lựa chọn của người dùng. Khi nguồn bất đồng, giữ lại cả hai cách diễn giải và ghi nội dung cần quyết định.
+**Đã chốt UC-01, UC-02 và UC-03 cho dự án.** Các nhóm khác là dự thảo. Ưu tiên bản 02 `-new` theo lựa chọn của người dùng. Khi nguồn bất đồng, giữ lại cả hai cách diễn giải và ghi nội dung cần quyết định.
 
 ## Căn cứ theo loại câu hỏi
 
@@ -22,7 +22,9 @@
 
 ### Hai phiên bản bài 02
 
-Bản UC+ có 27 trang, bản UC có 19. UC+ tr. 6–8 nêu riêng dấu hiệu phân rã chức năng và CRUD. Bản UC tr. 6–9 đi vào quan hệ, không có phần CRUD riêng tương ứng. UC+ tr. 12–14 minh họa điểm gọi, điểm mở rộng và điều kiện chi tiết hơn UC tr. 8, 11–12. Hai bản thống nhất hướng `include` và `extend` trong ví dụ đặt hàng. UC tr. 9 s. 33 nhắc rõ sơ đồ UC không mô tả thứ tự thời gian.
+Bản UC+ có 27 trang, bản UC có 19. UC+ tr. 6–8 nêu riêng dấu hiệu phân rã chức năng và CRUD. Bản UC tr. 6–9 đi vào quan hệ, không có phần CRUD riêng tương ứng.
+
+Hai bản thống nhất chiều mũi tên, giới hạn số quan hệ và việc không biểu diễn thứ tự thời gian (UC+ s. 49, 54, 62 và UC s. 30, 31, 33). UC+ s. 49 gạch liên kết trực tiếp giữa khách và ca thanh toán trong ví dụ đặt hàng. S. 58 phân biệt ca có mục tiêu độc lập với hành vi được tách ra chỉ để dùng bên trong ca khác. S. 76–79 minh họa cách ghi điểm gọi, điểm mở rộng và bước tiếp tục. Áp dụng các phép thử này theo quy ước môn học. Trong dự án, UC15 có thể được khởi tạo ở lượt khác sau khi UC09 đã kết thúc xử lý.
 
 Ngay trong UC+, s. 30 giới hạn việc loại bỏ CRUD ở thao tác quản lý dữ liệu không đem lại giá trị riêng, còn s. 31 viết gọn thành bỏ CRUD. Áp dụng cả hai slide để xét giá trị nghiệp vụ và giữ UC08 ở một mục tiêu tổng quan. Mẫu B §3.2.3 phân rã CRUD nên cần xem lại trước khi dùng làm mẫu.
 
@@ -41,13 +43,14 @@ Có 29 prompt có mã, dòng 31 trống và hai mẫu không mã đặt ở cộ
 
 ## Trạng thái quy tắc
 
-**Đã chốt UC-01 về biên và cấu trúc actor, UC-02 về tách mục tiêu và [danh mục 15 UC](use-case.md).** Chưa chốt UC-03 và các nhóm sau. Khi duyệt, ghi mã, phạm vi, nguồn, điều kiện, ca đạt, ca sai, cách kiểm, ngoại lệ và quyết định. Không quy lỗi ngoài phạm vi của hình.
+**Đã chốt UC-01 về biên và cấu trúc actor, UC-02 về tách mục tiêu và [danh mục 15 UC](use-case.md).** Đã chốt UC-03 cho hình tổng quan. Từ UC-04 là các quy tắc đang thử nghiệm. Khi duyệt, ghi mã, phạm vi, nguồn, điều kiện, ca đạt, ca sai, cách kiểm, ngoại lệ và quyết định. Không quy lỗi ngoài phạm vi của hình.
 
 | Mã và phạm vi | Căn cứ | Kiểm tra và ví dụ | Ngoại lệ hoặc câu hỏi |
 |---|---|---|---|
 | UC-01 · actor | UC+ tr. 3 s. 10–12, tr. 25 s. 102, W2-01, D32, quyết định của người dùng | Tổng quan xét ứng dụng web React và Node.js. Giữ S1 là dịch vụ AI ngoài biên do nhóm xây dựng. S2 là vai trò chung về bản đồ và định vị. | [Tách nguồn S2 khi đặc tả và thiết kế. A2, A3, A4 kế thừa A0. A1 độc lập](tac-nhan.md). |
 | UC-02 · mục tiêu | UC+ tr. 5–8 s. 20–31, W2-02, quyết định của người dùng | Chỉ tách UC độc lập khi actor có mục tiêu riêng và kết quả cụ thể, quan sát được, có giá trị nghiệp vụ. Để các bước trung gian trong luồng. | [UC08 có ba luồng. UC13 thuộc A4. Giữ mã UC01–UC12](use-case.md). |
-| UC-03 · quan hệ | UC+ tr. 12–14 s. 49–59, tr. 19 s. 76–79, UC tr. 8–9, W2-03 | `include` đi từ ca cơ sở tới ca được gọi. `extend` đi từ ca mở rộng về ca cơ sở. Chỉ rõ điểm gọi hoặc mở rộng, điều kiện nếu có. Generalization đòi hỏi con thay thế được cha. | [Phân biệt tiền điều kiện, điều hướng và quan hệ giữa các UC](use-case.md#5-những-mối-nối-dễ-suy-diễn-sai). |
+| UC-03 · quan hệ | UC+ tr. 12–15 s. 49–62, tr. 19 s. 76–79, UC tr. 8–9, W2-03 | `include` đi từ ca cơ sở tới ca được gọi. `extend` đi từ ca mở rộng về ca cơ sở. Chỉ rõ điểm gọi hoặc mở rộng, điều kiện nếu có. Generalization đòi hỏi con thay thế được cha. | [UC05 mở rộng UC04](use-case.md#6-điểm-mở-rộng-của-uc04) khi chủ đơn đang xem đơn Pending và yêu cầu hủy. Các cặp khác xem mục 5. |
+| UC-04 · đặc tả (dự thảo) | UC+ tr. 16–20 s. 65–75, 82, W2-04 | Nêu mục tiêu, tác nhân, điều kiện, luồng thành công và kết quả. Mỗi nhánh chỉ rõ bước rẽ, điều kiện, xử lý, nơi tiếp tục hoặc kết thúc. Viết theo tương tác nghiệp vụ. | [Ca thử UC09](uc09.md#đặc-tả-thử-nghiệm). Nhánh 3a kết thúc ở Bị từ chối. Nếu sau đó vẫn đi đến bước 5, mô hình sai. |
 | BCE-01 · phân tích | AD tr. 3 s. 11–12, tr. 6 s. 21, tr. 7 s. 26, W3-01 | Xét một boundary mỗi cặp actor–UC. Kiểm tra ai giao tiếp, ai điều phối, ai giữ dữ liệu. Bỏ qua boundary để control giao tiếp thẳng với actor ngoài cần xem lại ở mức BCE. | Một control là điểm khởi đầu. UC đơn giản có thể không cần, UC phức tạp có thể cần nhiều. Xét riêng interface thiết kế. |
 | SEQ-01 · truy vết | AD tr. 7–8, tr. 12 s. 45, IF tr. 13, W3-03, D33 | Một bước báo giá có thể cần kiểm tra ETA, tổng giá và phản hồi. Chỉ chuyển sang Accepted khi A2 duyệt. Mỗi thông điệp phải giải thích được qua bước hoặc trách nhiệm. | Tách thao tác nội bộ chi tiết khỏi đặc tả của actor. Không yêu cầu số bước bằng số mũi tên. |
 | SEQ-02 · nhánh | AD tr. 10 s. 37–39, tr. 12 s. 45, IBM, W3-03/04 | Liệt kê đường đi. Nhận và từ chối cùng một đơn là hai lựa chọn loại trừ. `opt` sau nhận cho phép thực hiện cả hai. | Tách theo scenario hoặc dùng `alt` với phần tiếp theo có điều kiện đúng. So cùng phạm vi khi đối chiếu Communication. |

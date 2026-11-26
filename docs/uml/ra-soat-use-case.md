@@ -105,4 +105,4 @@ Chạy riêng [6 kiểm thử công ty và thẩm định](../../src/company-man
 2. Đã thống nhất **UC08 – Quản lý hồ sơ và năng lực cứu hộ** với ba luồng và **UC09 – Tiếp nhận và xử lý yêu cầu cứu hộ**. Đã chốt [quy tắc chốt giá và hoàn tất đơn](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán). UC09 đưa đơn sang chờ thanh toán. UC15 hoàn tất đơn khi công ty xác nhận đã nhận đủ. Bỏ bước xác nhận dịch vụ riêng. UC06 tùy chọn sau khi đơn hoàn tất. Không tách UC16.
 3. Danh mục tổng quan dừng ở UC15. Cẩm nang thuộc nhóm hỗ trợ ngoài hình tổng quan.
 
-Các yêu cầu còn thiếu ở mục 4 cần quyết định nghiệp vụ riêng. Chưa chốt quan hệ giữa các UC.
+Các yêu cầu còn thiếu ở mục 4 cần quyết định nghiệp vụ riêng. Đã chốt duy nhất [UC05 `«extend»` UC04](use-case.md#6-điểm-mở-rộng-của-uc04) trên hình tổng quan.

@@ -3,7 +3,7 @@ left to right direction
 skinparam defaultFontName Arial
 skinparam shadowing false
 skinparam dpi 105
-skinparam nodesep 13
+skinparam nodesep 19
 skinparam ranksep 120
 skinparam ArrowColor #37526C
 skinparam UsecaseBorderColor #3D6780
@@ -31,7 +31,7 @@ rectangle "Ứng dụng web hỗ trợ sự cố xe trên đường" {
   usecase "UC09 · Tiếp nhận và xử lý yêu cầu cứu hộ" as UC09
   usecase "UC15 · Xác nhận thanh toán cứu hộ" as UC15
   usecase "UC07 · Trao đổi tin nhắn theo đơn" as UC07
-  usecase "UC04 · Theo dõi yêu cầu cứu hộ" as UC04
+  usecase "UC04 · Theo dõi yêu cầu cứu hộ\n--\n**Điểm mở rộng**\nXem đơn ở trạng thái Pending" as UC04
   usecase "UC05 · Hủy yêu cầu cứu hộ" as UC05
   usecase "UC06 · Đánh giá chất lượng dịch vụ" as UC06
   usecase "UC14 · Tìm dịch vụ cứu hộ phù hợp" as UC14
@@ -55,11 +55,11 @@ A3 -- UC07
 A2 -- UC09
 A2 -- UC15
 A2 -- UC07
-A2 -- UC04
-A2 -- UC05
 A2 -- UC06
 A2 -- UC14
 A2 -- UC03
+A2 -- UC04
+A2 -- UC05
 UC14 -- S2
 UC03 -- S2
 UC03 -- S1
@@ -73,9 +73,11 @@ UC13 -[hidden]right- UC08
 UC08 -[hidden]right- UC09
 UC09 -[hidden]right- UC15
 UC15 -[hidden]right- UC07
-UC07 -[hidden]right- UC04
-UC04 -[hidden]right- UC05
-UC05 -[hidden]right- UC06
+UC07 -[hidden]right- UC06
 UC06 -[hidden]right- UC14
 UC14 -[hidden]right- UC03
+UC03 -[hidden]right- UC04
+' UC05 mở rộng UC04 khi A2 yêu cầu hủy trong lúc xem đơn Pending.
+' Khoảng trắng đặt nhãn cạnh nét đứt.
+UC05 .left.> UC04 : <U+2003><U+2003><U+2003><U+2003><U+2003><U+2003><U+2003><<extend>>
 @enduml
