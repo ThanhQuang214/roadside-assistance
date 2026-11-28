@@ -18,7 +18,7 @@
 
 ## Vẽ và bàn giao bằng Astah
 
-Khi tạo hoặc sửa sơ đồ, cập nhật [dự án Astah chung](astah/roadside-assistance.asta) và [ảnh xuất](exports/) trong cùng lượt. Mỗi sơ đồ mang mã R trong tên để tìm được ngay khi mở Astah UML. Bản đầu có [R21 · Thanh toán](exports/R21-UC15.png) ở mức thử nghiệm. Các nguồn PlantUML đã có vẫn dùng để phân tích và đối chiếu.
+Khi tạo hoặc sửa sơ đồ, cập nhật [dự án Astah chung](astah/roadside-assistance.asta) và [ảnh xuất](exports/) trong cùng lượt. Mỗi sơ đồ mang mã R trong tên để tìm được ngay khi mở Astah UML. Xem [trạng thái và việc tiếp theo](pham-vi.md#bàn-giao-uml-và-báo-cáo) trước khi chọn hình. Các nguồn PlantUML đã có vẫn dùng để phân tích và đối chiếu.
 
 1. Mở bản mới nhất, kiểm tra thay đổi bằng tay trước khi sửa. Chỉ một người ghi vào file chung tại một thời điểm. Khi tự động hóa, làm trên bản sao và giữ nguyên các hình ngoài phạm vi. Tránh tạo lại cả dự án từ đầu.
 2. Dùng các đối tượng và liên kết UML chỉnh sửa được. Nếu phiên bản Astah hoặc API hạn chế một loại hình, nêu rõ phần còn thiếu và thống nhất phương án trước khi duyệt. Ảnh dán vào khung vẽ không đáp ứng yêu cầu kéo thả.

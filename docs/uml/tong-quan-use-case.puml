@@ -31,7 +31,7 @@ rectangle "Ứng dụng web hỗ trợ sự cố xe trên đường" {
   usecase "UC09 · Tiếp nhận và xử lý yêu cầu cứu hộ" as UC09
   usecase "UC15 · Xác nhận thanh toán cứu hộ" as UC15
   usecase "UC07 · Trao đổi tin nhắn theo đơn" as UC07
-  usecase "UC04 · Theo dõi yêu cầu cứu hộ\n--\n**Điểm mở rộng**\nXem đơn ở trạng thái Pending" as UC04
+  usecase "UC04 · Theo dõi yêu cầu cứu hộ" as UC04
   usecase "UC05 · Hủy yêu cầu cứu hộ" as UC05
   usecase "UC06 · Đánh giá chất lượng dịch vụ" as UC06
   usecase "UC14 · Tìm dịch vụ cứu hộ phù hợp" as UC14

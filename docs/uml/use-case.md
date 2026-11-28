@@ -96,6 +96,8 @@ Căn cứ bài 02 bản ưu tiên tr. 9, 12–15, 19–20, slide 36–37, 49–6
 
 **Điểm mở rộng “Xem đơn ở trạng thái Pending”.** Sau khi hệ thống cung cấp trạng thái, nếu đơn còn chờ công ty phản hồi hoặc chờ khách duyệt giá và A2 yêu cầu hủy, thực hiện UC05. Đơn Chờ thanh toán (AwaitingPayment) không thỏa điều kiện này.
 
+Trên R01, ô UC04 chỉ hiện mã và tên. Giữ mũi tên UC05 `«extend»` UC04. Khi cần tra cứu trong Astah, xem phần `Definition` của UC04 và của quan hệ mở rộng.
+
 | Nhánh UC05 | Kết quả khi trở về UC04 |
 |---|---|
 | A2 nêu lý do và xác nhận hủy. Hệ thống kiểm tra quyền và đơn vẫn Pending. | Ghi lý do, hiển thị Đã hủy (Cancelled). Kết thúc theo dõi tiến độ. |
