@@ -191,8 +191,10 @@ classDiagram
 ```
 
 Quyết định thiết kế:
-- S02 và S03 là **một component hai bước** → "Quay lại" và lỗi gửi đơn không làm mất dữ liệu (UC03-7.1); URL vẫn là `/requests/new`.
-- Server **không tin số client gửi**: tự tính lại `distanceKm` (MapsSubsystem) và `estimatedPrice` (giá niêm yết của gói), kiểm tra gói còn `isActive` và công ty còn `Approved` tại thời điểm gửi.
+- S02 và S03 dùng chung form hai bước. Tạo mới từ `/requests/new` bắt đầu ở S02. Quay lại và lỗi gửi đơn giữ dữ liệu đã nhập (UC03-7.1).
+- Từ S04, “Tìm đơn vị cứu hộ khác” mở `/requests/new?from=<mã đơn>`. Đọc lại qua API theo chủ đơn. Chỉ đơn `Cancelled` hoặc `Rejected` mới mở thẳng S03. Giữ tọa độ, địa chỉ/mốc, loại xe, mô tả, điện thoại, ảnh nếu có và loại dịch vụ. Không tự tra lại địa chỉ. Có thể về S02 sửa, phân tích lại khi mô tả thay đổi.
+- S03 tải lại các gói và giá hiện hành, bỏ chọn mọi công ty. Sau khi khách chọn và bấm gửi, tạo mã đơn mới ở `Pending`, chờ báo giá kèm ETA và duyệt lại theo UC09. Giữ nguyên lịch sử đơn cũ. Xem TC36–38 trong [kịch bản HTTP](../../scripts/system-test.ts).
+- Server tự tính lại `distanceKm` và `estimatedPrice`, kiểm tra gói `isActive`, công ty `Approved` và tài khoản chưa bị khóa cả trước khi gọi bản đồ và trong giao dịch ghi đơn.
 - Khi AI không chạy (Tuần 2 luôn 503), phân loại lưu `source = MANUAL`, `incidentType` suy ra ngược từ loại dịch vụ người dùng chọn (bảng §4), `urgency = MEDIUM`.
 - `photoUrl` chỉ nhận đường dẫn do `POST /uploads` trả về (`/api/uploads/<tên>.jpg|png|webp`) để công ty không bị dẫn tới trang ngoài.
 - Hủy đơn đi qua `transition()` dùng chung → luật "chỉ hủy khi Pending" nằm ở State Pattern, không viết `if` trong controller.

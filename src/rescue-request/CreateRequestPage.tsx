@@ -1,7 +1,7 @@
 // UC03 Yêu cầu cứu hộ khẩn cấp – RescueRequestForm: S02 Tạo yêu cầu → S03 Chọn đơn vị cứu hộ (docs/design/M2-tuan2-yeu-cau-cuu-ho.md §3).
 // Hai bước nằm chung một component nên "Quay lại" và lỗi gửi đơn không làm mất dữ liệu đã nhập (UC03-7.1).
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { apiFetch, useAuth, type ApiError } from '../auth/session.tsx';
 import { Alert } from '../shared/ui/feedback.tsx';
 import { Button, CARD, Field, SelectField, TextAreaField, useForm } from '../shared/ui/form.tsx';
@@ -11,29 +11,74 @@ import type { CompanyCandidate, MatchingStrategyName } from '../shared/strategy/
 import { INCIDENT_LABEL, INCIDENT_TYPES, SUGGESTED_SERVICE_TYPE, URGENCY_LABEL, type Classification } from '../matching-ai/incident-types.ts';
 import { CompanyReviewsDialog } from '../feedback-chat/reviews.tsx';
 import { validateRequestDraft } from './rescue-validation.ts';
+import type { RescueRequest } from './rescue-store.ts';
 
 type CatalogItem = { id: number; code: string; name: string };
 const FORM_FIELDS = ['lat', 'address', 'vehicleTypeCode', 'description', 'contactPhone', 'photoUrl'];
 const SORTS: [MatchingStrategyName, string][] = [['nearest', 'Gần nhất'], ['rating', 'Đánh giá cao nhất'], ['weighted', 'Cân bằng']];
 
 export default function CreateRequestPage() {
+  const [params] = useSearchParams();
+  const from = params.get('from');
+  const { user } = useAuth();
+  return from === null
+    ? <RequestForm key={user?.id} />
+    : <RetryRequest key={`${user?.id}:${from}`} from={from} userId={user?.id} />;
+}
+
+function RetryRequest({ from, userId }: { from: string; userId?: number }) {
+  const [source, setSource] = useState<RescueRequest | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!/^[1-9]\d*$/.test(from) || !Number.isSafeInteger(Number(from))) {
+      setError('Mã yêu cầu không hợp lệ.');
+      return;
+    }
+    let cancelled = false;
+    apiFetch<{ request: RescueRequest }>(`/rescue-requests/${from}`).then(({ request }) => {
+      if (cancelled) return;
+      if (request.user.id !== userId || (request.status !== 'Cancelled' && request.status !== 'Rejected')) {
+        setError('Chỉ có thể tìm lại từ yêu cầu của bạn đã hủy hoặc bị từ chối.');
+        return;
+      }
+      setSource(request);
+    }, (e) => { if (!cancelled) setError(e.message); });
+    return () => { cancelled = true; };
+  }, [from, userId]);
+
+  if (source) return <RequestForm source={source} />;
+  return (
+    <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
+      {error ? <><Alert>{error}</Alert><Link className="text-primary" to="/requests/new">Tạo yêu cầu mới</Link></>
+        : 'Đang tải thông tin sự cố…'}
+    </main>
+  );
+}
+
+function RequestForm({ source }: { source?: RescueRequest }) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [step, setStep] = useState<'form' | 'pick'>('form');
-  const { values, bind, set, err, setErr } = useForm({ contactPhone: user?.phone ?? '', vehicleTypeCode: 'MOTORBIKE' });
-  const [pos, setPos] = useState<LatLng | null>(null);
+  const [step, setStep] = useState<'form' | 'pick'>(source ? 'pick' : 'form');
+  // Chỉ lấy dữ liệu sự cố. Công ty và gói dịch vụ phải được chọn lại từ kết quả ghép nối mới.
+  const { values, bind, set, err, setErr } = useForm(source ? {
+    contactPhone: source.contactPhone, vehicleTypeCode: source.vehicleType.code,
+    description: source.description, address: source.address ?? '', photoUrl: source.photoUrl ?? '',
+  } : { contactPhone: user?.phone ?? '', vehicleTypeCode: 'MOTORBIKE' });
+  const [pos, setPos] = useState<LatLng | null>(source ? { lat: source.lat, lng: source.lng } : null);
   const [vehicleTypes, setVehicleTypes] = useState<CatalogItem[]>([]);
   const [serviceTypes, setServiceTypes] = useState<CatalogItem[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
-  const [classification, setClassification] = useState<Classification | null>(null);
+  const [classification, setClassification] = useState<Classification | null>(source?.classification?.source === 'AI' ? source.classification : null);
+  const lastDescription = useRef(source?.description);
   const [addressStatus, setAddressStatus] = useState('');
-  const addressEdited = useRef(false);
+  const addressEdited = useRef(!!source);
 
   // S03
-  const [serviceTypeCode, setServiceTypeCode] = useState('');
+  const [serviceTypeCode, setServiceTypeCode] = useState(source?.service.serviceTypeCode ?? '');
   const [strategy, setStrategy] = useState<MatchingStrategyName>('nearest');
   const [radiusKm, setRadiusKm] = useState(20);
   const [candidates, setCandidates] = useState<CompanyCandidate[] | null>(null);
@@ -128,6 +173,8 @@ export default function CreateRequestPage() {
     setErr(fieldErr);
     // Đợi React vẽ lại (ô lỗi mới có aria-invalid) rồi mới focus.
     if (fieldErr) return requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+    if (source && serviceTypeCode && values.description === lastDescription.current) return setStep('pick');
+    lastDescription.current = values.description;
     setAnalyzing(true);
     try {
       const ai = await apiFetch('/ai/classify', { method: 'POST', body: JSON.stringify({ description: values.description }), signal: AbortSignal.timeout(5000) });
@@ -173,13 +220,14 @@ export default function CreateRequestPage() {
     }
   }
 
+  const catalogAlert = catalogError && <Alert action={<Button size="sm" variant="secondary" onClick={loadCatalogs}>Thử lại</Button>}>{catalogError}</Alert>;
   if (step === 'form') {
     const descLen = values.description?.trim().length ?? 0;
     return (
       <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
         <Link to="/" className="text-body-sm text-primary">← Trang chính</Link>
         <h1 className="text-title">Tạo yêu cầu cứu hộ</h1>
-        {catalogError && <Alert action={<Button size="sm" variant="secondary" onClick={loadCatalogs}>Thử lại</Button>}>{catalogError}</Alert>}
+        {catalogAlert}
         <form onSubmit={analyze} noValidate className="flex flex-col gap-4">
           <LocationPicker label="Vị trí sự cố" value={pos} onChange={setPos} autoLocate height={240}
             error={err?.field === 'lat' ? err.message : undefined} />
@@ -232,6 +280,7 @@ export default function CreateRequestPage() {
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 pb-28">
       <button type="button" onClick={() => setStep('form')} className="self-start text-body-sm text-primary">← Sửa thông tin sự cố</button>
       <h1 className="text-title">Chọn đơn vị cứu hộ</h1>
+      {catalogAlert}
 
       <section className={`${CARD} flex flex-col gap-3`} aria-label="Tóm tắt sự cố">
         {classification ? (
@@ -239,6 +288,8 @@ export default function CreateRequestPage() {
             AI nhận định: <b>{INCIDENT_LABEL[classification.incidentType]}</b> · mức khẩn cấp <b>{URGENCY_LABEL[classification.urgency]}</b>
             {classification.confidence != null && ` (độ tin cậy ${Math.round(classification.confidence * 100)}%)`}
           </p>
+        ) : source && serviceTypeCode ? (
+          <p className="text-body-sm">Kiểm tra loại dịch vụ và chọn đơn vị để gửi yêu cầu mới.</p>
         ) : (
           <Alert tone="info">Chưa phân tích tự động được mô tả sự cố. Vui lòng tự chọn loại dịch vụ cần hỗ trợ.</Alert>
         )}

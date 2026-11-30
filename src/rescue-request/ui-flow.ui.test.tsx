@@ -259,6 +259,101 @@ describe('Báo giá và xác nhận sau cứu hộ', () => {
     expect(await screen.findByText(approve ? 'Đã tiếp nhận' : 'Tìm đơn vị cứu hộ khác')).toBeTruthy();
   });
 
+  it.each(['Cancelled', 'Rejected'])('S04 → S03 từ %s giữ sự cố, chỉ gửi sau khi chọn lại công ty', async status => {
+    const old = {
+      ...quoted, status, address: 'Đối diện cổng số 3', contactPhone: '0987654321', photoUrl: '/api/uploads/old.jpg',
+      vehicleType: { code: 'CAR', name: 'Ô tô' }, description: 'Ô tô bị thủng lốp trước',
+    };
+    const send = vi.fn();
+    mocks.apiFetch.mockImplementation(async (path, init) => {
+      if (path.includes('/messages')) return { items: [] };
+      if (path === '/rescue-requests/12') return { request: old };
+      if (path === '/catalog/vehicle-types') return { items: [old.vehicleType] };
+      if (path === '/catalog/service-types') return { items: [{ code: 'TIRE', name: 'Vá lốp' }] };
+      if (path.startsWith('/matching/companies?')) return { items: [
+        { companyId: 2, serviceId: 3, companyName: old.company.name, serviceName: 'Vá lốp', price: 160000, rating: null },
+        { companyId: 9, serviceId: 14, companyName: 'Trạm B', serviceName: 'Thay lốp', price: 210000, rating: null },
+      ] };
+      if (path === '/rescue-requests' && init.method === 'POST') {
+        send(JSON.parse(init.body));
+        return { request: { id: 13 } };
+      }
+      throw new Error(path);
+    });
+    const u = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/requests/12']}>
+      <Routes>
+        <Route path="/requests/:id" element={<TrackRequestPage />} />
+        <Route path="/requests/new" element={<CreateRequestPage />} />
+        <Route path="/requests/13" element={<p>Đơn mới #13</p>} />
+      </Routes>
+    </MemoryRouter>);
+    await u.click(await screen.findByRole('link', { name: 'Tìm đơn vị cứu hộ khác' }));
+    expect(await screen.findByText('210.000 đ')).toBeTruthy();
+    expect(screen.getByText('160.000 đ')).toBeTruthy();
+    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('TIRE');
+    expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+    expect((button('Gửi yêu cầu cứu hộ') as HTMLButtonElement).disabled).toBe(true);
+    expect(mocks.apiFetch).toHaveBeenCalledWith(expect.stringContaining('lat=21.0285&lng=105.8542&serviceTypeCode=TIRE'));
+    if (status === 'Rejected') {
+      await u.click(screen.getByText(/Sửa thông tin sự cố/));
+      expect(screen.getByRole('radio', { name: 'Ô tô', checked: true })).toBeTruthy();
+      expect(screen.getByDisplayValue(old.address)).toBeTruthy();
+      expect(screen.getByDisplayValue(old.contactPhone)).toBeTruthy();
+      expect(screen.getByAltText('Ảnh hiện trường').getAttribute('src')).toBe(old.photoUrl);
+      await u.type(screen.getByDisplayValue(old.address), ' bên trái');
+      await u.click(button('Phân tích & Tìm cứu hộ'));
+    }
+    await u.click(await screen.findByRole('radio', { name: /Trạm B/ }));
+    expect(send).not.toHaveBeenCalled();
+    await u.click(button('Gửi yêu cầu cứu hộ'));
+    expect(await screen.findByText('Đơn mới #13')).toBeTruthy();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith({
+      companyId: 9, serviceId: 14, vehicleTypeCode: 'CAR', lat: old.lat, lng: old.lng,
+      address: old.address + (status === 'Rejected' ? ' bên trái' : ''), description: old.description,
+      photoUrl: old.photoUrl, contactPhone: old.contactPhone,
+      classification: { source: 'MANUAL', incidentType: 'FLAT_TIRE', urgency: 'MEDIUM', confidence: null },
+    });
+    expect(mocks.apiFetch.mock.calls.some(([path]) => /^\/(location|ai)\//.test(path))).toBe(false);
+  });
+
+  it('S03 giữ loại dịch vụ khách chọn dù AI từng gợi ý khác, phân tích lại khi sửa mô tả', async () => {
+    const old = { ...request, status: 'Cancelled', address: 'Ngay cạnh trạm xăng',
+      classification: { incidentType: 'ACCIDENT', confidence: 0.8, urgency: 'HIGH', source: 'AI' } };
+    mocks.apiFetch.mockImplementation(async path => {
+      if (path === '/rescue-requests/12') return { request: old };
+      if (path === '/catalog/service-types') return { items: [
+        { code: 'TIRE', name: 'Vá lốp' }, { code: 'FUEL', name: 'Nhiên liệu' },
+      ] };
+      if (path === '/ai/classify') return { incidentType: 'OUT_OF_FUEL', urgency: 'MEDIUM', suggestedServiceTypeCode: 'FUEL' };
+      return { items: [] };
+    });
+    const u = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/requests/new?from=12']}><CreateRequestPage /></MemoryRouter>);
+    expect(await screen.findByDisplayValue('Vá lốp')).toBeTruthy();
+    await u.click(screen.getByText(/Sửa thông tin sự cố/));
+    await u.click(button('Chọn vị trí khác'));
+    expect(screen.getByDisplayValue(old.address)).toBeTruthy();
+    const description = screen.getByLabelText('Mô tả sự cố');
+    await u.clear(description);
+    await u.type(description, 'Xe máy đã hết xăng');
+    await u.click(button('Phân tích & Tìm cứu hộ'));
+    expect(await screen.findByDisplayValue('Nhiên liệu')).toBeTruthy();
+    expect(mocks.apiFetch).toHaveBeenCalledWith(expect.stringContaining('lat=21.03&lng=105.85&serviceTypeCode=FUEL'));
+    expect(mocks.apiFetch.mock.calls.filter(([path]) => path === '/ai/classify')).toHaveLength(1);
+  });
+
+  it.each([request, { ...request, status: 'Cancelled', user: { id: 2 } }, null])(
+    'S03 không dùng nguồn đang mở, khác chủ hoặc không tồn tại (#%#)', async source => {
+      if (source) mocks.apiFetch.mockResolvedValueOnce({ request: source });
+      else mocks.apiFetch.mockRejectedValueOnce(new Error('Không tìm thấy yêu cầu cứu hộ'));
+      render(<MemoryRouter initialEntries={['/requests/new?from=12']}><CreateRequestPage /></MemoryRouter>);
+      expect(await screen.findByRole('link', { name: 'Tạo yêu cầu mới' })).toBeTruthy();
+      expect(screen.queryByText(/thủng lốp sau/)).toBeNull();
+      expect(mocks.apiFetch).toHaveBeenCalledTimes(1);
+    });
+
   it.each([false, true])('Completed tự cập nhật, không lùi khi GET cũ về muộn (công ty = %s)', async company => {
     const timers = vi.spyOn(globalThis, 'setInterval');
     let current = completed;

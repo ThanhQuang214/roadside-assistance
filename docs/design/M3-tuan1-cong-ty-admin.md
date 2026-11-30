@@ -322,10 +322,18 @@ classDiagram
 ---
 
 ## 5. Ghi chú cho thành viên khác
-- **M1 (matching)**: ứng viên ghép nối chỉ lấy `approval_status = 'Approved'` và `rescue_services.is_active = 1`; bán kính trong `rescue_companies.service_radius_km`.
+- **M1 (matching)** chỉ lấy công ty `approval_status = 'Approved'`, `users.is_locked = 0` và `rescue_services.is_active = 1` trong bán kính phục vụ.
 - **M2/M3 Tuần 2**: trang điều phối đơn của công ty (UC09) đặt thêm tab hoặc route `/company/requests`; dùng `...requireApprovedCompany` và `res.locals.companyId`.
 - **M4** (đã làm): vị trí trạm chọn bằng `LocationPicker`, xóa gói và từ chối hồ sơ dùng `ConfirmDialog`, khung chi tiết Admin có `MarkersMap` vị trí trạm.
 
 ## 6. Việc còn mở (họp Chủ Nhật)
 1. Contract chưa có **xóa phương tiện** (`DELETE /companies/me/vehicles/:id`) và **công ty bị từ chối nộp lại hồ sơ** – cần M1 bổ sung nếu nhóm muốn.
 2. Danh sách Admin chưa phân trang (đúng contract MVP).
+
+## 7. UC13 · Khóa và mở khóa tại AD-04
+
+[AD-04](../../src/company-management/UserManagementPage.tsx) gửi mã tài khoản đến [PATCH /admin/users/:id](../../src/company-management/admin.api.ts). Khi khóa COMPANY, lệnh UPDATE kiểm tra `NOT EXISTS` qua `users.id → rescue_companies.user_id` và `rescue_companies.id → rescue_requests.company_id`. Dùng chung `ACTIVE_STATUSES` với S01 và S04.
+
+- Nếu có đơn Pending (kể cả đang chờ khách duyệt giá), Accepted hoặc InProgress, trả 409 và giữ lý do trong hộp xác nhận. Admin có thể đóng hoặc thử lại sau khi xử lý đơn. Kiểm tra cả đơn phát sinh sau khi mở hộp thoại.
+- Nếu khóa trước khi UC03 ghi đơn, lần kiểm tra lại dịch vụ trong UC03 chặn tạo đơn. Mở khóa luôn được phép với COMPANY và USER. Tài khoản ADMIN vẫn được bảo vệ.
+- Đơn đã kết thúc không cản trở khóa. Với Completed còn chờ xác nhận tiền, công ty cần được mở khóa để tiếp tục UC15. Xem [hợp đồng API §3.6](../contracts/api-contract.md) và [test AD-04](../../src/company-management/UserManagementPage.ui.test.tsx).

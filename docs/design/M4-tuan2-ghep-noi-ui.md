@@ -22,7 +22,7 @@ flowchart LR
   S03 -- "DS: Gửi yêu cầu (requestId, thay lịch sử)" --> S04
   S04["S04 Theo dõi<br/>/requests/:id – polling 5 s"] -- "DC: Hủy yêu cầu" --> D1["Hộp thoại xác nhận hủy<br/>+ lý do nhanh"]
   D1 -- "Quay lại / Xác nhận" --> S04
-  S04 -- "ST: Tìm đơn vị khác (khi Bị từ chối)" --> S02
+  S04 -- "DS: Tìm đơn vị cứu hộ khác<br/>(mã đơn đã hủy hoặc bị từ chối)" --> S03
   S04 -- "ST: Trang chính" --> S01
   S04 -. "IC: khung chat (Tuần 3)" .-> CHAT["Chat theo đơn"]
 ```
@@ -53,7 +53,7 @@ flowchart LR
   AD01 -- "ST: Tài khoản" --> A03["A-03 Tài khoản"]
 ```
 
-Thay đổi so với bản Giai đoạn 0: S02 và S03 dùng chung một route hai bước (giữ dữ liệu khi quay lại); S03 thêm lựa chọn sắp xếp "Cân bằng"; S04 thêm lối "Tìm đơn vị khác" khi bị từ chối; phân hệ Công ty có thêm C-02 nối hai chiều với C-01.
+S02 và S03 dùng chung một route hai bước, giữ dữ liệu khi quay lại. S03 thêm lựa chọn sắp xếp “Cân bằng”. Từ S04, chủ đơn đã hủy hoặc bị từ chối có thể vào thẳng S03 để chọn lại từ danh sách và giá mới. Khách có thể quay về S02 sửa thông tin trước khi gửi đơn mới. Phân hệ Công ty có thêm C-02 nối hai chiều với C-01.
 
 ---
 

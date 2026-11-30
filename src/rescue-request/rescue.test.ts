@@ -9,12 +9,16 @@ import type { Role } from '../auth/auth-validation.ts';
 import { rescueRouter } from './rescue-request.api.ts';
 import { dispatchRouter } from './rescue-dispatch.api.ts';
 import { getEtaEstimator } from '../matching-ai/maps-subsystem.ts';
+import { matchingAiRouter } from '../matching-ai/matching.api.ts';
+import { adminRouter } from '../company-management/admin.api.ts';
 
 process.env.DB_PATH = ':memory:';
 process.env.MAPS_PROVIDER = 'offline';
 
 const app = express();
 app.use(express.json());
+app.use('/api/admin', adminRouter);
+app.use('/api', matchingAiRouter);
 app.use('/api/rescue-requests', rescueRouter);
 app.use('/api/rescue-requests', dispatchRouter);
 app.use((_req, res) => { res.status(404).json({ error: { code: 'NOT_FOUND' } }); });
@@ -22,14 +26,21 @@ app.use(errorHandler);
 const server = app.listen(0);
 after(() => server.close());
 
-async function call(method: string, path: string, token: string, body?: unknown) {
-  const r = await fetch(`http://localhost:${(server.address() as AddressInfo).port}/api/rescue-requests${path}`, {
+async function api(method: string, path: string, token: string, body?: unknown) {
+  const r = await fetch(`http://localhost:${(server.address() as AddressInfo).port}/api${path}`, {
     method,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { status: r.status, body: await r.json() as any };
 }
+
+const call = (method: string, path: string, token: string, body?: unknown) =>
+  api(method, `/rescue-requests${path}`, token, body);
+const setLocked = (admin: string, id: number, isLocked = true) =>
+  api('PATCH', `/admin/users/${id}`, admin, { isLocked });
+const matches = async (token: string) =>
+  (await api('GET', '/matching/companies?lat=21.0285&lng=105.8542&serviceTypeCode=TIRE', token)).body.items;
 
 let seq = 0;
 function makeUser(role: Role) {
@@ -216,6 +227,121 @@ async function pendingQuote() {
   };
   return { user, c, id, post, read, quote, approve, complete };
 }
+
+test('S04 → S03: đổi công ty sau khi từ chối/rút giá, giữ sự cố và duyệt lại trên đơn mới', async () => {
+  for (const withdraw of [false, true]) {
+    const { user, c, id, post, read, quote } = await pendingQuote();
+    await quote();
+    if (withdraw) await post('reject', { reason: 'Hết xe' }, c.token);
+    else await post('decline-quote');
+    const old = await read();
+    assert.equal(old.status, withdraw ? 'Rejected' : 'Cancelled');
+    assert.equal((await call('GET', `/${id}`, makeUser('USER').token)).status, 404);
+
+    const next = makeCompany();
+    getDb().prepare('UPDATE rescue_services SET base_price = 210000 WHERE id = ?').run(next.serviceId);
+    const choice = (await matches(user.token)).find((x: { companyId: number }) => x.companyId === next.companyId);
+    assert.equal(choice.price, 210000);
+    const { lat, lng, address, description, contactPhone, photoUrl, classification } = old;
+    const incident = { lat, lng, address, description, contactPhone, photoUrl, classification };
+    const created = await call('POST', '', user.token, {
+      ...incident, vehicleTypeCode: old.vehicleType.code, companyId: choice.companyId, serviceId: choice.serviceId,
+    });
+    assert.equal(created.status, 201);
+    const fresh = (await call('GET', `/${created.body.request.id}`, user.token)).body.request;
+    assert.notEqual(fresh.id, id);
+    for (const [key, value] of Object.entries(incident)) assert.deepEqual(fresh[key], value, key);
+    assert.deepEqual(fresh.vehicleType, old.vehicleType);
+    assert.equal(fresh.service.serviceTypeCode, old.service.serviceTypeCode);
+    assert.deepEqual([fresh.status, fresh.user.id, fresh.company.id, fresh.service.id, fresh.estimatedPrice],
+      ['Pending', user.id, next.companyId, next.serviceId, 210000]);
+    for (const field of ['quotedPrice', 'quotedAt', 'approvedBy', 'acceptedAt', 'etaMinutes', 'paymentStatus', 'cancelReason', 'rejectReason']) {
+      assert.equal(fresh[field], null, field);
+    }
+    assert.equal((await call('POST', `/${fresh.id}/approve-quote`, user.token, { price: old.quotedPrice })).status, 409);
+    assert.equal((await call('POST', `/${fresh.id}/quote`, next.token, { price: 230000, etaMinutes: 30 })).status, 200);
+    assert.equal((await call('POST', `/${fresh.id}/start`, next.token)).status, 409);
+    assert.equal((await call('POST', `/${fresh.id}/approve-quote`, user.token, { price: 230000 })).body.request.status, 'Accepted');
+    assert.deepEqual(await read(), old);
+  }
+});
+
+test('UC13: chặn khóa ở cả hai bước Pending, Accepted và InProgress, không làm kẹt UC09', async () => {
+  const admin = makeUser('ADMIN').token;
+  const { c, id, user, post, read, quote, approve } = await pendingQuote();
+  assert.notEqual(c.id, c.companyId);
+  async function blocked(status: string) {
+    const before = await read();
+    assert.equal(before.status, status);
+    const result = await setLocked(admin, c.id);
+    assert.equal(result.status, 409);
+    assert.equal(result.body.error.code, 'CONFLICT');
+    assert.match(result.body.error.message, /còn đơn/);
+    assert.equal(getDb().prepare('SELECT is_locked FROM users WHERE id = ?').get(c.id)!.is_locked, 0);
+    assert.deepEqual(await read(), before);
+  }
+  await blocked('Pending');
+  await quote();
+  await blocked('Pending');
+  assert.equal((await approve()).status, 200);
+  await blocked('Accepted');
+  assert.equal((await post('start', {}, c.token)).status, 200);
+  await blocked('InProgress');
+  assert.equal((await post('complete', {}, c.token)).status, 200);
+  assert.equal((await setLocked(admin, c.id)).body.user.isLocked, true);
+  const payment = (token: string) => call('PUT', `/${id}/payment`, token);
+  assert.equal((await payment(user.token)).body.request.paymentStatus, 'Reported');
+  assert.equal((await payment(c.token)).status, 401);
+  assert.equal((await setLocked(admin, c.id, false)).body.user.isLocked, false);
+  assert.equal((await payment(c.token)).body.request.paymentStatus, 'Paid');
+});
+
+test('UC13: chỉ xét đơn của đúng công ty, cho mở khóa dù dữ liệu cũ còn đơn', async () => {
+  const admin = makeUser('ADMIN').token;
+  const { user, c, post } = await pendingQuote();
+  const other = await pendingQuote();
+  getDb().prepare('UPDATE users SET is_locked = 1 WHERE id = ?').run(c.id);
+  assert.equal((await setLocked(admin, c.id, false)).body.user.isLocked, false);
+  assert.equal((await post('cancel', { reason: 'Đã sửa xong' })).status, 200);
+  const second = (await call('POST', '', user.token, body(c))).body.request;
+  assert.equal((await setLocked(admin, c.id)).status, 409);
+  assert.equal((await call('POST', `/${second.id}/reject`, c.token, { reason: 'Hết xe' })).status, 200);
+  assert.equal((await setLocked(admin, c.id)).body.user.isLocked, true);
+  assert.equal((await other.read()).status, 'Pending');
+  assert.equal((await setLocked(admin, other.c.id)).status, 409);
+});
+
+test('UC13 × UC03: khóa trong lúc chờ ETA chặn tạo đơn, tạo trước chặn khóa', async (t) => {
+  const admin = makeUser('ADMIN').token, user = makeUser('USER').token, c = makeCompany();
+  const create = () => call('POST', '', user, body(c));
+  const estimate = t.mock.method(getEtaEstimator(), 'estimate', async () => {
+    assert.equal((await setLocked(admin, c.id)).body.user.isLocked, true);
+    return { distanceKm: 1, etaMinutes: 10 };
+  });
+  const failed = await create();
+  estimate.mock.restore();
+  assert.equal(failed.status, 400);
+  assert.equal(failed.body.error.details.field, 'serviceId');
+  assert.equal(getDb().prepare('SELECT id FROM rescue_requests WHERE company_id = ?').get(c.companyId), undefined);
+  assert.equal((await setLocked(admin, c.id, false)).status, 200);
+  assert.equal((await create()).status, 201);
+  assert.equal((await setLocked(admin, c.id)).status, 409);
+});
+
+test('UC13: mở khóa chỉ khôi phục ghép nối và tạo đơn với hồ sơ đã duyệt và gói đang bật', async () => {
+  const admin = makeUser('ADMIN').token, user = makeUser('USER').token;
+  const ready = makeCompany(), pending = makeCompany('Pending'), inactive = makeCompany();
+  getDb().prepare('UPDATE rescue_services SET is_active = 0 WHERE id = ?').run(inactive.serviceId);
+  for (const c of [ready, pending, inactive]) {
+    const visible = async () => (await matches(user)).some((x: { serviceId: number }) => x.serviceId === c.serviceId);
+    assert.equal((await setLocked(admin, c.id)).body.user.isLocked, true);
+    assert.equal(await visible(), false);
+    assert.equal((await call('POST', '', user, body(c))).status, 400);
+    assert.equal((await setLocked(admin, c.id, false)).body.user.isLocked, false);
+    assert.equal(await visible(), c === ready);
+    assert.equal((await call('POST', '', user, body(c))).status, c === ready ? 201 : 400);
+  }
+});
 
 test('UC09: bắt buộc duyệt đúng báo giá kể cả bằng giá gói, không tự nhận hoặc tự hết hạn', async () => {
   const { user, c, id, post, read, quote, approve } = await pendingQuote();

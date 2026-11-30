@@ -5,6 +5,7 @@ import { getDb, transaction } from '../shared/db.ts';
 import { HttpError } from '../shared/http.ts';
 import { RESCUE_STATUSES, type RescueStatus } from '../shared/state/rescue-request-state.ts';
 import { requireRole } from '../auth/auth-middleware.ts';
+import { ACTIVE_STATUSES } from '../rescue-request/rescue-validation.ts';
 import { REVIEW_SELECT, findReview, refreshCompanyRating, toReview } from '../feedback-chat/review.api.ts';
 import { COMPANY_SELECT, findCompanyById } from './company-store.ts';
 
@@ -98,7 +99,19 @@ adminRouter.patch('/users/:id', (req, res) => {
   const user = db.prepare('SELECT role FROM users WHERE id = ?').get(id) as { role: string } | undefined;
   if (!user) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy tài khoản');
   if (user.role === 'ADMIN') throw new HttpError(403, 'FORBIDDEN', 'Không thể khóa tài khoản quản trị viên.');
-  db.prepare('UPDATE users SET is_locked = ? WHERE id = ?').run(isLocked ? 1 : 0, id);
+  if (user.role === 'COMPANY' && isLocked) {
+    // UC13: kiểm tra ngay trong lệnh ghi để không bỏ sót đơn vừa tạo ở UC03.
+    const { changes } = db.prepare(`UPDATE users SET is_locked = 1
+      WHERE id = ? AND NOT EXISTS (
+        SELECT 1 FROM rescue_companies c JOIN rescue_requests r ON r.company_id = c.id
+        WHERE c.user_id = users.id AND r.status IN (${ACTIVE_STATUSES.map(() => '?').join(', ')})
+      )`).run(id, ...ACTIVE_STATUSES);
+    if (!changes) {
+      throw new HttpError(409, 'CONFLICT', 'Không thể khóa công ty vì còn đơn đang chờ, đã tiếp nhận hoặc đang cứu hộ. Hãy xử lý xong các đơn này trước khi khóa.');
+    }
+  } else {
+    db.prepare('UPDATE users SET is_locked = ? WHERE id = ?').run(isLocked ? 1 : 0, id);
+  }
   res.json({ user: toUser(db.prepare(`${USER_SELECT} WHERE u.id = ?`).get(id)) });
 });
 

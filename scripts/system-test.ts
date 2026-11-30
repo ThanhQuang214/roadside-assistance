@@ -194,6 +194,35 @@ tc('TC36', 'Từ chối báo giá làm đơn bị hủy, không thể duyệt l�
   && decline.json.request.cancelReason === 'Không đồng ý giá' && obsolete.status === 409,
   `${decline.json?.request?.status}, duyệt lại → ${err(obsolete)}`);
 
+// TC36 → S03: tìm lại từ sự cố cũ, chọn công ty demo thứ hai và gửi đơn mới.
+const { lat, lng, address, description, contactPhone, classification, vehicleType, service } = waiting;
+const options = await call(customer, 'GET', `/matching/companies?lat=${lat}&lng=${lng}&serviceTypeCode=${service.serviceTypeCode}`);
+const choice = options.json.items.find(x => x.companyId !== waiting.company.id);
+const retry = await call(customer, 'POST', '/rescue-requests', {
+  lat, lng, address, description, contactPhone, classification, vehicleTypeCode: vehicleType.code,
+  companyId: choice.companyId, serviceId: choice.serviceId,
+});
+const fresh = retry.json?.request;
+const history = await call(customer, 'GET', `/rescue-requests/${waiting.id}`);
+tc('TC37', 'Đổi công ty sau khi từ chối giá, giữ đơn cũ và chờ báo giá mới',
+  retry.status === 201 && fresh.id !== waiting.id && fresh.status === 'Pending' && fresh.company.id === choice.companyId
+  && fresh.estimatedPrice === choice.price && fresh.quotedPrice === null && fresh.approvedBy === null
+  && fresh.etaMinutes === null && fresh.paymentStatus === null && history.json.request.status === 'Cancelled'
+  && ['lat', 'lng', 'address', 'description', 'contactPhone'].every(key => fresh[key] === waiting[key]),
+  `#${waiting.id} → #${fresh?.id} ${fresh?.status}, giá niêm yết ${fresh?.estimatedPrice}`);
+
+const account = (await call(c2, 'GET', '/auth/me')).json.user;
+const path = `/rescue-requests/${fresh.id}`;
+const offer = { price: choice.price + 10000, etaMinutes: 20 };
+const newQuote = await call(c2, 'POST', path + '/quote', offer);
+const lock = await call(admin, 'PATCH', `/admin/users/${account.id}`, { isLocked: true });
+const accept = await call(customer, 'POST', path + '/approve-quote', { price: offer.price });
+const start = await call(c2, 'POST', path + '/start');
+tc('TC38', 'Chặn khóa khi chờ duyệt giá, khách vẫn duyệt và công ty vẫn bắt đầu được',
+  newQuote.status === 200 && lock.status === 409 && lock.json.error.code === 'CONFLICT'
+  && accept.json?.request?.status === 'Accepted' && start.json?.request?.status === 'InProgress',
+  `khóa → ${err(lock)}, duyệt → ${accept.status}, bắt đầu → ${start.json?.request?.status}`);
+
 const passed = results.filter((x) => x.pass).length;
 console.log(`\n${passed}/${results.length} PASS`);
 if (passed !== results.length) process.exitCode = 1;

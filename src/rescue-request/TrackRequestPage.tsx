@@ -173,7 +173,7 @@ function RequestDetail({ id }: { id: string }) {
       </section>
 
       {req.status === 'Pending' && <Button variant="danger" block disabled={busy} onClick={() => setCancelling(true)}>Hủy yêu cầu</Button>}
-      {(req.status === 'Rejected' || req.status === 'Cancelled') && <Link to="/requests/new" className={`${buttonClass()} w-full`}>Tìm đơn vị cứu hộ khác</Link>}
+      {(req.status === 'Rejected' || req.status === 'Cancelled') && <Link to={`/requests/new?from=${req.id}`} className={`${buttonClass()} w-full`}>Tìm đơn vị cứu hộ khác</Link>}
 
       {cancelling && req.status === 'Pending' && (
         <ConfirmDialog title="Hủy yêu cầu cứu hộ" danger confirmLabel="Xác nhận hủy" reasonLabel="Lý do hủy" reasonOptions={CANCEL_REASONS}

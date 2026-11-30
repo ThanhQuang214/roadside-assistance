@@ -36,12 +36,13 @@ export default function UserManagementPage() {
     try {
       await apiFetch(`/admin/users/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isLocked }) });
       showToast(isLocked ? `Đã khóa tài khoản ${a.email}` : `Đã mở khóa tài khoản ${a.email}`);
+      setLocking(null);
+      await load();
     } catch (e) {
+      if (isLocked) throw e; // ConfirmDialog giữ lý do từ chối ngay bên cạnh tài khoản.
       setError((e as Error).message);
     } finally {
       setBusyId(null);
-      setLocking(null);
-      load();
     }
   }
 
@@ -96,7 +97,8 @@ export default function UserManagementPage() {
 
       {locking && (
         <ConfirmDialog title={`Khóa tài khoản #${locking.id}`} danger confirmLabel="Khóa tài khoản"
-          message={<>Tài khoản <b>{locking.email}</b> ({ROLE_LABEL[locking.role]}) sẽ không đăng nhập được cho đến khi được mở khóa.</>}
+          message={<>Tài khoản <b>{locking.email}</b> ({ROLE_LABEL[locking.role]}) sẽ không đăng nhập được cho đến khi được mở khóa.
+            {locking.role === 'COMPANY' && ' Chỉ có thể khóa khi công ty đã xử lý xong tất cả đơn cứu hộ.'}</>}
           onConfirm={() => setLocked(locking, true)} onClose={() => setLocking(null)} />
       )}
       {toast}

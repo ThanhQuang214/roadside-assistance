@@ -1,6 +1,8 @@
 # CONTRACT 2/3 – api-contract.md (Single Source of Truth – do M1 quản lý)
 
-**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 2.0 · UC09, UC15 và phản hồi UC04.
+**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 2.1 · Tìm lại đơn vị và kiểm tra khi khóa công ty.
+
+**2.1** bổ sung `409 CONFLICT` khi khóa công ty còn đơn mở (§3.6). Luồng S04 → S03 dùng lại API hiện có (§3.3–3.4). Giữ nguyên schema SQLite của 2.0.
 
 **2.0** thay thế nhận đơn trực tiếp và nhập lại khoản tiền. Cập nhật API và giao diện cùng nhau. Xem quy tắc tại §2 và [khởi tạo SQLite](../design/M3-tuan2-dieu-phoi.md#khởi-tạo-sqlite).
 
@@ -46,7 +48,7 @@ Mọi lỗi trả cùng một dạng (đã cài trong `src/shared/http.ts`, modu
 | 403 | `ACCOUNT_LOCKED` | Đăng nhập đúng mật khẩu nhưng tài khoản đang bị khóa |
 | 404 | `NOT_FOUND` | Không tồn tại hoặc không thuộc quyền |
 | 409 | `INVALID_STATE_TRANSITION` | Thao tác sai vòng đời đơn (State Pattern ném `InvalidTransitionError`, kể cả xung đột đồng thời UC05-4.1 / UC09-4.1) |
-| 409 | `CONFLICT` | Trùng dữ liệu (email, biển số), xóa gói dịch vụ đã có đơn (UC08-5.2), đơn đã đánh giá |
+| 409 | `CONFLICT` | Trùng dữ liệu (email, biển số), xóa gói dịch vụ đã có đơn (UC08-5.2), đơn đã đánh giá, khóa công ty còn đơn mở (UC13) |
 | 503 | `AI_UNAVAILABLE` | S1 lỗi/quá 5 giây → UI chuyển sang tự chọn dịch vụ (UC03-4.1) |
 | 500 | `INTERNAL_ERROR` | Lỗi khác |
 
@@ -130,12 +132,12 @@ Chọn “Chưa” không gửi yêu cầu. Gọi lặp trả 200 với trạng 
 
 `incidentType` ∈ `FLAT_TIRE, DEAD_BATTERY, OUT_OF_FUEL, ENGINE_FAILURE, ACCIDENT, LOCKOUT, OTHER` · `urgency` ∈ `LOW, MEDIUM, HIGH`.
 
-`CompanyCandidate = { companyId, companyName, serviceId, serviceName, price, distanceKm, etaMinutes, rating (null nếu chưa có), ratingCount }` – chỉ gồm công ty `Approved`, gói `isActive`, có trạm cách điểm sự cố (đường chim bay) không quá `min(serviceRadiusKm của công ty, radiusKm của truy vấn)`; `radiusKm` ∈ (0, 200]. Từ Tuần 2 `distanceKm` = quãng đường lái xe và `etaMinutes = ceil(10 + phút lái × 1.5)` lấy từ MapsSubsystem (OSRM); Maps lỗi/quá 3 giây → ước tính đường chim bay như Tuần 1 (xem [M1-tuan2](../design/M1-tuan2-ghep-noi-maps.md)).
+`CompanyCandidate = { companyId, companyName, serviceId, serviceName, price, distanceKm, etaMinutes, rating (null nếu chưa có), ratingCount }` – chỉ gồm công ty `Approved` có tài khoản đang hoạt động và gói `isActive`. Trạm cách điểm sự cố theo đường chim bay không quá `min(serviceRadiusKm của công ty, radiusKm của truy vấn)`. `radiusKm` ∈ (0, 200]. Từ Tuần 2 `distanceKm` = quãng đường lái xe và `etaMinutes = ceil(10 + phút lái × 1.5)` lấy từ MapsSubsystem (OSRM). Maps lỗi/quá 3 giây → ước tính đường chim bay như Tuần 1 (xem [M1-tuan2](../design/M1-tuan2-ghep-noi-maps.md)).
 
 ### 3.4 Yêu cầu cứu hộ – M2 phía USER, M3 phía COMPANY (`src/rescue-request`) · UC03, UC04, UC05, UC09, UC15
 | Method | Path | Quyền | Body | Response |
 |---|---|---|---|---|
-| POST | `/rescue-requests` | USER | `{ companyId, serviceId, vehicleTypeCode, lat, lng, address?, description, contactPhone, photoUrl?, classification: { incidentType, urgency, confidence?, source: "AI"\|"MANUAL" } }` | `201 { request: RescueRequest }` – server tự tính lại `distanceKm`, `estimatedPrice`; công ty phải `Approved`, gói thuộc công ty và `isActive`; `photoUrl` phải là URL do `POST /uploads` trả về (`/api/uploads/…jpg\|png\|webp`) |
+| POST | `/rescue-requests` | USER | `{ companyId, serviceId, vehicleTypeCode, lat, lng, address?, description, contactPhone, photoUrl?, classification: { incidentType, urgency, confidence?, source: "AI"\|"MANUAL" } }` | `201 { request: RescueRequest }` – server tự tính lại `distanceKm`, `estimatedPrice`. Công ty phải `Approved`, tài khoản đang hoạt động, gói thuộc công ty và `isActive`. `photoUrl` phải là URL do `POST /uploads` trả về (`/api/uploads/…jpg\|png\|webp`) |
 | GET | `/rescue-requests` | USER (đơn của mình) / COMPANY (đơn giao cho mình) | query `status?` | `{ items: RescueRequest[] }` mới nhất trước |
 | GET | `/rescue-requests/:id` | chủ đơn / công ty được giao | – | `{ request: RescueRequest }` – client polling 5 giây/lần |
 | POST | `/rescue-requests/:id/cancel` | USER | `{ reason }` | `200 { request }` |
@@ -148,6 +150,8 @@ Chọn “Chưa” không gửi yêu cầu. Gọi lặp trả 200 với trạng 
 | POST | `/rescue-requests/:id/complete` | COMPANY | – | `200 { request }` |
 | PUT | `/rescue-requests/:id/payment` | USER hoặc COMPANY | – | `200 { request }` |
 | PUT | `/rescue-requests/:id/service-received` | USER | – | `200 { request }` |
+
+**Tìm đơn vị khác từ S04.** Client đọc lại đơn qua `GET /rescue-requests/:id` (khách khác nhận 404). Chỉ dùng thông tin sự cố từ đơn của chính khách đã `Cancelled` hoặc `Rejected`. S03 gọi lại `GET /matching/companies`. Sau khi chọn gói và bấm gửi, khách tạo một đơn `Pending` bằng POST như bình thường. Đơn cũ giữ nguyên. Đơn mới cần báo giá, ETA và duyệt giá riêng.
 
 Đường `POST …/accept` cũ trả 404. Các thao tác đánh dấu “–” nhận body rỗng hoặc `{}`. Gửi kèm khoản tiền, phương thức, ghi chú hoặc trường khác qua `complete` hay `payment` trả 400. Hai màn hình tiếp tục lấy dữ liệu mỗi 5 giây khi chờ thanh toán. Bỏ qua phản hồi có `revision` thấp hơn.
 
@@ -200,7 +204,7 @@ Vehicle = { id, kind, plateNumber, status: "Available" | "Busy" | "Maintenance" 
 | GET | `/admin/reviews` | ADMIN | query `isHidden?=true\|false` → `{ items: Review[] }` mới nhất trước, gồm cả đánh giá ẩn – UC11 *(thêm ở 1.2)* |
 | PATCH | `/admin/reviews/:id` | ADMIN | `{ isHidden: boolean }` → `{ review }`; tính lại `ratingAvg/ratingCount` của công ty trong cùng transaction – UC11 |
 | GET | `/admin/users` | ADMIN | query `role?=USER\|COMPANY\|ADMIN`, `q?` (họ tên, email, SĐT) → `{ items: Account[] }` mới nhất trước *(thêm ở 1.3)* |
-| PATCH | `/admin/users/:id` | ADMIN | `{ isLocked: boolean }` → `{ user: Account }`; tài khoản ADMIN → `403 FORBIDDEN`; không tồn tại → 404 *(thêm ở 1.3)* |
+| PATCH | `/admin/users/:id` | ADMIN | `{ isLocked: boolean }` → `{ user: Account }`. Tài khoản ADMIN → `403 FORBIDDEN`. Không tồn tại → 404. Khóa COMPANY còn đơn mở → `409 CONFLICT` (UC13). |
 | DELETE | `/admin/reviews/:id` | ADMIN | `204`, xóa vĩnh viễn nội dung đánh giá rồi tính lại điểm công ty; lưu dấu đơn đã được đánh giá để không đánh giá lại; không tồn tại → 404 – UC11 |
 
 ```ts
@@ -214,6 +218,10 @@ Stats = {
   reviews: { total, hidden, averageStars: number | null }        // averageStars chỉ tính đánh giá đang hiển thị
 }
 ```
+
+**UC13.** Khi `isLocked = true` với COMPANY, máy chủ kiểm tra ngay trong lệnh ghi. Chỉ cần một đơn `Pending` (chưa báo giá hoặc chờ duyệt giá), `Accepted` hay `InProgress` của công ty là đủ để từ chối khóa. Tài khoản và các đơn giữ nguyên. Nếu khóa thành công trước, UC03 kiểm tra lại sau khi chờ bản đồ và trả `400 VALIDATION_ERROR` tại `serviceId`. Mở khóa không phụ thuộc đơn và không thay đổi trạng thái duyệt hồ sơ hay gói dịch vụ.
+
+`Cancelled`, `Rejected` và `Completed` đều đã kết thúc. Với `Completed` chưa `Paid`, khách vẫn có thể báo đã trả. Công ty đang bị khóa cần được mở khóa để xác nhận đã nhận đủ.
 
 ### 3.7 Đánh giá & tin nhắn – M2 / M4 (`src/feedback-chat`) · UC06, UC07 (Tuần 3)
 | Method | Path | Quyền | Body / Response |
