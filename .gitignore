@@ -1,6 +1,9 @@
 node_modules/
 dist/
 data/
+!ai-service/data/
 *.db
 .env
 ~$*
+.venv/
+__pycache__/

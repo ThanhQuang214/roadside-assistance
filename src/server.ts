@@ -7,6 +7,8 @@ import { adminRouter } from './company-management/admin.api.ts';
 import { rescueRouter } from './rescue-request/rescue-request.api.ts';
 import { dispatchRouter } from './rescue-request/rescue-dispatch.api.ts';
 import { matchingAiRouter } from './matching-ai/matching.api.ts';
+import { reviewRouter } from './feedback-chat/review.api.ts';
+import { chatRouter } from './feedback-chat/chat.api.ts';
 
 const app = express();
 app.use(express.json());
@@ -30,7 +32,8 @@ app.use('/api/rescue-requests', dispatchRouter);      // M3 – src/rescue-reque
 app.use('/api/companies', companyRouter);             // M3 – src/company-management
 app.use('/api/admin', adminRouter);                   // M3 – src/company-management
 app.use('/api', matchingAiRouter);                    // M1 – src/matching-ai (/matching/companies, /ai/classify)
-// app.use('/api', feedbackChatRouter);               // M2 + M4 – src/feedback-chat
+app.use('/api', reviewRouter);                        // M2 – src/feedback-chat (/rescue-requests/:id/review, /companies/:id/reviews)
+app.use('/api', chatRouter);                          // M4 – src/feedback-chat (/rescue-requests/:id/messages)
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Không tìm thấy API' } });

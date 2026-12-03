@@ -74,7 +74,7 @@ describe('ghép nối UI tuần 2', () => {
   it('màn theo dõi cho thử lại mà không làm mất route requestId', async () => {
     mocks.apiFetch
       .mockRejectedValueOnce(new Error('Mạng không ổn định.'))
-      .mockResolvedValue({ request });
+      .mockImplementation((path: string) => Promise.resolve(path.includes('/messages') ? { items: [] } : { request }));
     const user = userEvent.setup();
 
     render(
@@ -85,7 +85,7 @@ describe('ghép nối UI tuần 2', () => {
     await user.click(await screen.findByRole('button', { name: 'Thử lại' }));
 
     expect(await screen.findByRole('heading', { name: 'Yêu cầu #12' })).toBeTruthy();
-    expect(mocks.apiFetch).toHaveBeenLastCalledWith('/rescue-requests/12');
+    expect(mocks.apiFetch).toHaveBeenNthCalledWith(2, '/rescue-requests/12');
   });
 
   it('màn tạo yêu cầu báo lỗi danh mục và tải lại được', async () => {
@@ -109,6 +109,7 @@ describe('ghép nối UI tuần 2', () => {
     mocks.apiFetch.mockImplementation((path: string) => {
       if (path === '/rescue-requests') return Promise.resolve({ items: [request] });
       if (path === '/rescue-requests/12') return Promise.resolve({ request });
+      if (path.startsWith('/rescue-requests/12/messages')) return Promise.resolve({ items: [] });
       if (path === '/rescue-requests/12/reject') {
         return Promise.reject(Object.assign(new Error('Không thể kết nối máy chủ, vui lòng thử lại.'), { status: 0 }));
       }

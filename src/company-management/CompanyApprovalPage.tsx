@@ -1,6 +1,5 @@
 // UC10 Thẩm định đơn vị cứu hộ – CompanyApprovalView, màn hình AD-01 (docs/design/M3-tuan1-cong-ty-admin.md §3).
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { apiFetch, type ApiError } from '../auth/session.tsx';
 import { Alert, useToast } from '../shared/ui/feedback.tsx';
 import { BTN_SM, Button, CARD, Field, InfoRow, SelectField } from '../shared/ui/form.tsx';
@@ -8,6 +7,7 @@ import { MarkersMap } from '../shared/ui/map.tsx';
 import { ConfirmDialog } from '../shared/ui/modal.tsx';
 import { APPROVAL_LABEL, ApprovalChip, type ApprovalStatus } from './ApprovalChip.tsx';
 import type { Company } from './CompanyManagePage.tsx';
+import { AdminShell } from './AdminShell.tsx';
 
 const formatDate = (iso: string | null) => (iso ? new Date(iso).toLocaleString('vi-VN') : '–');
 const TH = 'px-4 py-3 font-medium';
@@ -57,12 +57,7 @@ export default function CompanyApprovalPage() {
   }
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="flex w-[var(--layout-admin-sidebar)] shrink-0 flex-col gap-1 border-r border-border bg-surface p-4">
-        <p className="mb-4 px-3 text-heading">Cứu hộ xe · Quản trị</p>
-        <span aria-current="page" className="rounded-control bg-status-active-bg px-3 py-2 text-body-sm font-medium text-status-active-fg">Thẩm định đơn vị cứu hộ</span>
-        <Link to="/account" className="rounded-control px-3 py-2 text-body-sm text-text-sub hover:bg-background">Tài khoản</Link>
-      </aside>
+    <AdminShell>
 
       <main className="flex min-w-0 flex-1 flex-col gap-6 p-8">
         <h1 className="text-title">Thẩm định đơn vị cứu hộ</h1>
@@ -142,7 +137,7 @@ export default function CompanyApprovalPage() {
           onConfirm={(reason) => decide('reject', reason)} onClose={() => setRejecting(false)} />
       )}
       {toast}
-    </div>
+    </AdminShell>
   );
 }
 

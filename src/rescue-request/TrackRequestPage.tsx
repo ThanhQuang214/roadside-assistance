@@ -1,4 +1,5 @@
 // UC04 Theo dõi + UC05 Hủy yêu cầu – RescueDetailView, màn hình S04 (docs/design/M2-tuan2-yeu-cau-cuu-ho.md §3).
+// Tuần 3: đánh giá khi Hoàn tất (UC06 – M2), khung chat theo mã đơn (UC07 – M4).
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { apiFetch, type ApiError } from '../auth/session.tsx';
@@ -9,6 +10,8 @@ import { MarkersMap } from '../shared/ui/map.tsx';
 import { ConfirmDialog } from '../shared/ui/modal.tsx';
 import { usePolling } from '../shared/ui/use-polling.ts';
 import { INCIDENT_LABEL, URGENCY_LABEL } from '../matching-ai/incident-types.ts';
+import { ChatPanel } from '../feedback-chat/ChatPanel.tsx';
+import { ReviewForm } from '../feedback-chat/reviews.tsx';
 import type { RescueRequest } from './rescue-store.ts';
 import { ACTIVE_STATUSES, PAYMENT_METHOD_LABEL } from './rescue-validation.ts';
 
@@ -70,6 +73,13 @@ export default function TrackRequestPage() {
       )}
 
       <StatusPanel req={req} />
+      {ACTIVE_STATUSES.includes(req.status) && (
+        <Link to={`/guide${req.classification && req.classification.incidentType !== 'OTHER' ? `#${req.classification.incidentType}` : ''}`}
+          className="text-body-sm font-medium text-primary">Trong lúc chờ: xem cẩm nang tự xử lý an toàn →</Link>
+      )}
+      {req.status === 'Completed' && (req.reviewed
+        ? <Alert tone="info">Bạn đã đánh giá đơn này. Cảm ơn góp ý của bạn!</Alert>
+        : <ReviewForm requestId={req.id} companyName={c.name} onDone={() => { showToast('Đã gửi đánh giá. Cảm ơn bạn!'); load(); }} />)}
 
       <MarkersMap height={220} markers={[
         { id: 'incident', lat: req.lat, lng: req.lng, label: 'Vị trí sự cố', tone: 'danger' },
@@ -90,6 +100,8 @@ export default function TrackRequestPage() {
           {req.payment && <InfoRow label="Đã thanh toán" value={`${formatVnd(req.payment.amount)} · ${PAYMENT_METHOD_LABEL[req.payment.method]}`} />}
         </dl>
       </section>
+
+      <ChatPanel key={req.id} requestId={req.id} otherName={c.name} canSend={ACTIVE_STATUSES.includes(req.status)} />
 
       <section className={CARD} aria-label="Thông tin sự cố">
         <h2 className="mb-2 text-heading">Thông tin sự cố</h2>

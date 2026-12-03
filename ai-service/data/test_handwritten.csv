@@ -1,0 +1,99 @@
+text,incident_type,urgency
+"xe em bi thung lop roi, giup em voi",FLAT_TIRE,MEDIUM
+"Đang chạy thì nghe bụp một cái, bánh sau xẹp lép luôn",FLAT_TIRE,MEDIUM
+"Lốp ô tô bị cắm cái vít to, hơi xì ra liên tục, đang đứng trên cao tốc Hà Nội – Hải Phòng",FLAT_TIRE,HIGH
+"Bánh trước xịt hết hơi, tôi không có đồ thay lốp",FLAT_TIRE,MEDIUM
+"Xe đạp điện của con tôi thủng săm trước cổng trường",FLAT_TIRE,MEDIUM
+"Thay lốp dự phòng mà ốc bị toét, không tháo được bánh xẹp, đang ở bãi đỗ nhà",FLAT_TIRE,LOW
+"Xe tải chở hàng nổ lốp kép bên phải trên quốc lộ 18, đêm khuya",FLAT_TIRE,HIGH
+"thủng lốp ở hầm để xe nhà mình, sáng mai mới đi",FLAT_TIRE,LOW
+"lốp non quá chạy không nổi, chắc bị đinh",FLAT_TIRE,MEDIUM
+"Bánh xe bị cứa rách một đường dài sau khi leo vỉa hè",FLAT_TIRE,MEDIUM
+"Cần vá lốp gấp, đang trên cầu Thanh Trì, xe cộ chạy ầm ầm",FLAT_TIRE,HIGH
+"Mua xe mới được 2 tuần đã dính đinh, lốp sau xẹp",FLAT_TIRE,MEDIUM
+"lop xe bi xit, dang o ngo 10 nha minh, khong gap",FLAT_TIRE,LOW
+"Bể bánh giữa đường đèo, trời tối thui",FLAT_TIRE,HIGH
+"Sáng ra đề mãi không nổ, đèn đồng hồ nhấp nháy rồi tắt",DEAD_BATTERY,MEDIUM
+"Xe để ở sân bay 1 tuần, giờ về không có điện gì cả",DEAD_BATTERY,MEDIUM
+"Ắc quy hết sạch, cần người mang bình đến câu",DEAD_BATTERY,MEDIUM
+"xe k de dc, bam coi cung khong keu",DEAD_BATTERY,MEDIUM
+"Quên tắt đèn pha khi đỗ xe ở hầm chung cư, giờ không khởi động được, chiều mới cần đi",DEAD_BATTERY,LOW
+"Xe đang chở bà cụ đi viện thì tắt máy dọc đường, đề lại không lên, bảng táp lô tối om",DEAD_BATTERY,HIGH
+"Bình điện yếu, đề cứ rè rè không nổ máy",DEAD_BATTERY,MEDIUM
+"Xe máy bấm đề im re, đèn xi nhan cũng không sáng",DEAD_BATTERY,MEDIUM
+"Kẹt ở bãi gửi xe tầng hầm trung tâm thương mại vì xe hết bình, không vội",DEAD_BATTERY,LOW
+"Đỗ xe xem phim 3 tiếng bật đèn cabin, ra về không nổ được máy",DEAD_BATTERY,MEDIUM
+"het binh acquy roi, can kich binh",DEAD_BATTERY,MEDIUM
+"Xe tải nhỏ hết điện ắc quy giữa cao tốc, bật đèn cảnh báo cũng không được",DEAD_BATTERY,HIGH
+"Ắc quy cũ 4 năm chưa thay, hôm nay chết hẳn ở cơ quan",DEAD_BATTERY,LOW
+"Cắm chìa vào không lên đèn, xe chết điện hoàn toàn, đang trong hầm đường bộ",DEAD_BATTERY,HIGH
+"Mải nói chuyện quên đổ xăng, xe khựng lại rồi đứng im",OUT_OF_FUEL,MEDIUM
+"Hết xăng trên cầu Nhật Tân, không có chỗ dắt",OUT_OF_FUEL,HIGH
+"het xang roi, ai mang giup lit xang voi",OUT_OF_FUEL,MEDIUM
+"Xe báo đèn nhiên liệu từ sáng, giờ thì tịt hẳn",OUT_OF_FUEL,MEDIUM
+"Chạy xe dầu mà cạn dầu giữa quốc lộ 6 đoạn dốc Cun",OUT_OF_FUEL,HIGH
+"Xe hết xăng trong hầm để xe nhà, mai mới phải đi làm",OUT_OF_FUEL,LOW
+"Bình xăng thủng, xăng nhỏ giọt ra đường, giờ hết rồi",OUT_OF_FUEL,MEDIUM
+"Đồng hồ xăng hỏng nên không biết hết, giờ máy ngắt",OUT_OF_FUEL,MEDIUM
+"Tôi cần ai đó đem cho 2 lít xăng, đang ở phố Kim Mã",OUT_OF_FUEL,MEDIUM
+"Hết sạch nhiên liệu, đường vắng tanh lúc 1 giờ sáng",OUT_OF_FUEL,HIGH
+"xe tai het dau diesel tren duong ve que",OUT_OF_FUEL,MEDIUM
+"Cây xăng gần nhất đóng cửa, xe cạn xăng không đi thêm được",OUT_OF_FUEL,MEDIUM
+"Dắt bộ cả cây số rồi mà chưa thấy trạm xăng nào",OUT_OF_FUEL,MEDIUM
+"Hết xăng ngay cổng nhà, cứ từ từ",OUT_OF_FUEL,LOW
+"Đang đi thì máy tắt phụt, đề vẫn quay nhưng không nổ",ENGINE_FAILURE,MEDIUM
+"Capo bốc khói nghi ngút, ngửi thấy mùi khét",ENGINE_FAILURE,HIGH
+"Kim nhiệt độ vọt lên kịch, đèn báo đỏ, tôi đã tấp vào lề cao tốc",ENGINE_FAILURE,HIGH
+"Xe rung bần bật, đèn động cơ màu vàng bật sáng",ENGINE_FAILURE,MEDIUM
+"Lội nước ngập ở đường Nguyễn Hữu Cảnh, xe chết máy không dám đề",ENGINE_FAILURE,MEDIUM
+"may xe keu lup bup roi tat, khong no lai duoc",ENGINE_FAILURE,MEDIUM
+"Nhớt chảy thành vũng dưới gầm xe đỗ trong sân nhà",ENGINE_FAILURE,LOW
+"Xe số không vào số được, cần số cứng ngắc",ENGINE_FAILURE,MEDIUM
+"Tăng ga máy gầm rú nhưng xe không chạy, chắc trượt côn",ENGINE_FAILURE,MEDIUM
+"Động cơ kêu cạch cạch rất to, tôi sợ chạy tiếp sẽ vỡ máy",ENGINE_FAILURE,MEDIUM
+"Xe khách 29 chỗ chết máy giữa đèo Hải Vân, hành khách đang chờ",ENGINE_FAILURE,HIGH
+"Két nước rò rỉ, máy nóng quá phải dừng lại",ENGINE_FAILURE,MEDIUM
+"Xe để gara cả tháng giờ nổ máy kêu lạ, khói đen, không gấp",ENGINE_FAILURE,LOW
+"Đứt dây cu roa cam, xe chết máy ở trạm thu phí",ENGINE_FAILURE,MEDIUM
+"Vừa bị xe máy đâm ngang hông, cửa xe móp vào không mở được",ACCIDENT,MEDIUM
+"Có tai nạn, một người chảy máu đầu, xe đổ giữa đường",ACCIDENT,HIGH
+"Tôi bị trượt bánh ngã xe, chân hơi đau, xe gãy càng",ACCIDENT,HIGH
+"Hai xe ô tô va nhau ở ngã tư, cần kéo xe về xưởng",ACCIDENT,MEDIUM
+"xe bi tong tu dang sau, cop mop het",ACCIDENT,MEDIUM
+"Đâm vào gốc cây ven đường, khói bốc ra từ đầu xe",ACCIDENT,HIGH
+"Va quẹt nhẹ khi lùi trong bãi đỗ, chỉ trầy xước nhưng đèn hậu vỡ",ACCIDENT,MEDIUM
+"Xe lật ngửa xuống ruộng, tài xế vẫn kẹt bên trong",ACCIDENT,HIGH
+"Bị xe container ép vào lề, xe tôi văng ra dải phân cách",ACCIDENT,HIGH
+"Đâm phải con chó chạy qua đường, đầu xe vỡ, két nước chảy",ACCIDENT,MEDIUM
+"Tai nạn liên hoàn 3 xe trên cao tốc Trung Lương",ACCIDENT,HIGH
+"Xe máy của tôi bị một ô tô tạt đầu, ngã ra đường, tay lái cong vẹo",ACCIDENT,MEDIUM
+"Va chạm với xe buýt, kính chắn gió nứt toác",ACCIDENT,MEDIUM
+"Con tôi tự đi xe điện va vào cột, xe hỏng, cháu không sao",ACCIDENT,MEDIUM
+"Đóng cửa xe xong mới thấy chìa còn cắm trong ổ",LOCKOUT,MEDIUM
+"Bé nhà tôi 2 tuổi đang ở trong xe mà xe tự khóa, trời nắng gắt",LOCKOUT,HIGH
+"mat chia khoa xe may roi, khong ve duoc",LOCKOUT,MEDIUM
+"Chìa thông minh hết pin, xe báo không tìm thấy chìa",LOCKOUT,MEDIUM
+"Ổ khóa xe bị nhét keo, cắm chìa không vào",LOCKOUT,MEDIUM
+"Chìa khóa rơi xuống hố ga cạnh chỗ đỗ",LOCKOUT,MEDIUM
+"Bẻ khóa cổ mãi không ra, tay lái bị khóa cứng",LOCKOUT,MEDIUM
+"Quên mã khóa chống trộm, xe kêu inh ỏi không mở được",LOCKOUT,MEDIUM
+"Để chìa trong cốp rồi đóng cốp lại, đang ở nhà nên không gấp",LOCKOUT,LOW
+"Chìa gãy đôi trong ổ khóa điện",LOCKOUT,MEDIUM
+"Xe bị khóa trong hầm chung cư, mất thẻ chìa từ hôm qua, không vội",LOCKOUT,LOW
+"Đánh mất chùm chìa khóa lúc đi chợ, xe đang dựng ngoài đường",LOCKOUT,MEDIUM
+"Khóa cửa bị kẹt, ấn remote không mở được, người già đang ngồi trong xe",LOCKOUT,HIGH
+"Ổ khóa xe máy bị kẻ gian bẻ hỏng, không cắm chìa được",LOCKOUT,MEDIUM
+"Xe bị lún bánh trong bãi bùn, đạp ga chỉ quay tại chỗ",OTHER,MEDIUM
+"Phanh xe tự nhiên mất tác dụng khi đang xuống dốc",OTHER,HIGH
+"Đèn pha cả hai bên đều tắt, đường tối không đi được",OTHER,MEDIUM
+"Kính chắn gió bị đá văng vỡ nát",OTHER,MEDIUM
+"xe may bi tuot xich, ko biet lap lai",OTHER,MEDIUM
+"Bánh xe rơi xuống rãnh thoát nước, không kéo lên được",OTHER,MEDIUM
+"Gạt mưa không chạy trong khi mưa rất to trên cao tốc",OTHER,HIGH
+"Dây ga bị đứt, vặn ga không ăn",OTHER,MEDIUM
+"Cửa sau không đóng được, xe đang đỗ ở nhà",OTHER,LOW
+"Xe mắc kẹt ở bãi cát ven biển",OTHER,MEDIUM
+"Còi xe kêu liên tục không tắt được, xe đang trong gara",OTHER,LOW
+"Rơ moóc kéo theo bị gãy chốt nối, phải dừng bên đường",OTHER,MEDIUM
+"Đường ngập sâu, xe không chạy qua được, cần người hỗ trợ",OTHER,MEDIUM
+"Hệ thống lái nặng trịch, đánh lái không nổi",OTHER,MEDIUM

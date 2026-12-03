@@ -9,6 +9,7 @@ import { formatVnd } from '../shared/ui/format.ts';
 import { LocationPicker, type LatLng } from '../shared/ui/map.tsx';
 import type { CompanyCandidate, MatchingStrategyName } from '../shared/strategy/matching-strategy.ts';
 import { INCIDENT_LABEL, INCIDENT_TYPES, SUGGESTED_SERVICE_TYPE, URGENCY_LABEL, type Classification } from '../matching-ai/incident-types.ts';
+import { CompanyReviewsDialog } from '../feedback-chat/reviews.tsx';
 import { validateRequestDraft } from './rescue-validation.ts';
 
 type CatalogItem = { id: number; code: string; name: string };
@@ -37,6 +38,7 @@ export default function CreateRequestPage() {
   const [selected, setSelected] = useState<CompanyCandidate | null>(null);
   const [pickError, setPickError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [reviewsOf, setReviewsOf] = useState<CompanyCandidate | null>(null);
   const matchingRequest = useRef(0);
 
   async function loadCatalogs() {
@@ -239,13 +241,18 @@ export default function CreateRequestPage() {
               <span className="text-body-sm text-text-sub">{c.serviceName}</span>
               <span className="text-body-sm">
                 {c.distanceKm} km · đến trong ~{c.etaMinutes} phút ·{' '}
-                {c.rating == null ? <span className="text-text-sub">Chưa có đánh giá</span> : <span>★ {c.rating.toFixed(1)} ({c.ratingCount})</span>}
+                {c.rating == null ? <span className="text-text-sub">Chưa có đánh giá</span> : (
+                  <button type="button" className="font-medium text-primary underline-offset-2 hover:underline"
+                    onClick={(e) => { e.preventDefault(); setReviewsOf(c); }}>★ {c.rating.toFixed(1)} ({c.ratingCount} đánh giá)</button>
+                )}
               </span>
             </div>
           </label>
         ))}
       </div>
       {candidates && candidates.length > 0 && <p className="text-caption text-text-sub">Giá niêm yết ước tính, chi phí thực tế do công ty xác nhận tại hiện trường.</p>}
+
+      {reviewsOf && <CompanyReviewsDialog companyId={reviewsOf.companyId} companyName={reviewsOf.companyName} onClose={() => setReviewsOf(null)} />}
 
       <div className="fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-surface p-4">
         <div className="mx-auto max-w-md">

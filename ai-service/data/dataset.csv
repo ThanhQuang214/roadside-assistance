@@ -1,0 +1,421 @@
+text,incident_type,urgency
+"Tôi đi ô tô trong sân cơ quan thì bị xẹp bánh mà không có lốp dự phòng, không vội lắm.",FLAT_TIRE,LOW
+Xe máy bị thủng lốp sau trong sân cơ quan. Mong được giúp đỡ.,FLAT_TIRE,LOW
+Xe 7 chỗ bị xẹp bánh mà không có lốp dự phòng trên quốc lộ 1A đoạn Phủ Lý.,FLAT_TIRE,MEDIUM
+"Xe 4 chỗ bị non hơi, bánh xẹp lép ở bãi xe công ty, đường vắng không có ai. Ai hỗ trợ với ạ.",FLAT_TIRE,HIGH
+"Ô tô bị đâm phải đinh, săm thủng. Hiện đang gần trường Đại học Bách khoa.",FLAT_TIRE,MEDIUM
+"Tôi đi xe 7 chỗ thì có lốp mòn bị rách hông, đang chở con nhỏ.",FLAT_TIRE,HIGH
+"Mình đang ở sân nhà văn hóa, xe Vision có lốp mòn bị rách hông.",FLAT_TIRE,LOW
+"Trong hầm Kim Liên, xe con của tôi bị nổ lốp. Cần cứu hộ.",FLAT_TIRE,HIGH
+"Xe Wave Alpha bị rách lốp, không đi tiếp được trên đường Nguyễn Trãi. Cần cứu hộ.",FLAT_TIRE,MEDIUM
+Xe Air Blade bị xịt lốp trước. Hiện đang ở đầu ngõ 52 Tô Vĩnh Diện. Ai hỗ trợ với ạ.,FLAT_TIRE,MEDIUM
+"Tôi đi xe ga trên đường vành đai 3 trên cao thì bị rách lốp, không đi tiếp được. Cần hỗ trợ gấp!",FLAT_TIRE,HIGH
+"Xe 7 chỗ bị dăm vào lốp, xì hơi dần.",FLAT_TIRE,MEDIUM
+"Tôi đi chiếc SH trên quốc lộ 1A đoạn Phủ Lý thì bị cán đinh, lốp xẹp hết hơi, đường vắng không có ai. Làm ơn đến nhanh giúp!",FLAT_TIRE,HIGH
+"Tôi đi xe Wave Alpha thì có lốp bị phù, sợ nổ. Ai hỗ trợ với ạ.",FLAT_TIRE,MEDIUM
+"Mình đang trên đường Nguyễn Trãi, xe 4 chỗ bị rách lốp, không đi tiếp được. Mong được giúp đỡ.",FLAT_TIRE,MEDIUM
+"Tôi đi chiếc SH trong sân cơ quan thì có lốp bị phù, sợ nổ, chiều mới cần dùng xe. Mong được giúp đỡ.",FLAT_TIRE,LOW
+"Toi di xe tai nho thi bi dam phai dinh, sam thung, dien thoai sap het pin. Nho cuu ho ho tro.",FLAT_TIRE,HIGH
+"Toi di xe may gan cho Dong Xuan thi can phai manh kinh, xit het hoi.",FLAT_TIRE,MEDIUM
+"Tôi đi xe số trên cầu vượt Mai Dịch thì bị bể bánh sau, vành chạm đất. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,HIGH
+"Trên quốc lộ 5 chỗ xe container chạy sát, xe tải nhỏ của tôi bị dăm vào lốp, xì hơi dần.",FLAT_TIRE,HIGH
+"Ở trước cửa nhà, xe Air Blade của tôi bị đâm phải đinh, săm thủng, trời tối và mưa to.",FLAT_TIRE,HIGH
+Xe con có lốp mòn bị rách hông. Hiện đang trên đèo Tam Đảo. Nhờ cứu hộ hỗ trợ.,FLAT_TIRE,HIGH
+"Xe 7 chỗ vừa nổ lốp, xe lạng tay lái trên đường Võ Văn Kiệt. Cần hỗ trợ gấp!",FLAT_TIRE,HIGH
+"Ô tô bị dăm vào lốp, xì hơi dần, điện thoại sắp hết pin. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,HIGH
+"Trên đường Láng, xe 4 chỗ của tôi có lốp bị phù, sợ nổ.",FLAT_TIRE,MEDIUM
+"Trên cao tốc Pháp Vân – Cầu Giẽ, xe máy của tôi có lốp mòn bị rách hông. Cần cứu hộ.",FLAT_TIRE,HIGH
+"Chiếc SH bị bể bánh sau, vành chạm đất trên đường Nguyễn Trãi. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,MEDIUM
+"Xe số bị thủng săm, phải dắt bộ. Hiện đang gần trường Đại học Bách khoa.",FLAT_TIRE,MEDIUM
+Xe Air Blade bị nổ lốp trên cao tốc Pháp Vân – Cầu Giẽ.,FLAT_TIRE,HIGH
+"Xe may co lop bi phu, so no giua cau Chuong Duong. Lam on den nhanh giup!",FLAT_TIRE,HIGH
+Xe Vision của mình có lốp mòn bị rách hông. Mong được giúp đỡ.,FLAT_TIRE,MEDIUM
+"Mình đang trên đường vành đai 3 trên cao, xe Vision bị đâm phải đinh, săm thủng. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,HIGH
+"Mình đang trên đường Láng, xe số bị non hơi, bánh xẹp lép. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,MEDIUM
+"Xe máy bị thủng săm, phải dắt bộ trên quốc lộ 1A đoạn Phủ Lý.",FLAT_TIRE,MEDIUM
+"Mình đang gần chợ Đồng Xuân, xe 4 chỗ có lốp bị phù, sợ nổ. Cần cứu hộ.",FLAT_TIRE,MEDIUM
+Ô tô có lốp mòn bị rách hông giữa ngã tư Sở lúc tan tầm. Cần cứu hộ.,FLAT_TIRE,HIGH
+"Tôi đi xe Wave Alpha trong hầm Kim Liên thì cán phải mảnh kính, xịt hết hơi. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,HIGH
+"Minh dang o truoc cua nha, xe tai nho bi no lop, duong vang khong co ai.",FLAT_TIRE,HIGH
+"Tôi đi xe Wave Alpha ở bãi đỗ xe siêu thị thì bị thủng săm, phải dắt bộ. Ai hỗ trợ với ạ.",FLAT_TIRE,LOW
+Tôi đi xe máy thì bị thủng lốp sau. Mong được giúp đỡ.,FLAT_TIRE,MEDIUM
+"Xe máy bị dăm vào lốp, xì hơi dần ở bãi xe công ty. Cần cứu hộ.",FLAT_TIRE,LOW
+"Trên cầu vượt Mai Dịch, xe số của tôi bị nổ lốp. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,HIGH
+"Xe nhà tôi bị thủng săm, phải dắt bộ, cứ từ từ cũng được. Ai hỗ trợ với ạ.",FLAT_TIRE,LOW
+"Xe số bị thủng săm, phải dắt bộ. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,MEDIUM
+"Ở sân nhà văn hóa, xe 7 chỗ của tôi có lốp mòn bị rách hông, chiều mới cần dùng xe.",FLAT_TIRE,LOW
+"Tôi đi xe bán tải thì bị dăm vào lốp, xì hơi dần. Cần cứu hộ.",FLAT_TIRE,MEDIUM
+"Tôi đi ô tô thì bị dăm vào lốp, xì hơi dần.",FLAT_TIRE,MEDIUM
+"Mình đang trên cầu vượt Mai Dịch, xe máy bị rách lốp, không đi tiếp được. Cần hỗ trợ gấp!",FLAT_TIRE,HIGH
+"Xe Vision có lốp bị phù, sợ nổ. Hiện đang trên đèo Tam Đảo.",FLAT_TIRE,HIGH
+"Mình đang gần chợ Đồng Xuân, xe số bị thủng săm, phải dắt bộ. Mong được giúp đỡ.",FLAT_TIRE,MEDIUM
+"Mình đang ở trong ngõ nhà mình, xe Wave Alpha có lốp mòn bị rách hông. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,LOW
+"Trên đường Võ Văn Kiệt, xe ga của tôi có lốp bị phù, sợ nổ. Mong được giúp đỡ.",FLAT_TIRE,MEDIUM
+"Xe số bị dăm vào lốp, xì hơi dần. Hiện đang trong sân cơ quan, cứ từ từ cũng được. Nhờ cứu hộ hỗ trợ.",FLAT_TIRE,LOW
+"Xe 4 chỗ bị nổ lốp, cứ từ từ cũng được.",FLAT_TIRE,LOW
+"Xe ga bị nổ lốp, đường vắng không có ai. Làm ơn đến nhanh giúp!",FLAT_TIRE,HIGH
+Xe Innova bị xẹp bánh mà không có lốp dự phòng trên đường Võ Văn Kiệt.,FLAT_TIRE,MEDIUM
+"Chiec SH bi no lop tren quoc lo 5 cho xe container chay sat, dang cho con nho. Lam on den nhanh giup!",FLAT_TIRE,HIGH
+"Tôi đi xe tải nhỏ trên đường vành đai 3 trên cao thì bị bể bánh sau, vành chạm đất. Làm ơn đến nhanh giúp!",FLAT_TIRE,HIGH
+"Mình đang trong sân cơ quan, xe tải nhỏ vừa nổ lốp, xe lạng tay lái. Cần hỗ trợ gấp!",FLAT_TIRE,HIGH
+Xe tải nhỏ của mình bị nổ lốp. Cần cứu hộ.,FLAT_TIRE,MEDIUM
+"Xe ga của mình cần kích bình, chiều mới cần dùng xe.",DEAD_BATTERY,LOW
+"Xe nhà tôi bấm còi không kêu, đèn không sáng, chắc hết bình, mai mới cần đi. Mong được giúp đỡ.",DEAD_BATTERY,LOW
+"Tôi đi xe tải nhỏ thì bị hết ắc quy, đề không nổ. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,MEDIUM
+"Xe 7 chỗ mới thay bình mà vẫn sụt điện, không nổ máy. Hiện đang ở đầu ngõ 52 Tô Vĩnh Diện.",DEAD_BATTERY,MEDIUM
+Tôi đi xe 4 chỗ trên đường Láng thì bật chìa lên không có điện gì cả.,DEAD_BATTERY,MEDIUM
+"Trên đường Láng, xe máy của tôi bị phồng bình, mất điện hoàn toàn.",DEAD_BATTERY,MEDIUM
+"Xe Vision bấm còi không kêu, đèn không sáng, chắc hết bình. Hiện đang gần bến xe Mỹ Đình. Cần cứu hộ.",DEAD_BATTERY,MEDIUM
+"Xe bán tải mới thay bình mà vẫn sụt điện, không nổ máy. Cần cứu hộ.",DEAD_BATTERY,MEDIUM
+"Chiếc SH của mình không đề được, bấm đề chỉ nghe tạch tạch.",DEAD_BATTERY,MEDIUM
+"Xe Vision của mình quên tắt đèn cả đêm, giờ hết điện. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,MEDIUM
+"Giua cau Chuong Duong, xe 4 cho cua toi tat het dong ho, khong de duoc. Mong duoc giup do.",DEAD_BATTERY,HIGH
+"Xe Innova bị hết ắc quy, đề không nổ ở đầu ngõ 52 Tô Vĩnh Diện, đang chở con nhỏ. Mong được giúp đỡ.",DEAD_BATTERY,HIGH
+"Chiec SH bi phong binh, mat dien hoan toan. Hien dang tren cao toc Phap Van – Cau Gie. Ai ho tro voi a.",DEAD_BATTERY,HIGH
+"Ô tô bật chìa lên không có điện gì cả. Hiện đang ở khu công nghiệp Bắc Thăng Long, điện thoại sắp hết pin. Cần cứu hộ.",DEAD_BATTERY,HIGH
+Tôi đi xe tải nhỏ trên đường Võ Văn Kiệt thì hết bình do mở điều hòa lâu khi tắt máy. Cần cứu hộ.,DEAD_BATTERY,MEDIUM
+"Tôi đi xe số ở đầu ngõ 52 Tô Vĩnh Diện thì quên tắt đèn cả đêm, giờ hết điện. Mong được giúp đỡ.",DEAD_BATTERY,MEDIUM
+"Mình đang trên đường Láng, xe Vision bấm còi không kêu, đèn không sáng, chắc hết bình. Cần cứu hộ.",DEAD_BATTERY,MEDIUM
+"Ô tô cần kích bình. Hiện đang trên đèo Tam Đảo, đường vắng không có ai. Cần hỗ trợ gấp!",DEAD_BATTERY,HIGH
+"Xe tải nhỏ hết bình do mở điều hòa lâu khi tắt máy. Hiện đang trên đường Nguyễn Trãi, đang chở con nhỏ. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,HIGH
+"Tôi đi xe tải nhỏ trên đường vành đai 3 trên cao thì bị phồng bình, mất điện hoàn toàn. Ai hỗ trợ với ạ.",DEAD_BATTERY,HIGH
+"Mình đang trong sân cơ quan, xe bán tải bị chai ắc quy, không khởi động được, chiều mới cần dùng xe.",DEAD_BATTERY,LOW
+"Xe ga tắt hết đồng hồ, không đề được ở sân nhà văn hóa, cứ từ từ cũng được.",DEAD_BATTERY,LOW
+"Xe so cua minh bam coi khong keu, den khong sang, chac het binh. Can cuu ho.",DEAD_BATTERY,MEDIUM
+"Tôi đi xe 4 chỗ gần chợ Đồng Xuân thì bị hết ắc quy, đề không nổ. Cần cứu hộ.",DEAD_BATTERY,MEDIUM
+"Xe 4 chỗ bị chai ắc quy, không khởi động được, mai mới cần đi.",DEAD_BATTERY,LOW
+"Tôi đi xe ga thì không đề được, bấm đề chỉ nghe tạch tạch.",DEAD_BATTERY,MEDIUM
+"Xe 7 chỗ không đề được, bấm đề chỉ nghe tạch tạch. Hiện đang trên cầu vượt Mai Dịch. Mong được giúp đỡ.",DEAD_BATTERY,HIGH
+"Giữa cầu Chương Dương, ô tô của tôi cần câu bình kích nổ. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,HIGH
+"Xe ga của mình không đề được, bấm đề chỉ nghe tạch tạch.",DEAD_BATTERY,MEDIUM
+"Xe nhà tôi hết bình do mở điều hòa lâu khi tắt máy, cứ từ từ cũng được.",DEAD_BATTERY,LOW
+"Gần chợ Đồng Xuân, xe 7 chỗ của tôi cần kích bình. Cần cứu hộ.",DEAD_BATTERY,MEDIUM
+"Mình đang ở trong ngõ nhà mình, xe ga không đề được, bấm đề chỉ nghe tạch tạch, mai mới cần đi. Ai hỗ trợ với ạ.",DEAD_BATTERY,LOW
+"Xe nhà tôi có bình ắc quy yếu, đèn táp lô mờ. Ai hỗ trợ với ạ.",DEAD_BATTERY,MEDIUM
+"Minh dang o truoc cua nha, xe con co binh ac quy yeu, den tap lo mo. Mong duoc giup do.",DEAD_BATTERY,LOW
+"Trên quốc lộ 5 chỗ xe container chạy sát, xe Vision của tôi tắt hết đồng hồ, không đề được. Làm ơn đến nhanh giúp!",DEAD_BATTERY,HIGH
+"Minh dang gan ben xe My Dinh, xe con moi thay binh ma van sut dien, khong no may. Ai ho tro voi a.",DEAD_BATTERY,MEDIUM
+Xe Innova de lau khong di nen het binh. Hien dang tren pho Hue. Mong duoc giup do.,DEAD_BATTERY,MEDIUM
+"Xe bán tải không đề được, bấm đề chỉ nghe tạch tạch. Hiện đang gần chợ Đồng Xuân. Mong được giúp đỡ.",DEAD_BATTERY,MEDIUM
+"Xe nhà tôi bị hết ắc quy, đề không nổ, cứ từ từ cũng được. Ai hỗ trợ với ạ.",DEAD_BATTERY,LOW
+"Xe so bi het ac quy, de khong no. Hien dang trong ham Kim Lien. Lam on den nhanh giup!",DEAD_BATTERY,HIGH
+"Xe nhà tôi bật chìa lên không có điện gì cả, không vội lắm.",DEAD_BATTERY,LOW
+"Xe Vision của mình mới thay bình mà vẫn sụt điện, không nổ máy. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,MEDIUM
+"Tôi đi xe Innova ở khu công nghiệp Bắc Thăng Long thì có bình ắc quy yếu, đèn táp lô mờ.",DEAD_BATTERY,MEDIUM
+"Tôi đi chiếc SH thì cần kích bình, mai mới cần đi. Mong được giúp đỡ.",DEAD_BATTERY,LOW
+"Xe bán tải bị hết ắc quy, đề không nổ. Hiện đang trên quốc lộ 5 chỗ xe container chạy sát. Cần hỗ trợ gấp!",DEAD_BATTERY,HIGH
+"Ở đầu ngõ 52 Tô Vĩnh Diện, xe tải nhỏ của tôi bấm còi không kêu, đèn không sáng, chắc hết bình. Mong được giúp đỡ.",DEAD_BATTERY,MEDIUM
+"Ô tô mới thay bình mà vẫn sụt điện, không nổ máy. Hiện đang ở khu công nghiệp Bắc Thăng Long. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,MEDIUM
+"Xe Vision tat het dong ho, khong de duoc, cu tu tu cung duoc. Nho cuu ho ho tro.",DEAD_BATTERY,LOW
+"Ô tô cần kích bình, chiều mới cần dùng xe. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,LOW
+"Xe nhà tôi có bình ắc quy yếu, đèn táp lô mờ. Cần cứu hộ.",DEAD_BATTERY,MEDIUM
+"Mình đang giữa cầu Chương Dương, ô tô cần kích bình. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,HIGH
+"Chiếc SH cần câu bình kích nổ, cứ từ từ cũng được.",DEAD_BATTERY,LOW
+"Tôi đi chiếc Vios trên đường Võ Văn Kiệt thì bị hết ắc quy, đề không nổ. Nhờ cứu hộ hỗ trợ.",DEAD_BATTERY,MEDIUM
+"Xe ga của mình tắt hết đồng hồ, không đề được, đường vắng không có ai. Làm ơn đến nhanh giúp!",DEAD_BATTERY,HIGH
+"Xe Vision để lâu không đi nên hết bình. Hiện đang ở sân nhà văn hóa, không vội lắm. Cần cứu hộ.",DEAD_BATTERY,LOW
+Xe Vision để lâu không đi nên hết bình. Hiện đang trên quốc lộ 1A đoạn Phủ Lý. Ai hỗ trợ với ạ.,DEAD_BATTERY,MEDIUM
+"Tôi đi xe 7 chỗ ở khu công nghiệp Bắc Thăng Long thì mới thay bình mà vẫn sụt điện, không nổ máy, đường vắng không có ai. Ai hỗ trợ với ạ.",DEAD_BATTERY,HIGH
+"Tôi đi ô tô trên phố Huế thì hết bình do mở điều hòa lâu khi tắt máy, trời tối và mưa to. Làm ơn đến nhanh giúp!",DEAD_BATTERY,HIGH
+"Ở làn khẩn cấp cao tốc Long Thành, xe 7 chỗ của tôi cần kích bình. Làm ơn đến nhanh giúp!",DEAD_BATTERY,HIGH
+"Xe Wave Alpha tắt hết đồng hồ, không đề được. Cần cứu hộ.",DEAD_BATTERY,MEDIUM
+Tôi đi xe 4 chỗ thì bị hết xăng giữa đường. Ai hỗ trợ với ạ.,OUT_OF_FUEL,MEDIUM
+"Trên đường vành đai 3 trên cao, chiếc Vios của tôi bị hết dầu, dừng hẳn. Mong được giúp đỡ.",OUT_OF_FUEL,HIGH
+"Chiếc Vios bị rò bình xăng, chảy hết xăng.",OUT_OF_FUEL,MEDIUM
+"Chiếc Vios bị hết dầu, dừng hẳn. Cần cứu hộ.",OUT_OF_FUEL,MEDIUM
+"Mình đang trên cầu vượt Mai Dịch, xe bán tải bị rò bình xăng, chảy hết xăng.",OUT_OF_FUEL,HIGH
+"Ở làn khẩn cấp cao tốc Long Thành, xe Air Blade của tôi bị rò bình xăng, chảy hết xăng.",OUT_OF_FUEL,HIGH
+"Toi di xe Innova thi bi ro binh xang, chay het xang, khong voi lam. Nho cuu ho ho tro.",OUT_OF_FUEL,LOW
+"Tôi đi xe Innova gần bến xe Mỹ Đình thì bị hết dầu, dừng hẳn. Nhờ cứu hộ hỗ trợ.",OUT_OF_FUEL,MEDIUM
+Xe nha toi co dong ho nhien lieu bao trong. Can cuu ho.,OUT_OF_FUEL,MEDIUM
+Xe Vision quên đổ xăng nên chết máy ở đầu ngõ 52 Tô Vĩnh Diện. Ai hỗ trợ với ạ.,OUT_OF_FUEL,MEDIUM
+O to can tiep nhien lieu tren pho Hue. Nho cuu ho ho tro.,OUT_OF_FUEL,MEDIUM
+"Toi di o to o dau ngo 52 To Vinh Dien thi bi het dau, dung han.",OUT_OF_FUEL,MEDIUM
+"Tôi đi xe Air Blade trong sân cơ quan thì đi đường dài hết xăng, không có cây xăng nào, chiều mới cần dùng xe.",OUT_OF_FUEL,LOW
+"Ở bãi đỗ xe siêu thị, xe Air Blade của tôi có kim xăng về vạch đỏ rồi tắt máy, trời tối và mưa to.",OUT_OF_FUEL,HIGH
+"Xe Air Blade đi đường dài hết xăng, không có cây xăng nào trên đường Nguyễn Trãi.",OUT_OF_FUEL,MEDIUM
+Toi di xe con o khu cong nghiep Bac Thang Long thi het dau diesel. Mong duoc giup do.,OUT_OF_FUEL,MEDIUM
+Ô tô hết dầu diesel giữa ngã tư Sở lúc tan tầm.,OUT_OF_FUEL,HIGH
+"Xe nhà tôi bị rút trộm xăng, giờ không nổ.",OUT_OF_FUEL,MEDIUM
+"Xe nhà tôi quên đổ xăng nên chết máy, cứ từ từ cũng được. Mong được giúp đỡ.",OUT_OF_FUEL,LOW
+"Xe con của mình bị rò bình xăng, chảy hết xăng. Nhờ cứu hộ hỗ trợ.",OUT_OF_FUEL,MEDIUM
+"Chiếc Vios bị hết dầu, dừng hẳn trên đường Võ Văn Kiệt. Cần cứu hộ.",OUT_OF_FUEL,MEDIUM
+"Xe nha toi can sach xang, de no roi tat ngay.",OUT_OF_FUEL,MEDIUM
+Tôi đi xe Vision thì hết xăng mà cây xăng gần nhất còn xa.,OUT_OF_FUEL,MEDIUM
+Xe con can nguoi mang xang toi. Hien dang gan ben xe My Dinh. Ai ho tro voi a.,OUT_OF_FUEL,MEDIUM
+"Chiếc Vios của mình cạn nhiên liệu, không dắt nổi tới trạm xăng.",OUT_OF_FUEL,MEDIUM
+"Tôi đi chiếc Vios ở làn khẩn cấp cao tốc Long Thành thì bị hết dầu, dừng hẳn, điện thoại sắp hết pin. Nhờ cứu hộ hỗ trợ.",OUT_OF_FUEL,HIGH
+"Minh dang o truoc cua nha, xe Air Blade bi rut trom xang, gio khong no, cu tu tu cung duoc. Can cuu ho.",OUT_OF_FUEL,LOW
+"Xe Air Blade bị rút trộm xăng, giờ không nổ gần chợ Đồng Xuân.",OUT_OF_FUEL,MEDIUM
+"Mình đang gần bến xe Mỹ Đình, xe Innova bị hết dầu, dừng hẳn. Ai hỗ trợ với ạ.",OUT_OF_FUEL,MEDIUM
+"Xe máy cần người mang xăng tới, không vội lắm. Cần cứu hộ.",OUT_OF_FUEL,LOW
+"Tôi đi xe tải nhỏ trên phố Huế thì báo hết xăng từ lâu, giờ không chạy nữa.",OUT_OF_FUEL,MEDIUM
+"Toi di xe tai nho giua nga tu So luc tan tam thi het xang ma cay xang gan nhat con xa, duong vang khong co ai.",OUT_OF_FUEL,HIGH
+"Toi di chiec SH thi can nhien lieu, khong dat noi toi tram xang. Can cuu ho.",OUT_OF_FUEL,MEDIUM
+"Tôi đi xe 4 chỗ thì bị rò bình xăng, chảy hết xăng, chiều mới cần dùng xe.",OUT_OF_FUEL,LOW
+Xe Vision có đồng hồ nhiên liệu báo trống. Cần cứu hộ.,OUT_OF_FUEL,MEDIUM
+"Trong hầm gửi xe chung cư, xe Innova của tôi cần người mang xăng tới, cứ từ từ cũng được. Mong được giúp đỡ.",OUT_OF_FUEL,LOW
+Tôi đi xe con gần chợ Đồng Xuân thì có đồng hồ nhiên liệu báo trống. Nhờ cứu hộ hỗ trợ.,OUT_OF_FUEL,MEDIUM
+"Chiếc Vios báo hết xăng từ lâu, giờ không chạy nữa ở bãi xe công ty. Mong được giúp đỡ.",OUT_OF_FUEL,LOW
+"Trên đường Láng, chiếc Vios của tôi hết dầu diesel. Cần cứu hộ.",OUT_OF_FUEL,MEDIUM
+"Xe nhà tôi cần người mang xăng tới, mai mới cần đi. Mong được giúp đỡ.",OUT_OF_FUEL,LOW
+"Xe nhà tôi bị rò bình xăng, chảy hết xăng, mai mới cần đi. Ai hỗ trợ với ạ.",OUT_OF_FUEL,LOW
+"Xe so can nhien lieu, khong dat noi toi tram xang. Hien dang giua cau Chuong Duong.",OUT_OF_FUEL,HIGH
+"Xe nhà tôi bị rút trộm xăng, giờ không nổ. Nhờ cứu hộ hỗ trợ.",OUT_OF_FUEL,MEDIUM
+"Xe Vision đi đường dài hết xăng, không có cây xăng nào. Hiện đang trên đèo Tam Đảo. Cần hỗ trợ gấp!",OUT_OF_FUEL,HIGH
+"Gần chợ Đồng Xuân, xe con của tôi bị hết xăng giữa đường.",OUT_OF_FUEL,MEDIUM
+"Xe 4 chỗ bị rò bình xăng, chảy hết xăng. Hiện đang gần bến xe Mỹ Đình. Nhờ cứu hộ hỗ trợ.",OUT_OF_FUEL,MEDIUM
+"Tôi đi chiếc SH gần chợ Đồng Xuân thì cạn sạch xăng, đề nổ rồi tắt ngay. Ai hỗ trợ với ạ.",OUT_OF_FUEL,MEDIUM
+"Xe số của mình cạn nhiên liệu, không dắt nổi tới trạm xăng. Cần cứu hộ.",OUT_OF_FUEL,MEDIUM
+"Xe 4 chỗ cạn sạch xăng, đề nổ rồi tắt ngay. Hiện đang giữa cầu Chương Dương. Ai hỗ trợ với ạ.",OUT_OF_FUEL,HIGH
+"Mình đang gần trường Đại học Bách khoa, xe Wave Alpha cạn sạch xăng, đề nổ rồi tắt ngay. Cần cứu hộ.",OUT_OF_FUEL,MEDIUM
+"Trong sân cơ quan, xe tải nhỏ của tôi bị hết dầu, dừng hẳn.",OUT_OF_FUEL,LOW
+"Tôi đi xe Air Blade trên đường vành đai 3 trên cao thì đi đường dài hết xăng, không có cây xăng nào, điện thoại sắp hết pin. Cần cứu hộ.",OUT_OF_FUEL,HIGH
+Xe ga có kim xăng về vạch đỏ rồi tắt máy trong hầm Kim Liên. Cần hỗ trợ gấp!,OUT_OF_FUEL,HIGH
+Xe Vision có đồng hồ nhiên liệu báo trống. Hiện đang giữa ngã tư Sở lúc tan tầm. Nhờ cứu hộ hỗ trợ.,OUT_OF_FUEL,HIGH
+"Xe 7 chỗ cạn nhiên liệu, không dắt nổi tới trạm xăng. Hiện đang trên quốc lộ 1A đoạn Phủ Lý. Cần cứu hộ.",OUT_OF_FUEL,MEDIUM
+Xe 4 chỗ hết dầu diesel ở bãi đỗ xe siêu thị. Ai hỗ trợ với ạ.,OUT_OF_FUEL,LOW
+"Giữa cầu Chương Dương, xe Wave Alpha của tôi quên đổ xăng nên chết máy. Mong được giúp đỡ.",OUT_OF_FUEL,HIGH
+Xe Innova của mình hết dầu diesel. Nhờ cứu hộ hỗ trợ.,OUT_OF_FUEL,MEDIUM
+"Xe Vision của mình cần tiếp nhiên liệu, cứ từ từ cũng được. Nhờ cứu hộ hỗ trợ.",OUT_OF_FUEL,LOW
+"Minh dang gan cho Dong Xuan, xe may quen do xang nen chet may.",OUT_OF_FUEL,MEDIUM
+Xe 4 chỗ chạy qua chỗ ngập nước thì chết máy ở khu công nghiệp Bắc Thăng Long.,ENGINE_FAILURE,MEDIUM
+"Trong sân cơ quan, xe con của tôi có mùi khét và khói từ động cơ, không vội lắm. Cần hỗ trợ gấp!",ENGINE_FAILURE,HIGH
+"Tôi đi xe máy trên quốc lộ 1A đoạn Phủ Lý thì nổ máy có tiếng gõ lạch cạch, sợ hỏng nặng. Mong được giúp đỡ.",ENGINE_FAILURE,MEDIUM
+Xe Innova của mình có mùi khét và khói từ động cơ. Làm ơn đến nhanh giúp!,ENGINE_FAILURE,HIGH
+Toi di xe con tren duong vanh dai 3 tren cao thi boc khoi trang o nap capo. Can ho tro gap!,ENGINE_FAILURE,HIGH
+"Xe Wave Alpha bị hỏng bơm xăng, đề máy quay nhưng không nổ gần bến xe Mỹ Đình. Cần cứu hộ.",ENGINE_FAILURE,MEDIUM
+"Mình đang ở làn khẩn cấp cao tốc Long Thành, xe con bị sôi nước làm mát, quá nhiệt. Cần hỗ trợ gấp!",ENGINE_FAILURE,HIGH
+"Xe tải nhỏ sáng đèn check engine, máy rung mạnh. Ai hỗ trợ với ạ.",ENGINE_FAILURE,MEDIUM
+"Xe số nổ máy có tiếng gõ lạch cạch, sợ hỏng nặng ở trước cửa nhà. Cần cứu hộ.",ENGINE_FAILURE,LOW
+"Xe bán tải của mình bị hỏng bugi, nổ được vài giây lại tắt. Cần cứu hộ.",ENGINE_FAILURE,MEDIUM
+Xe nhà tôi có máy kêu to bất thường rồi tắt. Nhờ cứu hộ hỗ trợ.,ENGINE_FAILURE,MEDIUM
+"Tôi đi xe 4 chỗ ở khu công nghiệp Bắc Thăng Long thì bị hỏng bugi, nổ được vài giây lại tắt. Cần cứu hộ.",ENGINE_FAILURE,MEDIUM
+"Minh dang trong ham Kim Lien, xe Vision co dong co yeu han, khong leo doc noi.",ENGINE_FAILURE,HIGH
+Xe tải nhỏ chạy qua chỗ ngập nước thì chết máy. Hiện đang trên cầu vượt Mai Dịch. Ai hỗ trợ với ạ.,ENGINE_FAILURE,HIGH
+"Tôi đi xe bán tải thì bị sôi nước làm mát, quá nhiệt, đường vắng không có ai. Cần hỗ trợ gấp!",ENGINE_FAILURE,HIGH
+"Trên quốc lộ 5 chỗ xe container chạy sát, xe 4 chỗ của tôi sáng đèn check engine, máy rung mạnh, trời tối và mưa to. Ai hỗ trợ với ạ.",ENGINE_FAILURE,HIGH
+Xe Wave Alpha co may keu to bat thuong roi tat gan ben xe My Dinh. Mong duoc giup do.,ENGINE_FAILURE,MEDIUM
+"Chiếc Vios bị sôi nước làm mát, quá nhiệt trong sân cơ quan. Ai hỗ trợ với ạ.",ENGINE_FAILURE,LOW
+"Xe so bi hong bugi, no duoc vai giay lai tat. Hien dang o san nha van hoa, cu tu tu cung duoc.",ENGINE_FAILURE,LOW
+"Mình đang gần chợ Đồng Xuân, xe 4 chỗ bốc khói trắng ở nắp capo. Ai hỗ trợ với ạ.",ENGINE_FAILURE,HIGH
+Xe 4 chỗ của mình chạy qua chỗ ngập nước thì chết máy.,ENGINE_FAILURE,MEDIUM
+Tôi đi chiếc SH trên đường Nguyễn Trãi thì có mùi khét và khói từ động cơ. Ai hỗ trợ với ạ.,ENGINE_FAILURE,HIGH
+Xe máy có mùi khét và khói từ động cơ. Hiện đang trong gara nhà. Cần hỗ trợ gấp!,ENGINE_FAILURE,HIGH
+"Toi di xe ga gan cho Dong Xuan thi co dong co yeu han, khong leo doc noi. Can cuu ho.",ENGINE_FAILURE,MEDIUM
+"Tôi đi xe Innova trên cao tốc Pháp Vân – Cầu Giẽ thì sáng đèn check engine, máy rung mạnh. Cần cứu hộ.",ENGINE_FAILURE,HIGH
+"Xe 7 chỗ sáng đèn check engine, máy rung mạnh gần trường Đại học Bách khoa. Cần cứu hộ.",ENGINE_FAILURE,MEDIUM
+"Trong hầm gửi xe chung cư, xe Wave Alpha của tôi bị giật cục, tăng ga không lên. Mong được giúp đỡ.",ENGINE_FAILURE,LOW
+Tôi đi xe Wave Alpha ở làn khẩn cấp cao tốc Long Thành thì có mùi khét và khói từ động cơ.,ENGINE_FAILURE,HIGH
+"Tôi đi xe máy giữa ngã tư Sở lúc tan tầm thì đang chạy thì chết máy, đề lại không nổ. Cần hỗ trợ gấp!",ENGINE_FAILURE,HIGH
+"Minh dang o san nha van hoa, xe ban tai dang chay thi chet may, de lai khong no, mai moi can di. Nho cuu ho ho tro.",ENGINE_FAILURE,LOW
+"Minh dang o khu cong nghiep Bac Thang Long, xe Vision co may keu to bat thuong roi tat. Mong duoc giup do.",ENGINE_FAILURE,MEDIUM
+"Xe Innova bị kẹt hộp số, không vào số được. Cần cứu hộ.",ENGINE_FAILURE,MEDIUM
+"Xe tải nhỏ báo nóng máy, kim nhiệt độ lên đỏ. Hiện đang ở bãi đỗ xe siêu thị, điện thoại sắp hết pin. Làm ơn đến nhanh giúp!",ENGINE_FAILURE,HIGH
+"Tôi đi chiếc Vios ở bãi đỗ xe siêu thị thì sáng đèn check engine, máy rung mạnh. Nhờ cứu hộ hỗ trợ.",ENGINE_FAILURE,LOW
+Xe nhà tôi chạy qua chỗ ngập nước thì chết máy.,ENGINE_FAILURE,MEDIUM
+"Ô tô bị sôi nước làm mát, quá nhiệt. Hiện đang ở sân nhà văn hóa. Cần cứu hộ.",ENGINE_FAILURE,LOW
+"Mình đang ở bãi xe công ty, xe 4 chỗ báo nóng máy, kim nhiệt độ lên đỏ.",ENGINE_FAILURE,LOW
+"Tôi đi xe bán tải thì bị rò nhớt nhiều dưới gầm, mai mới cần đi. Mong được giúp đỡ.",ENGINE_FAILURE,LOW
+"Mình đang gần bến xe Mỹ Đình, xe máy báo nóng máy, kim nhiệt độ lên đỏ. Mong được giúp đỡ.",ENGINE_FAILURE,MEDIUM
+Xe Air Blade co mui khet va khoi tu dong co tren cau vuot Mai Dich.,ENGINE_FAILURE,HIGH
+"Xe tải nhỏ của mình bị kẹt hộp số, không vào số được. Cần cứu hộ.",ENGINE_FAILURE,MEDIUM
+"Tôi đi xe Vision giữa ngã tư Sở lúc tan tầm thì bị kẹt hộp số, không vào số được. Cần hỗ trợ gấp!",ENGINE_FAILURE,HIGH
+Ô tô chạy qua chỗ ngập nước thì chết máy. Hiện đang gần bến xe Mỹ Đình. Mong được giúp đỡ.,ENGINE_FAILURE,MEDIUM
+"Tôi đi xe bán tải trên đèo Tam Đảo thì đang chạy thì chết máy, đề lại không nổ. Làm ơn đến nhanh giúp!",ENGINE_FAILURE,HIGH
+"Chiec SH bi hong bugi, no duoc vai giay lai tat o truoc cua nha.",ENGINE_FAILURE,LOW
+"Tôi đi xe 4 chỗ ở đầu ngõ 52 Tô Vĩnh Diện thì bị kẹt hộp số, không vào số được. Nhờ cứu hộ hỗ trợ.",ENGINE_FAILURE,MEDIUM
+Xe Air Blade có máy kêu to bất thường rồi tắt. Hiện đang ở bãi xe công ty. Mong được giúp đỡ.,ENGINE_FAILURE,LOW
+"Mình đang ở làn khẩn cấp cao tốc Long Thành, chiếc Vios sáng đèn check engine, máy rung mạnh. Làm ơn đến nhanh giúp!",ENGINE_FAILURE,HIGH
+"Ở trong ngõ nhà mình, xe bán tải của tôi bị đứt dây curoa, máy không chạy. Ai hỗ trợ với ạ.",ENGINE_FAILURE,LOW
+"Tôi đi chiếc Vios giữa ngã tư Sở lúc tan tầm thì bị kẹt hộp số, không vào số được. Cần hỗ trợ gấp!",ENGINE_FAILURE,HIGH
+"Mình đang ở trước cửa nhà, xe 4 chỗ bị hỏng bugi, nổ được vài giây lại tắt, không vội lắm. Nhờ cứu hộ hỗ trợ.",ENGINE_FAILURE,LOW
+"Minh dang giua nga tu So luc tan tam, xe ga bi hong bom xang, de may quay nhung khong no. Can cuu ho.",ENGINE_FAILURE,HIGH
+"Xe máy bị đứt dây curoa, máy không chạy trên đèo Tam Đảo.",ENGINE_FAILURE,HIGH
+"Xe Wave Alpha của mình bị hỏng bơm xăng, đề máy quay nhưng không nổ, xe cộ lao qua rất nguy hiểm. Cần hỗ trợ gấp!",ENGINE_FAILURE,HIGH
+"Xe 7 chỗ bị hỏng bơm xăng, đề máy quay nhưng không nổ ở bãi xe công ty, không vội lắm. Ai hỗ trợ với ạ.",ENGINE_FAILURE,LOW
+Xe Vision có máy kêu to bất thường rồi tắt. Nhờ cứu hộ hỗ trợ.,ENGINE_FAILURE,MEDIUM
+"Tôi đi ô tô thì sáng đèn check engine, máy rung mạnh, không vội lắm. Cần cứu hộ.",ENGINE_FAILURE,LOW
+"Chiếc SH bị hỏng bơm xăng, đề máy quay nhưng không nổ trên quốc lộ 5 chỗ xe container chạy sát. Ai hỗ trợ với ạ.",ENGINE_FAILURE,HIGH
+"Tôi đi xe 4 chỗ thì nổ máy có tiếng gõ lạch cạch, sợ hỏng nặng. Mong được giúp đỡ.",ENGINE_FAILURE,MEDIUM
+Xe Air Blade bị rò nhớt nhiều dưới gầm trên đường Võ Văn Kiệt. Nhờ cứu hộ hỗ trợ.,ENGINE_FAILURE,MEDIUM
+"Ở đầu ngõ 52 Tô Vĩnh Diện, xe tải nhỏ của tôi va quẹt với xe máy, móp cửa, đường vắng không có ai. Làm ơn đến nhanh giúp!",ACCIDENT,HIGH
+"O to dam vao cot dien, dau xe bep o bai xe cong ty. Ai ho tro voi a.",ACCIDENT,MEDIUM
+"Mình đang giữa ngã tư Sở lúc tan tầm, xe Vision bị lật bên đường. Ai hỗ trợ với ạ.",ACCIDENT,HIGH
+Tôi đi xe Vision thì tông vào dải phân cách. Nhờ cứu hộ hỗ trợ.,ACCIDENT,MEDIUM
+Tôi đi chiếc SH trên đèo Tam Đảo thì bị ô tô ép ngã.,ACCIDENT,HIGH
+"Tôi đi xe con giữa cầu Chương Dương thì bị tai nạn, cần kéo về gara, xe cộ lao qua rất nguy hiểm. Nhờ cứu hộ hỗ trợ.",ACCIDENT,HIGH
+"Toi di chiec Vios tren quoc lo 5 cho xe container chay sat thi va quet voi xe may, mop cua, dang cho con nho. Lam on den nhanh giup!",ACCIDENT,HIGH
+"O to bi tai nan, can keo ve gara. Hien dang tren duong Lang. Mong duoc giup do.",ACCIDENT,MEDIUM
+"Tren pho Hue, o to cua toi va cham lien hoan, co nguoi bi thuong. Lam on den nhanh giup!",ACCIDENT,HIGH
+"Xe Wave Alpha bị trượt ngã, hỏng không đi được.",ACCIDENT,MEDIUM
+"Xe số va chạm liên hoàn, có người bị thương. Hiện đang trên đường Láng. Ai hỗ trợ với ạ.",ACCIDENT,HIGH
+"Tren duong Vo Van Kiet, chiec SH cua toi bi truot nga, hong khong di duoc, xe co lao qua rat nguy hiem. Ai ho tro voi a.",ACCIDENT,HIGH
+"Mình đang ở trước cửa nhà, xe 4 chỗ bị tai nạn, cần kéo về gara. Nhờ cứu hộ hỗ trợ.",ACCIDENT,MEDIUM
+"Trong sân cơ quan, xe Innova của tôi bị tai nạn, cần kéo về gara. Cần cứu hộ.",ACCIDENT,MEDIUM
+Xe máy bị ô tô ép ngã trên quốc lộ 1A đoạn Phủ Lý.,ACCIDENT,MEDIUM
+Xe Vision bị đâm từ phía sau trên cao tốc Pháp Vân – Cầu Giẽ. Cần hỗ trợ gấp!,ACCIDENT,HIGH
+"Chiếc SH của mình bị tai nạn, cần kéo về gara, cứ từ từ cũng được. Ai hỗ trợ với ạ.",ACCIDENT,MEDIUM
+Tôi đi xe 7 chỗ ở bãi đỗ xe siêu thị thì lao xuống rãnh ven đường. Nhờ cứu hộ hỗ trợ.,ACCIDENT,HIGH
+Xe Air Blade bị lật bên đường. Hiện đang trong hầm Kim Liên. Cần hỗ trợ gấp!,ACCIDENT,HIGH
+"Chiếc Vios đâm vào cột điện, đầu xe bẹp. Hiện đang trên đường Võ Văn Kiệt.",ACCIDENT,MEDIUM
+"Ở trong ngõ nhà mình, chiếc SH của tôi va chạm liên hoàn, có người bị thương. Làm ơn đến nhanh giúp!",ACCIDENT,HIGH
+"Trên đường vành đai 3 trên cao, xe Innova của tôi bị tai nạn, cần kéo về gara. Mong được giúp đỡ.",ACCIDENT,HIGH
+"Gần chợ Đồng Xuân, xe Vision của tôi bị xe tải quệt, vỡ gương và đèn.",ACCIDENT,MEDIUM
+"Xe nhà tôi bị xe tải quệt, vỡ gương và đèn, chiều mới cần dùng xe.",ACCIDENT,MEDIUM
+"Ô tô đâm vào cột điện, đầu xe bẹp trong sân cơ quan. Ai hỗ trợ với ạ.",ACCIDENT,MEDIUM
+"Trên đèo Tam Đảo, xe Wave Alpha của tôi va chạm liên hoàn, có người bị thương. Cần hỗ trợ gấp!",ACCIDENT,HIGH
+"Mình đang ở làn khẩn cấp cao tốc Long Thành, xe tải nhỏ bị lật bên đường. Cần hỗ trợ gấp!",ACCIDENT,HIGH
+"Mình đang gần bến xe Mỹ Đình, chiếc SH va chạm liên hoàn, có người bị thương. Ai hỗ trợ với ạ.",ACCIDENT,HIGH
+"Xe nhà tôi lao xuống rãnh ven đường, xe cộ lao qua rất nguy hiểm. Mong được giúp đỡ.",ACCIDENT,HIGH
+"Mình đang trên đèo Tam Đảo, xe Vision đâm vào cột điện, đầu xe bẹp. Mong được giúp đỡ.",ACCIDENT,HIGH
+"Toi di xe tai nho thi va cham lien hoan, co nguoi bi thuong. Can cuu ho.",ACCIDENT,HIGH
+"Xe 4 chỗ bị tai nạn, cần kéo về gara trên cao tốc Pháp Vân – Cầu Giẽ.",ACCIDENT,HIGH
+"Chiếc SH bị trượt ngã, hỏng không đi được trong hầm gửi xe chung cư.",ACCIDENT,MEDIUM
+"Xe Air Blade đâm vào cột điện, đầu xe bẹp trên quốc lộ 5 chỗ xe container chạy sát.",ACCIDENT,HIGH
+"Mình đang giữa ngã tư Sở lúc tan tầm, xe máy bị trượt ngã, hỏng không đi được.",ACCIDENT,HIGH
+Xe 4 chỗ của mình tông đuôi xe phía trước.,ACCIDENT,MEDIUM
+"Chiếc Vios bị tai nạn, cần kéo về gara. Hiện đang trong gara nhà, đường vắng không có ai. Làm ơn đến nhanh giúp!",ACCIDENT,HIGH
+Xe số tông đuôi xe phía trước.,ACCIDENT,MEDIUM
+"Xe máy bị trượt ngã, hỏng không đi được. Nhờ cứu hộ hỗ trợ.",ACCIDENT,MEDIUM
+"Tôi đi xe con trên cao tốc Pháp Vân – Cầu Giẽ thì bị xe tải quệt, vỡ gương và đèn. Làm ơn đến nhanh giúp!",ACCIDENT,HIGH
+"Xe Wave Alpha bị ô tô ép ngã ở trước cửa nhà, cứ từ từ cũng được.",ACCIDENT,MEDIUM
+"Tôi đi xe con ở bãi đỗ xe siêu thị thì va chạm mạnh, túi khí bung. Cần hỗ trợ gấp!",ACCIDENT,HIGH
+"Xe Innova bị tai nạn, cần kéo về gara. Mong được giúp đỡ.",ACCIDENT,MEDIUM
+"Mình đang ở đầu ngõ 52 Tô Vĩnh Diện, xe máy đâm vào cột điện, đầu xe bẹp. Mong được giúp đỡ.",ACCIDENT,MEDIUM
+Xe nhà tôi lao xuống rãnh ven đường. Làm ơn đến nhanh giúp!,ACCIDENT,HIGH
+"Xe nhà tôi bị tai nạn, cần kéo về gara.",ACCIDENT,MEDIUM
+"Xe nhà tôi bị lật bên đường, đang chở con nhỏ. Cần cứu hộ.",ACCIDENT,HIGH
+"Xe nhà tôi đâm vào cột điện, đầu xe bẹp, điện thoại sắp hết pin. Ai hỗ trợ với ạ.",ACCIDENT,HIGH
+"Xe may bi dam tu phia sau, mai moi can di.",ACCIDENT,MEDIUM
+"Xe Air Blade bị tai nạn, cần kéo về gara ở làn khẩn cấp cao tốc Long Thành. Mong được giúp đỡ.",ACCIDENT,HIGH
+"Xe 7 cho va cham manh, tui khi bung. Hien dang tren duong vanh dai 3 tren cao. Can cuu ho.",ACCIDENT,HIGH
+"Tôi đi xe tải nhỏ thì bị lật bên đường, đường vắng không có ai. Cần hỗ trợ gấp!",ACCIDENT,HIGH
+"Chiếc Vios va chạm mạnh, túi khí bung. Hiện đang trong sân cơ quan. Làm ơn đến nhanh giúp!",ACCIDENT,HIGH
+"Mình đang ở trước cửa nhà, xe ga va chạm liên hoàn, có người bị thương. Làm ơn đến nhanh giúp!",ACCIDENT,HIGH
+"Tôi đi xe Vision trên đường Võ Văn Kiệt thì bị đổ, gãy tay lái.",ACCIDENT,MEDIUM
+"Mình đang trên đường Láng, xe Vision lao xuống rãnh ven đường. Mong được giúp đỡ.",ACCIDENT,HIGH
+"Xe 7 cho bi xe tai quet, vo guong va den. Hien dang tren duong Vo Van Kiet. Can cuu ho.",ACCIDENT,MEDIUM
+Tôi đi xe Air Blade trong hầm Kim Liên thì lao xuống rãnh ven đường.,ACCIDENT,HIGH
+"Xe Vision va cham lien hoan, co nguoi bi thuong. Hien dang trong ham gui xe chung cu. Lam on den nhanh giup!",ACCIDENT,HIGH
+Xe nhà tôi bị lật bên đường.,ACCIDENT,HIGH
+"Xe Innova bi ke gian pha o khoa, khong mo duoc. Hien dang tren duong vanh dai 3 tren cao. Can ho tro gap!",LOCKOUT,HIGH
+"Tôi đi xe máy ở bãi xe công ty thì bị đánh rơi chìa khóa xuống cống, không vội lắm. Ai hỗ trợ với ạ.",LOCKOUT,LOW
+"Xe Innova của mình bị kẹt ổ khóa, vặn không được, điện thoại sắp hết pin. Cần hỗ trợ gấp!",LOCKOUT,HIGH
+Tôi đi xe tải nhỏ trên đường Võ Văn Kiệt thì để quên chìa trong cốp. Ai hỗ trợ với ạ.,LOCKOUT,MEDIUM
+"Xe Vision bi danh roi chia khoa xuong cong, khong voi lam. Ai ho tro voi a.",LOCKOUT,LOW
+"Xe tải nhỏ có remote hết pin, không mở được cửa. Hiện đang ở sân nhà văn hóa, không vội lắm. Ai hỗ trợ với ạ.",LOCKOUT,LOW
+Xe số bị đánh rơi chìa khóa xuống cống.,LOCKOUT,MEDIUM
+"Xe Wave Alpha của mình không nhận chìa smartkey, không mở được. Mong được giúp đỡ.",LOCKOUT,MEDIUM
+"Ở đầu ngõ 52 Tô Vĩnh Diện, xe Innova của tôi bị gãy chìa khóa trong ổ.",LOCKOUT,MEDIUM
+"O to bi ket o khoa, van khong duoc. Hien dang tren deo Tam Dao. Can ho tro gap!",LOCKOUT,HIGH
+"Xe số của mình bị kẹt khóa cổ, không mở được. Cần cứu hộ.",LOCKOUT,MEDIUM
+"Mình đang gần trường Đại học Bách khoa, xe bán tải có trẻ nhỏ bị kẹt bên trong, cửa tự khóa. Làm ơn đến nhanh giúp!",LOCKOUT,HIGH
+"Mình đang ở khu công nghiệp Bắc Thăng Long, xe số bị kẹt ổ khóa, vặn không được. Mong được giúp đỡ.",LOCKOUT,MEDIUM
+"Xe số của mình không nhận chìa smartkey, không mở được, không vội lắm. Cần cứu hộ.",LOCKOUT,LOW
+Xe Innova để quên chìa trong cốp. Hiện đang trong hầm Kim Liên. Cần cứu hộ.,LOCKOUT,HIGH
+"Mình đang trên phố Huế, xe 4 chỗ để quên chìa trong cốp. Nhờ cứu hộ hỗ trợ.",LOCKOUT,MEDIUM
+"Ô tô có chìa khóa bị cong, không cắm vào ổ được. Hiện đang trên đường Láng. Mong được giúp đỡ.",LOCKOUT,MEDIUM
+"Xe tai nho co tre nho bi ket ben trong, cua tu khoa o khu cong nghiep Bac Thang Long. Lam on den nhanh giup!",LOCKOUT,HIGH
+"Xe số của mình mất cả chìa khóa chính lẫn chìa phụ, cứ từ từ cũng được. Nhờ cứu hộ hỗ trợ.",LOCKOUT,LOW
+Tôi đi xe con giữa cầu Chương Dương thì mất cả chìa khóa chính lẫn chìa phụ. Ai hỗ trợ với ạ.,LOCKOUT,HIGH
+Chiếc SH mất cả chìa khóa chính lẫn chìa phụ. Hiện đang gần trường Đại học Bách khoa.,LOCKOUT,MEDIUM
+"Xe số không nhận chìa smartkey, không mở được, cứ từ từ cũng được. Nhờ cứu hộ hỗ trợ.",LOCKOUT,LOW
+Tôi đi xe ga ở làn khẩn cấp cao tốc Long Thành thì bị mất chìa khóa. Cần hỗ trợ gấp!,LOCKOUT,HIGH
+Tôi đi chiếc SH ở trước cửa nhà thì bị gãy chìa khóa trong ổ. Cần cứu hộ.,LOCKOUT,LOW
+Tôi đi xe bán tải ở trong ngõ nhà mình thì bị gãy chìa khóa trong ổ. Ai hỗ trợ với ạ.,LOCKOUT,LOW
+"O bai do xe sieu thi, o to cua toi bi gay chia khoa trong o.",LOCKOUT,LOW
+"Mình đang ở khu công nghiệp Bắc Thăng Long, chiếc SH bị đánh rơi chìa khóa xuống cống. Ai hỗ trợ với ạ.",LOCKOUT,MEDIUM
+"Mình đang gần trường Đại học Bách khoa, xe con có trẻ nhỏ bị kẹt bên trong, cửa tự khóa. Làm ơn đến nhanh giúp!",LOCKOUT,HIGH
+Xe nhà tôi bị đánh rơi chìa khóa xuống cống. Ai hỗ trợ với ạ.,LOCKOUT,MEDIUM
+Chiếc SH bị đánh rơi chìa khóa xuống cống. Hiện đang trên cầu vượt Mai Dịch. Nhờ cứu hộ hỗ trợ.,LOCKOUT,HIGH
+Chiếc Vios bị đánh rơi chìa khóa xuống cống. Hiện đang trong hầm Kim Liên. Ai hỗ trợ với ạ.,LOCKOUT,HIGH
+Xe nha toi mat ca chia khoa chinh lan chia phu.,LOCKOUT,MEDIUM
+"Xe Vision có chìa khóa bị cong, không cắm vào ổ được. Hiện đang trên đường Nguyễn Trãi.",LOCKOUT,MEDIUM
+"Mình đang ở bãi đỗ xe siêu thị, xe Wave Alpha quên mã khóa đĩa, không mở được.",LOCKOUT,LOW
+"Chiếc Vios của mình có remote hết pin, không mở được cửa, điện thoại sắp hết pin. Cần hỗ trợ gấp!",LOCKOUT,HIGH
+"Ở sân nhà văn hóa, xe máy của tôi không rút được chìa khóa ra, xe cộ lao qua rất nguy hiểm. Cần hỗ trợ gấp!",LOCKOUT,HIGH
+"Xe nha toi bi khoa cua, chia khoa de quen trong xe. Ai ho tro voi a.",LOCKOUT,MEDIUM
+Xe Vision bị mất chìa khóa.,LOCKOUT,MEDIUM
+"Trên đường Láng, xe ga của tôi quên mã khóa đĩa, không mở được.",LOCKOUT,MEDIUM
+"Ở đầu ngõ 52 Tô Vĩnh Diện, xe tải nhỏ của tôi bị khóa cửa, chìa khóa để quên trong xe. Nhờ cứu hộ hỗ trợ.",LOCKOUT,MEDIUM
+"Xe nhà tôi có trẻ nhỏ bị kẹt bên trong, cửa tự khóa, không vội lắm. Ai hỗ trợ với ạ.",LOCKOUT,HIGH
+"Xe ga bị đánh rơi chìa khóa xuống cống trong hầm gửi xe chung cư, cứ từ từ cũng được. Ai hỗ trợ với ạ.",LOCKOUT,LOW
+"Trên phố Huế, xe Wave Alpha của tôi bị kẹt khóa cổ, không mở được. Nhờ cứu hộ hỗ trợ.",LOCKOUT,MEDIUM
+"Xe Wave Alpha bị kẹt khóa cổ, không mở được giữa cầu Chương Dương. Ai hỗ trợ với ạ.",LOCKOUT,HIGH
+Xe Innova bi gay chia khoa trong o. Hien dang gan truong Dai hoc Bach khoa.,LOCKOUT,MEDIUM
+Xe số bị mất chìa khóa. Hiện đang ở trước cửa nhà. Mong được giúp đỡ.,LOCKOUT,LOW
+Tôi đi xe Innova gần chợ Đồng Xuân thì không rút được chìa khóa ra. Mong được giúp đỡ.,LOCKOUT,MEDIUM
+"Trên đèo Tam Đảo, xe con của tôi bị mất chìa khóa. Cần hỗ trợ gấp!",LOCKOUT,HIGH
+"Xe số bị kẻ gian phá ổ khóa, không mở được. Hiện đang ở đầu ngõ 52 Tô Vĩnh Diện, trời tối và mưa to.",LOCKOUT,HIGH
+"Xe số bị kẻ gian phá ổ khóa, không mở được, đang chở con nhỏ. Cần cứu hộ.",LOCKOUT,HIGH
+"Mình đang trên đường Láng, xe 4 chỗ bị đánh rơi chìa khóa xuống cống. Ai hỗ trợ với ạ.",LOCKOUT,MEDIUM
+"Mình đang trên phố Huế, xe số mất cả chìa khóa chính lẫn chìa phụ. Ai hỗ trợ với ạ.",LOCKOUT,MEDIUM
+"Xe Vision không nhận chìa smartkey, không mở được. Hiện đang gần trường Đại học Bách khoa. Mong được giúp đỡ.",LOCKOUT,MEDIUM
+Toi di xe con giua cau Chuong Duong thi bi gay chia khoa trong o.,LOCKOUT,HIGH
+"Xe nhà tôi có chìa khóa bị cong, không cắm vào ổ được.",LOCKOUT,MEDIUM
+"Xe Air Blade có chìa khóa bị cong, không cắm vào ổ được. Hiện đang ở đầu ngõ 52 Tô Vĩnh Diện. Ai hỗ trợ với ạ.",LOCKOUT,MEDIUM
+"Xe Air Blade có chìa khóa bị cong, không cắm vào ổ được gần chợ Đồng Xuân.",LOCKOUT,MEDIUM
+Tôi đi xe Innova thì để quên chìa trong cốp. Cần cứu hộ.,LOCKOUT,MEDIUM
+"Mình đang ở đầu ngõ 52 Tô Vĩnh Diện, ô tô để quên chìa trong cốp. Ai hỗ trợ với ạ.",LOCKOUT,MEDIUM
+"Xe tải nhỏ có trẻ nhỏ bị kẹt bên trong, cửa tự khóa trong sân cơ quan, mai mới cần đi. Nhờ cứu hộ hỗ trợ.",LOCKOUT,HIGH
+"Xe nhà tôi bị kẹt cửa, không đóng được. Ai hỗ trợ với ạ.",OTHER,MEDIUM
+Xe Air Blade bị kẹt bánh trong ổ gà sâu trong gara nhà.,OTHER,LOW
+"Mình đang trên cầu vượt Mai Dịch, xe ga bị kẹt bánh trong ổ gà sâu. Làm ơn đến nhanh giúp!",OTHER,HIGH
+Xe nhà tôi bị kẹt bánh trong ổ gà sâu.,OTHER,MEDIUM
+"Xe 4 chỗ bị sa lầy, bánh quay tại chỗ. Hiện đang ở trong ngõ nhà mình, cứ từ từ cũng được. Ai hỗ trợ với ạ.",OTHER,LOW
+"Trong san co quan, xe Vision cua toi bi dut xich, khong di duoc, dang cho con nho. Lam on den nhanh giup!",OTHER,HIGH
+Tôi đi xe Vision gần bến xe Mỹ Đình thì bị kẹt bánh trong ổ gà sâu. Cần cứu hộ.,OTHER,MEDIUM
+"Xe bán tải hỏng đèn pha, đi đêm không thấy đường trên phố Huế.",OTHER,MEDIUM
+"Mình đang trên đường Láng, xe 7 chỗ bị vỡ kính chắn gió, đang chở con nhỏ. Cần hỗ trợ gấp!",OTHER,HIGH
+"Xe nhà tôi bị kẹt cửa, không đóng được, đường vắng không có ai. Cần hỗ trợ gấp!",OTHER,HIGH
+"Xe Vision cua minh hong den pha, di dem khong thay duong.",OTHER,MEDIUM
+"Tôi đi xe ga trong gara nhà thì bị mắc kẹt ở chỗ ngập, cần kéo ra, không vội lắm. Mong được giúp đỡ.",OTHER,LOW
+"Xe máy của mình bị mắc kẹt ở chỗ ngập, cần kéo ra, mai mới cần đi.",OTHER,LOW
+"Xe con bị mắc kẹt ở chỗ ngập, cần kéo ra.",OTHER,MEDIUM
+"Xe Vision của mình bị tuột xích, không tự lắp lại được, mai mới cần đi. Cần cứu hộ.",OTHER,LOW
+"Tôi đi xe bán tải trên đường Láng thì bị mất phanh, phanh không ăn, xe cộ lao qua rất nguy hiểm. Nhờ cứu hộ hỗ trợ.",OTHER,HIGH
+"Xe tải nhỏ của mình hỏng còi và xi nhan, đường vắng không có ai. Cần hỗ trợ gấp!",OTHER,HIGH
+"Ô tô bị nặng tay lái, đánh lái không nổi. Hiện đang gần bến xe Mỹ Đình. Cần cứu hộ.",OTHER,MEDIUM
+"Ở bãi đỗ xe siêu thị, xe Innova của tôi hỏng gạt mưa giữa trời mưa, xe cộ lao qua rất nguy hiểm.",OTHER,HIGH
+Tôi đi ô tô gần trường Đại học Bách khoa thì cần hỗ trợ dắt qua đoạn đường ngập.,OTHER,MEDIUM
+Xe Wave Alpha bị kẹt bánh trong ổ gà sâu ở trong ngõ nhà mình.,OTHER,LOW
+"Toi di chiec Vios thi can ho tro dat qua doan duong ngap, cu tu tu cung duoc. Mong duoc giup do.",OTHER,LOW
+"Trong hầm Kim Liên, xe Air Blade của tôi bị đứt dây ga. Làm ơn đến nhanh giúp!",OTHER,HIGH
+"Ô tô của mình bị mất phanh, phanh không ăn, xe cộ lao qua rất nguy hiểm.",OTHER,HIGH
+"Toi di xe 7 cho thi bi sa lay, banh quay tai cho, chieu moi can dung xe.",OTHER,LOW
+"Tôi đi chiếc SH thì bị kẹt ở bãi cát, không ra được.",OTHER,MEDIUM
+"Trên phố Huế, xe con của tôi bị kẹt cửa, không đóng được. Ai hỗ trợ với ạ.",OTHER,MEDIUM
+Tôi đi chiếc Vios thì cần hỗ trợ dắt qua đoạn đường ngập.,OTHER,MEDIUM
+"Tôi đi xe Vision ở trong ngõ nhà mình thì bị mắc kẹt ở chỗ ngập, cần kéo ra, không vội lắm. Nhờ cứu hộ hỗ trợ.",OTHER,LOW
+Tôi đi xe ga ở làn khẩn cấp cao tốc Long Thành thì cần hỗ trợ dắt qua đoạn đường ngập. Nhờ cứu hộ hỗ trợ.,OTHER,HIGH
+"Mình đang gần chợ Đồng Xuân, xe 4 chỗ bị kẹt bánh trong ổ gà sâu.",OTHER,MEDIUM
+"Xe tải nhỏ bị kẹt bánh trong ổ gà sâu, chiều mới cần dùng xe. Cần cứu hộ.",OTHER,LOW
+"Ở khu công nghiệp Bắc Thăng Long, xe máy của tôi bị kẹt bánh trong ổ gà sâu. Nhờ cứu hộ hỗ trợ.",OTHER,MEDIUM
+"Tôi đi xe Air Blade gần chợ Đồng Xuân thì bị tuột xích, không tự lắp lại được. Ai hỗ trợ với ạ.",OTHER,MEDIUM
+"Xe Vision hong den pha, di dem khong thay duong. Can cuu ho.",OTHER,MEDIUM
+"Tren duong Lang, xe con cua toi bi vo kinh chan gio. Ai ho tro voi a.",OTHER,MEDIUM
+"Chiếc Vios bị nặng tay lái, đánh lái không nổi. Hiện đang trên quốc lộ 5 chỗ xe container chạy sát. Cần cứu hộ.",OTHER,HIGH
+"Xe nhà tôi bị tuột xích, không tự lắp lại được, chiều mới cần dùng xe. Ai hỗ trợ với ạ.",OTHER,LOW
+"Tôi đi xe bán tải trong sân cơ quan thì bị nặng tay lái, đánh lái không nổi, đường vắng không có ai. Cần hỗ trợ gấp!",OTHER,HIGH
+"Xe nha toi bi mat phanh, phanh khong an, cu tu tu cung duoc. Nho cuu ho ho tro.",OTHER,HIGH
+"Xe Wave Alpha hỏng đèn pha, đi đêm không thấy đường trong hầm gửi xe chung cư. Cần cứu hộ.",OTHER,LOW
+Xe nhà tôi hỏng còi và xi nhan.,OTHER,MEDIUM
+"Xe ga bị tuột xích, không tự lắp lại được. Hiện đang trên đường Nguyễn Trãi. Cần cứu hộ.",OTHER,MEDIUM
+"Xe nhà tôi bị vỡ kính chắn gió, điện thoại sắp hết pin. Làm ơn đến nhanh giúp!",OTHER,HIGH
+"Trên quốc lộ 5 chỗ xe container chạy sát, xe Innova của tôi bị sa lầy, bánh quay tại chỗ. Làm ơn đến nhanh giúp!",OTHER,HIGH
+"Toi di xe Air Blade tren duong vanh dai 3 tren cao thi bi tuot xich, khong tu lap lai duoc. Can cuu ho.",OTHER,HIGH
+Xe 4 cho cua minh can ho tro dat qua doan duong ngap.,OTHER,MEDIUM
+Tôi đi xe 7 chỗ thì bị kẹt bánh trong ổ gà sâu. Cần cứu hộ.,OTHER,MEDIUM
+"Mình đang gần trường Đại học Bách khoa, xe con bị nặng tay lái, đánh lái không nổi. Cần cứu hộ.",OTHER,MEDIUM
+"Xe Innova bị nặng tay lái, đánh lái không nổi, chiều mới cần dùng xe.",OTHER,LOW
+Chiếc Vios bị kẹt bánh trong ổ gà sâu. Hiện đang trên phố Huế. Mong được giúp đỡ.,OTHER,MEDIUM
+"Xe số bị sa lầy, bánh quay tại chỗ. Hiện đang trên đường Láng.",OTHER,MEDIUM
+"Toi di xe 7 cho thi bi nang tay lai, danh lai khong noi. Can cuu ho.",OTHER,MEDIUM
+"Xe ban tai bi mac ket o cho ngap, can keo ra o san nha van hoa.",OTHER,LOW
+Toi di chiec SH tren pho Hue thi bi dut day ga. Ai ho tro voi a.,OTHER,MEDIUM
+"Mình đang ở khu công nghiệp Bắc Thăng Long, chiếc SH hỏng còi và xi nhan.",OTHER,MEDIUM
+"Toi di xe so tren cau vuot Mai Dich thi bi mat phanh, phanh khong an. Lam on den nhanh giup!",OTHER,HIGH
+"Chiếc SH hỏng đèn pha, đi đêm không thấy đường, mai mới cần đi. Cần cứu hộ.",OTHER,LOW
+Xe tải nhỏ bị vỡ kính chắn gió trên cầu vượt Mai Dịch.,OTHER,HIGH
+"Mình đang trên quốc lộ 1A đoạn Phủ Lý, xe 4 chỗ hỏng còi và xi nhan.",OTHER,MEDIUM

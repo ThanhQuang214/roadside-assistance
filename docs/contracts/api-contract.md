@@ -1,7 +1,8 @@
 # CONTRACT 2/3 – api-contract.md (Single Source of Truth – do M1 quản lý)
 
-**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 1.1 – Tuần 2 (1.0 khóa đầu Tuần 1).
+**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 1.2 – Tuần 3 (1.0 khóa đầu Tuần 1).
 **1.1:** chỉ làm rõ, không đổi tên trường/endpoint – bán kính ghép nối và nguồn ETA (§3.3), `/ai/classify` tạm trả 503 tới Tuần 3, ràng buộc `photoUrl` (§3.4), thông báo 409 tiếng Việt và 409 khi ghi thanh toán ngoài Completed (§2).
+**1.2:** `/ai/classify` gọi S1 thật (§3.3); chốt response `GET /admin/stats`, **thêm** `GET /admin/reviews` cho màn kiểm duyệt (§3.6); `Review` có thêm `company`, điểm trung bình chỉ tính đánh giá đang hiển thị, quy tắc gửi tin nhắn (§3.7); giới hạn `comment`, `content` (§1.4).
 Muốn đổi tên trường / thêm endpoint ngoài module của mình: báo nhóm trước, M1 cập nhật file này rồi mới code.
 
 Bảng dữ liệu tương ứng: [schema.sql](schema.sql). Mã Actor/UC theo báo cáo (A0–A4, S1–S2, UC01–UC12).
@@ -49,7 +50,9 @@ Mọi lỗi trả cùng một dạng (đã cài trong `src/shared/http.ts`, modu
 | `phone`, `contactPhone` | `^0\d{9}$` |
 | `etaMinutes` | Số nguyên 1–600 |
 | `reason` (hủy/từ chối) | Bắt buộc, 1–255 ký tự |
-| `stars` | Số nguyên 1–5 |
+| `stars` | Số nguyên 1–5 (kiểu number) |
+| `comment` (đánh giá) | Không bắt buộc, tối đa 500 ký tự sau khi trim |
+| `content` (tin nhắn) | 1–1000 ký tự sau khi trim |
 | Ảnh/giấy phép upload | JPG/PNG/WebP (giấy phép thêm PDF), ≤ 5 MB |
 
 ---
@@ -102,7 +105,7 @@ if (!saveRescueRequest(db, ctx, expected)) throw new InvalidTransitionError(...)
 ### 3.3 Ghép nối & AI – M1 (`src/matching-ai`) · UC03 bước 4–5
 | Method | Path | Quyền | Input | Response 200 |
 |---|---|---|---|---|
-| POST | `/ai/classify` | USER | `{ description }` | `{ incidentType, urgency, suggestedServiceTypeCode, confidence, source: "AI" }` hoặc `503 AI_UNAVAILABLE` – *Tuần 2 luôn trả 503 (S1 làm ở Tuần 3), UI chạy nhánh tự chọn dịch vụ* |
+| POST | `/ai/classify` | USER | `{ description }` (10–500 ký tự, sai → 400 `field: description`) | `{ incidentType, urgency, suggestedServiceTypeCode, confidence, source: "AI" }` – `confidence` ∈ [0, 1] = xác suất của nhãn chọn; S1 lỗi / quá 5 giây / trả nhãn ngoài danh sách → `503 AI_UNAVAILABLE`, UI chạy nhánh tự chọn dịch vụ (xem [M1-tuan3](../design/M1-tuan3-ai-phan-loai.md)) |
 | GET | `/matching/companies` | USER | query `lat, lng, serviceTypeCode, radiusKm=20, strategy=nearest\|rating\|weighted` | `{ radiusKm, strategy, items: CompanyCandidate[] }` – rỗng thì UI gợi ý `radiusKm + 10` |
 
 `incidentType` ∈ `FLAT_TIRE, DEAD_BATTERY, OUT_OF_FUEL, ENGINE_FAILURE, ACCIDENT, LOCKOUT, OTHER` · `urgency` ∈ `LOW, MEDIUM, HIGH`.
@@ -166,22 +169,36 @@ Vehicle = { id, kind, plateNumber, status: "Available" | "Busy" | "Maintenance" 
 | GET | `/admin/companies/:id` | ADMIN | `{ company }` |
 | POST | `/admin/companies/:id/approve` | ADMIN | → `{ company }`; không còn `Pending` → `409 CONFLICT` |
 | POST | `/admin/companies/:id/reject` | ADMIN | `{ reason }` → `{ company }`; không còn `Pending` → `409 CONFLICT` |
-| GET | `/admin/stats` | ADMIN | *Tuần 3 – chốt sau* |
-| PATCH | `/admin/reviews/:id` | ADMIN | `{ isHidden }` → `{ review }` *(Tuần 3)* |
-| DELETE | `/admin/reviews/:id` | ADMIN | `204` *(Tuần 3)* |
+| GET | `/admin/stats` | ADMIN | `Stats` (bên dưới) – UC12 |
+| GET | `/admin/reviews` | ADMIN | query `isHidden?=true\|false` → `{ items: Review[] }` mới nhất trước, gồm cả đánh giá ẩn – UC11 *(thêm ở 1.2)* |
+| PATCH | `/admin/reviews/:id` | ADMIN | `{ isHidden: boolean }` → `{ review }`; tính lại `ratingAvg/ratingCount` của công ty trong cùng transaction – UC11 |
+| DELETE | `/admin/reviews/:id` | ADMIN | `204`, xóa vĩnh viễn rồi tính lại điểm công ty; không tồn tại → 404 – UC11 |
+
+```ts
+Stats = {
+  requests: { total, byStatus: Record<RescueStatus, number>,       // đủ 6 trạng thái, thiếu = 0
+              completionRate: number | null },                   // Completed / (Completed + Cancelled + Rejected); null khi chưa có đơn kết thúc
+  serviceTypes: [{ code, name, count }],                         // số đơn theo loại dịch vụ, đủ 6 loại, nhiều nhất trước
+  incidentTypes: [{ incidentType, count }],                      // số đơn theo nhãn sự cố (AI hoặc tự chọn)
+  companies: { Pending, Approved, Rejected },                    // số hồ sơ công ty theo trạng thái duyệt
+  reviews: { total, hidden, averageStars: number | null }        // averageStars chỉ tính đánh giá đang hiển thị
+}
+```
 
 ### 3.7 Đánh giá & tin nhắn – M2 / M4 (`src/feedback-chat`) · UC06, UC07 (Tuần 3)
 | Method | Path | Quyền | Body / Response |
 |---|---|---|---|
-| POST | `/rescue-requests/:id/review` | USER (chủ đơn) | `{ stars, comment? }` → `201 { review }`; cập nhật `ratingAvg`, `ratingCount` của công ty trong cùng transaction |
-| GET | `/companies/:id/reviews` | đăng nhập | `{ items: Review[] }` (ẩn `isHidden`, trừ ADMIN) |
-| GET | `/rescue-requests/:id/messages` | chủ đơn / công ty được giao | query `afterId?` (polling) → `{ items: Message[] }` |
-| POST | `/rescue-requests/:id/messages` | chủ đơn / công ty được giao | `{ content }` → `201 { message }` |
+| POST | `/rescue-requests/:id/review` | USER (chủ đơn) | `{ stars, comment? }` → `201 { review }`; đơn chưa Completed → `409 INVALID_STATE_TRANSITION` (State Pattern `canReview`); đã đánh giá → `409 CONFLICT`; cập nhật `ratingAvg`, `ratingCount` của công ty trong cùng transaction |
+| GET | `/companies/:id/reviews` | đăng nhập | `{ items: Review[] }` mới nhất trước (ẩn `isHidden`, trừ ADMIN); công ty không tồn tại → 404 |
+| GET | `/rescue-requests/:id/messages` | chủ đơn / công ty được giao | query `afterId?` (số nguyên ≥ 0, polling 3 giây) → `{ items: Message[] }` có `id > afterId`, tăng dần; đồng thời gán `readAt` cho tin của bên kia |
+| POST | `/rescue-requests/:id/messages` | chủ đơn / công ty được giao | `{ content }` → `201 { message }`; đơn đã kết thúc (Completed/Cancelled/Rejected) → `409 CONFLICT` (vẫn xem lại được) |
 
 ```ts
-Review  = { id, requestId, stars, comment, isHidden, createdAt, user: { id, fullName } }
+Review  = { id, requestId, stars, comment, isHidden, createdAt, user: { id, fullName }, company: { id, name } }
 Message = { id, requestId, senderUserId, content, createdAt, readAt }
 ```
+
+`ratingAvg` = trung bình `stars` của các đánh giá **đang hiển thị** (`null` khi không còn đánh giá nào), `ratingCount` = số đánh giá đang hiển thị – tính lại toàn bộ sau mỗi lần thêm / ẩn / hiện / xóa đánh giá.
 
 ---
 

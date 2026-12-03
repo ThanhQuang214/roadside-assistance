@@ -8,6 +8,8 @@ import { CompanyMatcher, MATCHING_STRATEGIES, type CompanyCandidate, type Matchi
 import { requireRole } from '../auth/auth-middleware.ts';
 import { validateLocation } from '../rescue-request/rescue-validation.ts';
 import { getEtaEstimator } from './maps-subsystem.ts';
+import { getAiSubsystem } from './ai-subsystem.ts';
+import { SUGGESTED_SERVICE_TYPE } from './incident-types.ts';
 
 export const matchingAiRouter = Router();
 
@@ -50,7 +52,18 @@ matchingAiRouter.get('/matching/companies', ...requireRole('USER'), async (req, 
   res.json({ radiusKm: radius, strategy, items: matcher.match(candidates) });
 });
 
-// shortcut: S1 (AISubsystem) làm ở Tuần 3; tới lúc đó luôn trả 503 để UI chạy luồng UC03-4.1 (người dùng tự chọn dịch vụ).
-matchingAiRouter.post('/ai/classify', ...requireRole('USER'), () => {
-  throw new HttpError(503, 'AI_UNAVAILABLE', 'Chưa phân tích tự động được, vui lòng tự chọn loại dịch vụ.');
+// UC03 bước 4: mô tả → loại sự cố + mức khẩn cấp + dịch vụ đề xuất (§4). S1 lỗi/quá 5 giây → 503, UI cho tự chọn dịch vụ (4.1).
+matchingAiRouter.post('/ai/classify', ...requireRole('USER'), async (req, res) => {
+  const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
+  if (description.length < 10 || description.length > 500) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Mô tả sự cố phải có từ 10 đến 500 ký tự.', { field: 'description' });
+  }
+  let result;
+  try {
+    result = await getAiSubsystem().classify(description);
+  } catch (e) {
+    console.warn('AISubsystem không phản hồi:', (e as Error).message);
+    throw new HttpError(503, 'AI_UNAVAILABLE', 'Chưa phân tích tự động được, vui lòng tự chọn loại dịch vụ.');
+  }
+  res.json({ ...result, suggestedServiceTypeCode: SUGGESTED_SERVICE_TYPE[result.incidentType], source: 'AI' });
 });

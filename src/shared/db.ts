@@ -12,6 +12,19 @@ export function openDb(path: string): DatabaseSync {
   return db;
 }
 
+/** Chạy `fn` trong một transaction: lỗi → ROLLBACK rồi ném lại. */
+export function transaction<T>(db: DatabaseSync, fn: () => T): T {
+  db.exec('BEGIN');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
+
 let instance: DatabaseSync | undefined;
 
 /** CSDL dùng chung cho toàn bộ server. Các module gọi getDb() thay vì tự mở kết nối. */

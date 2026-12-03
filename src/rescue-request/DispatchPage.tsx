@@ -12,7 +12,8 @@ import { ConfirmDialog, Modal } from '../shared/ui/modal.tsx';
 import { usePolling } from '../shared/ui/use-polling.ts';
 import { INCIDENT_LABEL, URGENCY_LABEL } from '../matching-ai/incident-types.ts';
 import type { Payment, RescueRequest } from './rescue-store.ts';
-import { PAYMENT_METHODS, PAYMENT_METHOD_LABEL, validateEta, validatePayment } from './rescue-validation.ts';
+import { ACTIVE_STATUSES, PAYMENT_METHODS, PAYMENT_METHOD_LABEL, validateEta, validatePayment } from './rescue-validation.ts';
+import { ChatPanel } from '../feedback-chat/ChatPanel.tsx';
 
 const TH = 'px-4 py-3 font-medium';
 const REJECT_REASONS = ['Hết xe / thiết bị phù hợp', 'Ngoài khả năng phục vụ', 'Không liên lạc được khách hàng'];
@@ -134,6 +135,7 @@ export default function DispatchPage() {
               </div>
               <RequestInfo r={detail} />
               <Actions key={`${detail.id}-${detail.status}`} r={detail} busy={busy} act={act} onReject={() => setDialog('reject')} onComplete={() => setDialog('complete')} />
+              <ChatPanel key={detail.id} requestId={detail.id} otherName={detail.user.fullName} canSend={ACTIVE_STATUSES.includes(detail.status)} />
             </section>
           ) : (
             <p className={`${CARD} text-center text-text-sub`}>Chọn một yêu cầu để xem chi tiết và xử lý.</p>

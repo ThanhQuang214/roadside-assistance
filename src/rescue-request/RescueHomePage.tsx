@@ -39,6 +39,7 @@ export default function RescueHomePage() {
         <h1 className="text-title">Xin chào, {user?.fullName}</h1>
         <p className="text-text-sub">Xe gặp sự cố trên đường? Gửi yêu cầu để được đơn vị cứu hộ gần nhất hỗ trợ.</p>
         <Link to="/requests/new" className={`${buttonClass('danger', 'xl')} w-full`}>Gọi cứu hộ ngay</Link>
+        <Link to="/guide" className={`${buttonClass('secondary')} w-full`}>Cẩm nang tự xử lý sự cố</Link>
       </section>
 
       {error && <Alert action={<Button size="sm" variant="secondary" onClick={load}>Thử lại</Button>}>{error}</Alert>}

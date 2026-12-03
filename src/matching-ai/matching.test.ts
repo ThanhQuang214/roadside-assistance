@@ -9,6 +9,7 @@ import { AverageSpeedEtaEstimator } from '../shared/strategy/eta-estimator.ts';
 import { signToken } from '../auth/auth-middleware.ts';
 import { MapsEtaEstimator, OsrmMapsSubsystem, type IMapsSubsystem } from './maps-subsystem.ts';
 import { findCandidates, matchingAiRouter } from './matching.api.ts';
+import { HttpAiSubsystem } from './ai-subsystem.ts';
 
 process.env.DB_PATH = ':memory:';
 process.env.MAPS_PROVIDER = 'offline'; // không gọi OSRM thật khi test
@@ -72,7 +73,7 @@ test('findCandidates: chỉ Approved + gói isActive đúng loại + trong min(b
     distanceKm: 1, etaMinutes: 13, rating: 3, ratingCount: 4 }); // ceil(10 + 1.0007 km / 30 km/h × 60)
 });
 
-test('GET /matching/companies: xếp hạng theo strategy, validation, chỉ USER; /ai/classify → 503 (Tuần 3)', async () => {
+test('GET /matching/companies: xếp hạng theo strategy, validation, chỉ USER', async () => {
   seed();
   const app = express();
   app.use(express.json());
@@ -94,9 +95,50 @@ test('GET /matching/companies: xếp hạng theo strategy, validation, chỉ USE
   assert.equal((await get('lat=21&lng=105.8&serviceTypeCode=XXX')).body.error.details.field, 'serviceTypeCode');
   assert.equal((await get(`${q}&strategy=random`)).body.error.details.field, 'strategy');
   assert.equal((await get(q, signToken(2, 'COMPANY'))).status, 403);
+});
 
-  const ai = await fetch(`http://localhost:${(server.address() as AddressInfo).port}/api/ai/classify`, {
-    method: 'POST', headers: { Authorization: `Bearer ${signToken(1, 'USER')}`, 'Content-Type': 'application/json' }, body: '{"description":"Xe thủng lốp"}',
-  });
-  assert.deepEqual([ai.status, (await ai.json() as any).error.code], [503, 'AI_UNAVAILABLE']);
+test('POST /ai/classify: gọi S1, thêm dịch vụ đề xuất (§4); S1 lỗi / trả nhãn lạ / quá timeout → 503 AI_UNAVAILABLE', async () => {
+  let reply: object | null = { incidentType: 'FLAT_TIRE', urgency: 'HIGH', confidence: 0.91 };
+  let received: any;
+  const ai = createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', () => {
+      if (req.url!.includes('slow')) return; // không trả lời
+      received = { url: req.url, body: JSON.parse(body) };
+      res.writeHead(reply ? 200 : 500).end(JSON.stringify(reply ?? {}));
+    });
+  }).listen(0);
+  after(() => ai.close());
+  await new Promise((r) => ai.once('listening', r));
+  const aiBase = `http://localhost:${(ai.address() as AddressInfo).port}`;
+  process.env.AI_URL = aiBase; // getAiSubsystem() đọc lúc gọi lần đầu
+
+  const app = express();
+  app.use(express.json());
+  app.use('/api', matchingAiRouter);
+  app.use(errorHandler);
+  const server = app.listen(0);
+  after(() => server.close());
+  const classify = async (description: string, token = signToken(1, 'USER')) => {
+    const r = await fetch(`http://localhost:${(server.address() as AddressInfo).port}/api/ai/classify`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ description }),
+    });
+    return { status: r.status, body: await r.json() as any };
+  };
+
+  const ok = await classify('  Xe máy thủng lốp trên cao tốc ');
+  assert.equal(ok.status, 200);
+  assert.deepEqual(ok.body, { incidentType: 'FLAT_TIRE', urgency: 'HIGH', confidence: 0.91, suggestedServiceTypeCode: 'TIRE', source: 'AI' });
+  assert.deepEqual(received, { url: '/classify', body: { description: 'Xe máy thủng lốp trên cao tốc' } });
+  reply = { incidentType: 'OTHER', urgency: 'LOW', confidence: 0.4 };
+  assert.equal((await classify('Xe kêu lạ ở gầm khi đi')).body.suggestedServiceTypeCode, null);
+
+  assert.equal((await classify('ngắn')).body.error.details.field, 'description');
+  assert.equal((await classify('Xe máy thủng lốp', signToken(2, 'COMPANY'))).status, 403);
+  reply = { incidentType: 'UFO', urgency: 'LOW', confidence: 1 };
+  assert.equal((await classify('Xe máy thủng lốp')).status, 503);
+  reply = null;
+  assert.equal((await classify('Xe máy thủng lốp')).body.error.code, 'AI_UNAVAILABLE');
+  await assert.rejects(new HttpAiSubsystem(`${aiBase}/slow`, 50).classify('Xe máy thủng lốp'));
 });

@@ -18,7 +18,7 @@ Sơ đồ viết bằng Mermaid: GitHub/VS Code hiển thị trực tiếp; đ�
 | Bản đồ (S2) | **Leaflet + react-leaflet** với bản đồ nền **OpenStreetMap** | Miễn phí, không cần API key; Tuần 2 thêm OSRM/Haversine cho khoảng cách & ETA |
 | Xác thực | **JWT** (`jsonwebtoken`) + băm mật khẩu **bcryptjs** | Stateless, đủ cho 3 vai trò |
 | Upload | **multer** (ảnh hiện trường, giấy phép) lưu ở `data/uploads` | |
-| AI (S1, Tuần 3) | **Python + scikit-learn** (TF-IDF + Logistic Regression/SVM), phục vụ qua **FastAPI** `POST /classify` | Đúng vai trò Actor ngoài S1: phân hệ tách riêng, backend gọi có timeout 5 giây → fallback chọn tay |
+| AI (S1, Tuần 3) | **Python + scikit-learn** (TF-IDF + Logistic Regression/SVM), phục vụ `POST /classify` qua `http.server` thư viện chuẩn (Tuần 3 thay FastAPI – xem M1-tuan3 §1) | Đúng vai trò Actor ngoài S1: phân hệ tách riêng, backend gọi có timeout 5 giây → fallback chọn tay |
 | Thời gian thực | Polling 5 giây/lần (`GET /rescue-requests/:id`) | Theo phạm vi đề bài, không cần WebSocket |
 | Kiểm thử | `node --test` (có sẵn trong Node) | Không thêm thư viện test |
 | Quản lý mã | Git, nhánh `main` (ổn định) ← `dev` (tích hợp) ← `feature/<module>-<tên>` | Họp tối Chủ Nhật kiểm tra tính năng chạy trên `dev` |
@@ -42,7 +42,7 @@ flowchart LR
     Shared["shared: State, Strategy, db, http (M1)"]
   end
   DB[("SQLite<br/>schema.sql")]
-  AI["S1 – AI service<br/>(Python FastAPI)"]
+  AI["S1 – AI service<br/>(Python, scikit-learn)"]
   MAP["S2 – OpenStreetMap / OSRM"]
   UI -- "REST /api (JSON, JWT)" --> Server
   M_req --> Shared
