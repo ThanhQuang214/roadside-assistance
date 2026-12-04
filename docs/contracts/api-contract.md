@@ -106,6 +106,7 @@ if (!saveRescueRequest(db, ctx, expected)) throw new InvalidTransitionError(...)
 | Method | Path | Quyền | Input | Response 200 |
 |---|---|---|---|---|
 | POST | `/ai/classify` | USER | `{ description }` (10–500 ký tự, sai → 400 `field: description`) | `{ incidentType, urgency, suggestedServiceTypeCode, confidence, source: "AI" }` – `confidence` ∈ [0, 1] = xác suất của nhãn chọn; S1 lỗi / quá 5 giây / trả nhãn ngoài danh sách → `503 AI_UNAVAILABLE`, UI chạy nhánh tự chọn dịch vụ (xem [M1-tuan3](../design/M1-tuan3-ai-phan-loai.md)) |
+| GET | `/location/address` | USER | query `lat, lng` hợp lệ tại Việt Nam | `{ address: string }` là địa chỉ gần đúng (tối đa 255 ký tự); không tra cứu được → `503 GEOCODING_UNAVAILABLE`, người dùng nhập thủ công |
 | GET | `/matching/companies` | USER | query `lat, lng, serviceTypeCode, radiusKm=20, strategy=nearest\|rating\|weighted` | `{ radiusKm, strategy, items: CompanyCandidate[] }` – rỗng thì UI gợi ý `radiusKm + 10` |
 
 `incidentType` ∈ `FLAT_TIRE, DEAD_BATTERY, OUT_OF_FUEL, ENGINE_FAILURE, ACCIDENT, LOCKOUT, OTHER` · `urgency` ∈ `LOW, MEDIUM, HIGH`.
@@ -172,7 +173,7 @@ Vehicle = { id, kind, plateNumber, status: "Available" | "Busy" | "Maintenance" 
 | GET | `/admin/stats` | ADMIN | `Stats` (bên dưới) – UC12 |
 | GET | `/admin/reviews` | ADMIN | query `isHidden?=true\|false` → `{ items: Review[] }` mới nhất trước, gồm cả đánh giá ẩn – UC11 *(thêm ở 1.2)* |
 | PATCH | `/admin/reviews/:id` | ADMIN | `{ isHidden: boolean }` → `{ review }`; tính lại `ratingAvg/ratingCount` của công ty trong cùng transaction – UC11 |
-| DELETE | `/admin/reviews/:id` | ADMIN | `204`, xóa vĩnh viễn rồi tính lại điểm công ty; không tồn tại → 404 – UC11 |
+| DELETE | `/admin/reviews/:id` | ADMIN | `204`, xóa vĩnh viễn nội dung đánh giá rồi tính lại điểm công ty; lưu dấu đơn đã được đánh giá để không đánh giá lại; không tồn tại → 404 – UC11 |
 
 ```ts
 Stats = {

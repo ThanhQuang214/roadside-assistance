@@ -35,6 +35,24 @@ npm run typecheck
 npm run create-admin -- admin@example.com matkhau123   # tạo tài khoản ADMIN
 ```
 
+### Dữ liệu demo để kiểm thử
+
+Chạy `npm run seed:demo` để thêm dữ liệu vào `data/app.db` (hoặc cơ sở dữ liệu chỉ định bởi `DB_PATH`). Script chỉ thêm dữ liệu, không xóa hay sửa tài khoản và đơn đã có. Nếu bất kỳ email demo nào đã tồn tại, script dừng và không thêm gì; để có bộ mẫu mới, dùng một `DB_PATH` khác. Chỉ dùng bộ này trên môi trường phát triển vì các tài khoản có mật khẩu công khai **`Demo12345!`**.
+
+| Tài khoản | Vai trò / mục đích |
+|---|---|
+| `demo.user@roadside.test` | Người dùng: các đơn mẫu, gồm đơn hoàn tất chưa đánh giá |
+| `demo.customer@roadside.test` | Người dùng thứ hai, có đánh giá mẫu |
+| `demo.company1@roadside.test` | Công ty đã duyệt, có đơn mẫu để điều phối và chat |
+| `demo.company2@roadside.test` | Công ty đã duyệt thứ hai để so sánh gợi ý |
+| `demo.pending@roadside.test` | Công ty chờ duyệt |
+| `demo.rejected@roadside.test` | Công ty bị từ chối |
+| `demo.admin@roadside.test` | Quản trị: thẩm định, thống kê, kiểm duyệt |
+
+Hai công ty đã duyệt có đủ sáu loại dịch vụ gần Hồ Hoàn Kiếm, Hà Nội (21.0285, 105.8542), bán kính 30 km. Chọn vị trí gần đó khi tạo đơn mới; tài khoản user đã có của bạn cũng tìm được các công ty này. Bộ mẫu có đơn ở cả sáu trạng thái, đánh giá hiển thị/đã ẩn, tin nhắn và thanh toán mẫu. Giấy phép là ảnh minh họa, không phải tài liệu thật.
+
+Để thử toàn bộ luồng: đăng nhập user, tạo đơn chọn công ty demo thứ nhất; đăng nhập công ty tương ứng để nhận, nhắn tin, bắt đầu và hoàn tất; quay lại user để đánh giá. Đăng nhập admin để xem thống kê và kiểm duyệt. Có thể dùng hai trình duyệt hoặc cửa sổ riêng để giữ hai phiên. Dịch vụ AI vẫn cần khởi động riêng như hướng dẫn bên dưới; nếu không chạy, chọn dịch vụ thủ công.
+
 **Dịch vụ AI phân loại sự cố (S1, tùy chọn – không chạy thì UI tự chuyển sang chọn dịch vụ thủ công).** Cần Python ≥ 3.10:
 
 ```bash
@@ -47,6 +65,8 @@ python ai-service/test_serve.py          # test dịch vụ AI
 ```
 
 Khoảng cách/ETA lấy từ OSRM công khai (cần Internet; lỗi/quá 3 giây tự chuyển sang ước tính đường chim bay). Biến môi trường tùy chọn: `MAPS_PROVIDER=offline` (không gọi OSRM), `OSRM_URL` (máy chủ OSRM tự host), `AI_URL` (dịch vụ AI, mặc định `http://localhost:8001`), `AI_PORT` (cổng dịch vụ AI), `DB_PATH`, `PORT`, `JWT_SECRET`.
+
+Khi chọn vị trí tạo đơn, hệ thống tra địa chỉ gần đúng bằng Nominatim/OpenStreetMap; người dùng có thể sửa hoặc nhập tay khi không tra được. `GEOCODING_URL` cho phép đổi máy chủ Nominatim. Dịch vụ công khai chỉ phù hợp sử dụng hạn chế: xem [chính sách Nominatim](https://operations.osmfoundation.org/policies/nominatim/), tối đa 1 yêu cầu/giây trên toàn ứng dụng, nhận diện ứng dụng và ghi nguồn OpenStreetMap. Giới hạn và cache hiện tại chỉ áp dụng trong một tiến trình backend; nếu chạy nhiều tiến trình/máy chủ cần cơ chế chung hoặc nhà cung cấp khác. Tọa độ được gửi đến dịch vụ tra cứu bên ngoài.
 
 **Màn hình:** Người gặp sự cố `/` (S01) → `/requests/new` (S02–S03) → `/requests/:id` (S04: theo dõi, chat, đánh giá) · `/guide` (S05 cẩm nang, không cần đăng nhập) · Công ty `/company` (C-01), `/company/dispatch` (C-02: điều phối + chat) · Admin `/admin` (AD-01 thẩm định), `/admin/stats` (AD-02 thống kê), `/admin/reviews` (AD-03 kiểm duyệt đánh giá).
 

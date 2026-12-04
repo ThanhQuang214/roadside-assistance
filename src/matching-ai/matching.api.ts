@@ -10,8 +10,20 @@ import { validateLocation } from '../rescue-request/rescue-validation.ts';
 import { getEtaEstimator } from './maps-subsystem.ts';
 import { getAiSubsystem } from './ai-subsystem.ts';
 import { SUGGESTED_SERVICE_TYPE } from './incident-types.ts';
+import { reverseGeocode } from './reverse-geocode.ts';
 
 export const matchingAiRouter = Router();
+
+matchingAiRouter.get('/location/address', ...requireRole('USER'), async (req, res) => {
+  const { lat, lng } = req.query;
+  const error = validateLocation({ lat, lng });
+  if (error) throw new HttpError(400, 'VALIDATION_ERROR', error.message, { field: error.field });
+  try {
+    res.json({ address: await reverseGeocode({ lat: Number(lat), lng: Number(lng) }) });
+  } catch {
+    throw new HttpError(503, 'GEOCODING_UNAVAILABLE', 'Chưa tìm được địa chỉ, bạn có thể nhập thủ công.');
+  }
+});
 
 /**
  * Ứng viên = (công ty Approved, gói isActive đúng loại dịch vụ) có trạm nằm trong min(bán kính phục vụ của công ty, radiusKm).

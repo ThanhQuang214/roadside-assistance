@@ -44,7 +44,8 @@ const SELECT = `
          r.cancel_reason AS cancelReason, r.reject_reason AS rejectReason,
          ic.incident_type AS icType, ic.urgency AS icUrgency, ic.confidence AS icConfidence, ic.source AS icSource,
          p.amount AS pAmount, p.method AS pMethod, p.note AS pNote, p.recorded_at AS pRecordedAt,
-         EXISTS (SELECT 1 FROM reviews rv WHERE rv.request_id = r.id) AS reviewed
+         (EXISTS (SELECT 1 FROM reviews rv WHERE rv.request_id = r.id)
+          OR EXISTS (SELECT 1 FROM deleted_review_requests dr WHERE dr.request_id = r.id)) AS reviewed
   FROM rescue_requests r
   JOIN vehicle_types vt ON vt.id = r.vehicle_type_id
   JOIN rescue_services s ON s.id = r.service_id

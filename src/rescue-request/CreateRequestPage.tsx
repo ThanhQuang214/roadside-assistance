@@ -29,6 +29,8 @@ export default function CreateRequestPage() {
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [classification, setClassification] = useState<Classification | null>(null);
+  const [addressStatus, setAddressStatus] = useState('');
+  const addressEdited = useRef(false);
 
   // S03
   const [serviceTypeCode, setServiceTypeCode] = useState('');
@@ -59,6 +61,33 @@ export default function CreateRequestPage() {
   }
 
   useEffect(() => { loadCatalogs(); }, []);
+
+  useEffect(() => {
+    if (!pos) return;
+    if (addressEdited.current) {
+      setAddressStatus('Địa chỉ bạn đã nhập được giữ nguyên; hãy kiểm tra lại khi đổi vị trí.');
+      return;
+    }
+    let cancelled = false;
+    set({ address: '' });
+    setAddressStatus('Đang tìm địa chỉ gần vị trí đã chọn…');
+    const timer = setTimeout(async () => {
+      try {
+        const q = new URLSearchParams({ lat: String(pos.lat), lng: String(pos.lng) });
+        const result = await apiFetch(`/location/address?${q}`);
+        if (!cancelled && !addressEdited.current) {
+          set({ address: result.address });
+          setAddressStatus('Địa chỉ gần đúng; bạn có thể chỉnh sửa hoặc bổ sung mốc.');
+        }
+      } catch {
+        if (!cancelled && !addressEdited.current) {
+          set({ address: '' });
+          setAddressStatus('Chưa tìm được địa chỉ. Bạn có thể nhập thủ công.');
+        }
+      }
+    }, 1200);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [pos?.lat, pos?.lng]);
 
   // UC03 bước 5 / 5.1 / 5.2: đổi dịch vụ, cách sắp xếp hoặc bán kính → tải lại danh sách gợi ý.
   useEffect(() => {
@@ -148,7 +177,12 @@ export default function CreateRequestPage() {
         <form onSubmit={analyze} noValidate className="flex flex-col gap-4">
           <LocationPicker label="Vị trí sự cố" value={pos} onChange={setPos} autoLocate height={240}
             error={err?.field === 'lat' ? err.message : undefined} />
-          <Field label="Địa chỉ / mốc gần nhất (không bắt buộc)" placeholder="VD: Trước số 12 Láng Hạ" maxLength={255} {...bind('address')} />
+          <Field label="Địa chỉ / mốc gần nhất (không bắt buộc)" placeholder="VD: Trước số 12 Láng Hạ" maxLength={255}
+            {...bind('address')} hint={addressStatus || undefined} onChange={(e) => {
+              addressEdited.current = true;
+              set({ address: e.target.value });
+              setAddressStatus('Địa chỉ do bạn nhập; hãy kiểm tra lại khi đổi vị trí.');
+            }} />
 
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-1 text-label">Loại phương tiện</legend>

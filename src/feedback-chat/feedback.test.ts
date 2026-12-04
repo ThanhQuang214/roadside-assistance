@@ -9,6 +9,7 @@ import type { Role } from '../auth/auth-validation.ts';
 import { adminRouter } from '../company-management/admin.api.ts';
 import { reviewRouter } from './review.api.ts';
 import { chatRouter } from './chat.api.ts';
+import { rescueRouter } from '../rescue-request/rescue-request.api.ts';
 
 process.env.DB_PATH = ':memory:';
 
@@ -17,6 +18,7 @@ app.use(express.json());
 app.use('/api', reviewRouter);
 app.use('/api', chatRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/rescue-requests', rescueRouter);
 app.use(errorHandler);
 const server = app.listen(0);
 after(() => server.close());
@@ -137,6 +139,21 @@ test('UC11 kiểm duyệt: ẩn/hiện, xóa đánh giá → tính lại điểm
   await call('PATCH', `/admin/reviews/${ids[2]}`, admin.token, { isHidden: true });
   assert.deepEqual(rating(c.companyId), { avg: null, n: 0 }, 'hết đánh giá hiển thị → về "chưa có đánh giá"');
   assert.equal((await call('DELETE', `/admin/reviews/${ids[2]}`, u.token)).status, 403);
+});
+
+test('Đánh giá đã xóa vẫn đánh dấu đơn đã đánh giá và không thể gửi lại', async () => {
+  const u = makeUser('USER');
+  const c = makeCompany();
+  const requestId = makeRequest(u.id, c);
+  const path = `/rescue-requests/${requestId}/review`;
+  const created = await call('POST', path, u.token, { stars: 5, comment: 'Đánh giá cần xóa' });
+  assert.equal(created.status, 201);
+  assert.equal((await call('DELETE', `/admin/reviews/${created.body.review.id}`, admin.token)).status, 204);
+  assert.equal((await call('GET', `/rescue-requests/${requestId}`, u.token)).body.request.reviewed, true);
+  assert.equal((await call('POST', path, u.token, { stars: 1 })).status, 409);
+  assert.equal((await call('GET', `/companies/${c.companyId}/reviews`, u.token)).body.items.length, 0);
+  assert.deepEqual(rating(c.companyId), { avg: null, n: 0 });
+  assert.equal(getDb().prepare('SELECT COUNT(*) AS n FROM reviews WHERE request_id = ?').get(requestId)!.n, 0);
 });
 
 test('UC07 chat: hai bên của đơn gửi/nhận theo afterId, đánh dấu đã đọc; người ngoài 404; đơn kết thúc chỉ xem', async () => {

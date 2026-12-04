@@ -161,6 +161,11 @@ CREATE TABLE IF NOT EXISTS reviews (
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- Dấu đã đánh giá sau khi Admin xóa nội dung: chỉ lưu mã đơn, không lưu lại nhận xét hay số sao.
+CREATE TABLE IF NOT EXISTS deleted_review_requests (
+  request_id INTEGER PRIMARY KEY REFERENCES rescue_requests(id)
+);
+
 CREATE TABLE IF NOT EXISTS messages (
   id              INTEGER PRIMARY KEY,
   request_id      INTEGER NOT NULL REFERENCES rescue_requests(id),

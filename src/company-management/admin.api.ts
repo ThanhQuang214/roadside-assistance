@@ -127,6 +127,9 @@ adminRouter.patch('/reviews/:id', (req, res) => {
 
 adminRouter.delete('/reviews/:id', (req, res) => {
   const id = Number(req.params.id);
-  moderate(id, (db) => db.prepare('DELETE FROM reviews WHERE id = ?').run(id));
+  moderate(id, (db) => {
+    db.prepare('INSERT OR IGNORE INTO deleted_review_requests (request_id) SELECT request_id FROM reviews WHERE id = ?').run(id);
+    db.prepare('DELETE FROM reviews WHERE id = ?').run(id);
+  });
   res.status(204).end();
 });

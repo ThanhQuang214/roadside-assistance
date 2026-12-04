@@ -19,6 +19,7 @@ vi.mock('../shared/ui/map.tsx', () => ({
   LocationPicker: ({ onChange, error }: { onChange: (p: { lat: number; lng: number }) => void; error?: string }) => (
     <div>
       <button type="button" onClick={() => onChange({ lat: 21.0285, lng: 105.8542 })}>Chọn vị trí GPS</button>
+      <button type="button" onClick={() => onChange({ lat: 21.03, lng: 105.85 })}>Chọn vị trí khác</button>
       {error && <span>{error}</span>}
     </div>
   ),
@@ -58,6 +59,40 @@ const request: RescueRequest = {
 beforeEach(() => { mocks.apiFetch.mockReset(); });
 
 describe('ghép nối UI tuần 2', () => {
+  it('địa chỉ tự điền theo vị trí, giữ nội dung tự nhập khi đổi vị trí', async () => {
+    mocks.apiFetch.mockImplementation((path: string) => {
+      if (path.startsWith('/catalog/')) return Promise.resolve({ items: [] });
+      if (path.startsWith('/location/address')) return Promise.resolve({ address: 'Hồ Hoàn Kiếm, Hà Nội' });
+      return Promise.reject(new Error('API không mong đợi'));
+    });
+    const user = userEvent.setup();
+    render(<MemoryRouter><CreateRequestPage /></MemoryRouter>);
+    await user.click(screen.getByRole('button', { name: 'Chọn vị trí GPS' }));
+    const field = screen.getByRole('textbox', { name: 'Địa chỉ / mốc gần nhất (không bắt buộc)' }) as HTMLInputElement;
+    await waitFor(() => expect(field.value).toBe('Hồ Hoàn Kiếm, Hà Nội'), { timeout: 3000 });
+    await user.clear(field);
+    await user.type(field, 'Cạnh cây xăng');
+    await user.click(screen.getByRole('button', { name: 'Chọn vị trí khác' }));
+    expect(field.value).toBe('Cạnh cây xăng');
+    expect(screen.getByText(/được giữ nguyên/)).toBeTruthy();
+  });
+
+  it('không ghi đè địa chỉ người dùng nhập trong lúc đang tra cứu', async () => {
+    let resolveAddress!: (result: { address: string }) => void;
+    mocks.apiFetch.mockImplementation((path: string) => {
+      if (path.startsWith('/catalog/')) return Promise.resolve({ items: [] });
+      if (path.startsWith('/location/address')) return new Promise((resolve) => { resolveAddress = resolve; });
+      return Promise.reject(new Error('API không mong đợi'));
+    });
+    const user = userEvent.setup();
+    render(<MemoryRouter><CreateRequestPage /></MemoryRouter>);
+    await user.click(screen.getByRole('button', { name: 'Chọn vị trí GPS' }));
+    await waitFor(() => expect(resolveAddress).toBeDefined(), { timeout: 3000 });
+    const field = screen.getByRole('textbox', { name: 'Địa chỉ / mốc gần nhất (không bắt buộc)' }) as HTMLInputElement;
+    await user.type(field, 'Mốc của tôi');
+    resolveAddress({ address: 'Địa chỉ tự động' });
+    await waitFor(() => expect(field.value).toBe('Mốc của tôi'));
+  });
   it('Home cho thử lại sau lỗi tải và xóa banner khi thành công', async () => {
     mocks.apiFetch
       .mockRejectedValueOnce(new Error('Không thể kết nối máy chủ, vui lòng thử lại.'))
