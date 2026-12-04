@@ -13,7 +13,8 @@
     "test:ui": "vitest run",
     "test:all": "npm test && npm run test:ui",
     "typecheck": "tsc --noEmit",
-    "create-admin": "node src/auth/create-admin.ts"
+    "create-admin": "node src/auth/create-admin.ts",
+    "seed:demo": "node scripts/seed-demo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
