@@ -4,12 +4,12 @@
 
 **[Danh mục 15 UC đã chốt](use-case.md)** gồm UC13 quản lý tài khoản người dùng, UC14 tìm dịch vụ cứu hộ phù hợp và UC15 xác nhận thanh toán cứu hộ bên cạnh 12 mã tuần 4. UC08 giữ ba luồng. A3 báo giá và A2 duyệt trong UC09. Bỏ nút “Đã nhận dịch vụ”. UC06 tự chọn sau khi đơn hoàn tất. A0 là actor cha trừu tượng của A2, A3 và A4, dùng chung UC02. A1 độc lập ở UC01.
 
-**Phạm vi bản làm việc** gồm hình tổng quan, [quy trình cứu hộ ba làn](hoat-dong-cuu-ho.puml), vòng đời một đơn và trạng thái thanh toán. Khi có khác biệt, dùng [đặc tả UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán) và [điều kiện khóa trong UC13](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có). Hình báo cáo cũ vẫn có luồng nhận đơn trực tiếp và nhập tiền, cần rà trước khi dùng.
+**Bản làm việc trong [Astah](astah/roadside-assistance.asta)** gồm [R01 tổng quan](exports/R01-tong-quan.png), [R02 quy trình ba làn](exports/R02-quy-trinh-cuu-ho.png), [R20 vòng đời đơn](exports/R20-vong-doi-don.png) và [R21 trạng thái thanh toán](exports/R21-UC15.png). Khi có khác biệt, dùng [đặc tả UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán) và [điều kiện khóa trong UC13](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có). Hình báo cáo cũ vẫn có luồng nhận đơn trực tiếp và nhập tiền, cần rà trước khi dùng.
 
 - [Phạm vi theo hai mẫu và hiện trạng từng nhóm hình](pham-vi.md)
 - [Danh mục nguồn và các quy tắc cần chốt](quy-tac.md)
 - [Biên hệ thống, vai trò A0–A4 và ca thử S1/S2](tac-nhan.md)
-- [Bản làm việc của sơ đồ tổng quan 15 UC](tong-quan-use-case.puml). Hình thể hiện liên kết tác nhân và kế thừa A0. Quan hệ duy nhất giữa các UC là UC05 `«extend»` UC04 tại điểm “Xem đơn ở trạng thái Pending”. S2 nối UC14 theo phần ước tính tuyến khi tìm dịch vụ. Các đường ẩn trong nguồn chỉ điều khiển bố cục.
+- [Bản PlantUML đối chiếu tổng quan 15 UC](tong-quan-use-case.puml) và [quy trình ba làn](hoat-dong-cuu-ho.puml). Hình tổng quan thể hiện liên kết tác nhân và kế thừa A0. Quan hệ duy nhất giữa các UC là UC05 `«extend»` UC04 tại điểm “Xem đơn ở trạng thái Pending”. S2 nối UC14 theo phần ước tính tuyến khi tìm dịch vụ. Các đường ẩn trong nguồn chỉ điều khiển bố cục.
 - [Mục tiêu từng UC, nhóm CRUD và cách kiểm tra các quan hệ](use-case.md)
 - [Rà soát 13 mục tiêu ban đầu và các quyết định sau rà soát](ra-soat-use-case.md)
 - [Đặc tả thử nghiệm UC09 và các ca kiểm tra](uc09.md)
