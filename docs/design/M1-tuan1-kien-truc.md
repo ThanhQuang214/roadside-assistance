@@ -70,7 +70,9 @@ src/auth/  src/rescue-request/  src/company-management/  src/matching-ai/  src/f
 Mã nguồn: [`src/shared/state/rescue-request-state.ts`](../../src/shared/state/rescue-request-state.ts), lưu DB: [`rescue-request-store.ts`](../../src/shared/state/rescue-request-store.ts).
 
 **Vấn đề:** cùng một thao tác (hủy, nhận, hoàn tất…) hợp lệ hay không tùy trạng thái đơn. Viết `if (status === ...)` rải rác trong controller của M2 và M3 dễ sai lệch (ví dụ M2 cho hủy đơn đã Accepted).
-**Giải pháp:** mỗi trạng thái là một lớp; controller chỉ gọi `ctx.cancel()`, `ctx.accept()`… Lớp trạng thái hiện tại tự quyết định chuyển sang trạng thái nào, hoặc ném `InvalidTransitionError` (HTTP 409).
+**Giải pháp:** mỗi trạng thái là một lớp; controller chỉ gọi `ctx.cancel()`, `ctx.quote()`, `ctx.approve()`… Lớp trạng thái hiện tại tự quyết định chuyển sang trạng thái nào, hoặc ném `InvalidTransitionError` (HTTP 409).
+
+> Hai sơ đồ mục 2.1–2.2 lưu thiết kế tuần 1. Từ API 2.0, A3 báo giá giữ Pending và A2 duyệt mới chuyển Accepted. Xem [vòng đời hiện hành](../contracts/api-contract.md).
 
 ### 2.1 Biểu đồ trạng thái
 
@@ -168,8 +170,8 @@ classDiagram
 ### 2.3 Quyết định thiết kế
 - `BaseState` mặc định **chặn mọi thao tác**; lớp con chỉ override thao tác được phép → thêm thao tác mới thì mặc định an toàn.
 - 6 lớp State không giữ dữ liệu riêng nên dùng chung một instance mỗi lớp (Flyweight); dữ liệu nằm ở `RescueRequestContext.data`.
-- **Xung đột đồng thời** (UC05-4.1: người dùng hủy đúng lúc công ty nhận; UC09-4.1 ngược lại): `saveRescueRequest` chỉ ghi khi `WHERE status = expectedStatus`. Bên ghi sau nhận `false` → controller trả 409, client tải lại đơn. Có test trong `rescue-request-state.test.ts`.
-- Thanh toán và đánh giá không phải trạng thái mới mà là **quyền** của trạng thái Completed (`canRecordPayment`, `canReview`).
+- Khi hủy, rút hoặc duyệt cạnh tranh, `saveRescueRequest` kiểm tra `status` và `revision` trong UPDATE. Đổi báo giá từ trống sang có giá vẫn giữ Pending nhưng tăng phiên bản. Yêu cầu dùng phiên bản cũ nhận 409.
+- Khi Completed, `canReview()` cho phép đánh giá. `confirmCompleted` xử lý riêng phản hồi UC04 và xác nhận UC15 theo [hợp đồng API](../contracts/api-contract.md).
 
 ---
 
@@ -343,7 +345,7 @@ classDiagram
   Message "0..*" --> "1" User : người gửi
 ```
 
-**Ghi chú ánh xạ từ lớp phân tích (Chương 2):** giữ nguyên `RescueRequest`, `IncidentClassification`, `RescueCompany`, `RescueService`, `RescueVehicle`, `PaymentRecord`; thêm `User` (UC01/UC02), `Review` (UC06), `Message` (UC07), và hai danh mục seed `ServiceType`, `VehicleType` (validation "VehicleType ID hợp lệ trong DB"). Trạng thái của `RescueRequest` không sửa trực tiếp mà đi qua `RescueRequestContext` (mục 2).
+**Ánh xạ hiện hành**. Trong sơ đồ tuần 1, PaymentRecord là mô hình cũ. Từ API 2.0, RescueRequest giữ thêm `quotedPrice`, `quotedAt`, `approvedBy`, `paymentStatus`, `serviceReceived` và `revision`. `acceptedAt` là thời điểm chủ đơn duyệt giá. SQLite kiểm tra các ràng buộc của đơn khi ghi. Xem [khởi tạo SQLite](M3-tuan2-dieu-phoi.md#khởi-tạo-sqlite).
 
 ---
 

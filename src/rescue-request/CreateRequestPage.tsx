@@ -291,7 +291,7 @@ export default function CreateRequestPage() {
           </label>
         ))}
       </div>
-      {candidates && candidates.length > 0 && <p className="text-caption text-text-sub">Giá niêm yết ước tính, chi phí thực tế do công ty xác nhận tại hiện trường.</p>}
+      {candidates && candidates.length > 0 && <p className="text-caption text-text-sub">Giá niêm yết là ước tính. Công ty sẽ báo tổng giá gồm phụ phí để bạn duyệt trước khi đội cứu hộ lên đường.</p>}
 
       {reviewsOf && <CompanyReviewsDialog companyId={reviewsOf.companyId} companyName={reviewsOf.companyName} onClose={() => setReviewsOf(null)} />}
 

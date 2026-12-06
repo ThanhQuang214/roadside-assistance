@@ -1,6 +1,6 @@
 // UC04 Theo dõi + UC05 Hủy yêu cầu – RescueDetailView, màn hình S04 (docs/design/M2-tuan2-yeu-cau-cuu-ho.md §3).
 // Tuần 3: đánh giá khi Hoàn tất (UC06 – M2), khung chat theo mã đơn (UC07 – M4).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { apiFetch, type ApiError } from '../auth/session.tsx';
 import { Alert, RescueStatusChip, useToast } from '../shared/ui/feedback.tsx';
@@ -13,12 +13,17 @@ import { INCIDENT_LABEL, URGENCY_LABEL } from '../matching-ai/incident-types.ts'
 import { ChatPanel } from '../feedback-chat/ChatPanel.tsx';
 import { ReviewForm } from '../feedback-chat/reviews.tsx';
 import type { RescueRequest } from './rescue-store.ts';
-import { ACTIVE_STATUSES, PAYMENT_METHOD_LABEL } from './rescue-validation.ts';
+import { PaymentPanel } from './PaymentPanel.tsx';
+import { ACTIVE_STATUSES } from './rescue-validation.ts';
 
 const CANCEL_REASONS = ['Đã tự khắc phục được', 'Đã tìm được cứu hộ khác', 'Chờ quá lâu', 'Gửi nhầm thông tin'];
 
 export default function TrackRequestPage() {
   const { id } = useParams();
+  return <RequestDetail key={id} id={id!} />;
+}
+
+function RequestDetail({ id }: { id: string }) {
   const location = useLocation();
   const [req, setReq] = useState<RescueRequest | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -27,22 +32,45 @@ export default function TrackRequestPage() {
   const [toast, showToast] = useToast();
   const [justCreated] = useState(() => !!location.state?.created);
 
-  const load = () => apiFetch(`/rescue-requests/${id}`).then((d) => { setReq(d.request); setLoadError(''); }, (e) => setLoadError(e.message));
-  // Polling 5 giây/lần tới khi đơn kết thúc (UC04).
-  usePolling(load, req && !ACTIVE_STATUSES.includes(req.status) ? null : 5000, [id]);
-
-  /** UC05: lỗi lý do → hiện trong hộp thoại; công ty vừa nhận đơn (409, 4.1) → đóng hộp thoại, báo lỗi, làm mới đơn. */
-  async function cancel(reason: string) {
+  const [busy, setBusy] = useState(false);
+  const [decision, setDecision] = useState<'approve' | 'decline' | null>(null);
+  const sequence = useRef(0);
+  const base = `/rescue-requests/${id}`;
+  function show(next: RescueRequest) {
+    setReq(prev => prev && prev.revision > next.revision ? prev : next);
+  }
+  async function load() {
+    const ticket = ++sequence.current;
     try {
-      setReq((await apiFetch(`/rescue-requests/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) })).request);
+      const { request } = await apiFetch<{ request: RescueRequest }>(base);
+      if (ticket !== sequence.current) return;
+      show(request);
+      setLoadError('');
+    } catch (e) {
+      if (ticket === sequence.current) setLoadError((e as Error).message);
+    }
+  }
+  const watch = !req || ACTIVE_STATUSES.includes(req.status) || (req.status === 'Completed' && req.paymentStatus !== 'Paid');
+  usePolling(load, watch ? 5000 : null, [id]);
+
+  async function act(path: string, method: 'POST' | 'PUT', message: string, body?: object) {
+    setBusy(true);
+    try {
+      const { request } = await apiFetch(`${base}/${path}`, { method, body: JSON.stringify(body) });
+      sequence.current++;
+      show(request);
+      setLoadError('');
       setError('');
-      showToast('Đã hủy yêu cầu cứu hộ thành công');
+      showToast(message);
     } catch (e) {
       if ((e as ApiError).field === 'reason') throw e;
       setError((e as Error).message);
-      load();
+      await load();
+    } finally {
+      setBusy(false);
     }
     setCancelling(false);
+    setDecision(null);
   }
 
   if (!req) {
@@ -62,9 +90,9 @@ export default function TrackRequestPage() {
       <Link to="/" className="text-body-sm text-primary">← Trang chính</Link>
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-title">Yêu cầu #{req.id}</h1>
-        <RescueStatusChip status={req.status} />
+        <RescueStatusChip status={req.status} quoted={req.quotedPrice != null} />
       </div>
-      {justCreated && req.status === 'Pending' && <Alert tone="success">Đã gửi yêu cầu cứu hộ tới {c.name}.</Alert>}
+      {justCreated && req.quotedPrice == null && req.status === 'Pending' && <Alert tone="success">Đã gửi yêu cầu cứu hộ tới {c.name}.</Alert>}
       {error && <Alert>{error}</Alert>}
       {loadError && (
         <Alert tone="warning" action={<Button size="sm" variant="secondary" onClick={load}>Thử lại</Button>}>
@@ -73,6 +101,29 @@ export default function TrackRequestPage() {
       )}
 
       <StatusPanel req={req} />
+      {req.status === 'Pending' && req.quotedPrice != null && (
+        <section className={`${CARD} flex flex-col gap-3`} aria-label="Báo giá cứu hộ">
+          <h2 className="text-heading">Báo giá của {c.name}</h2>
+          <p className="text-title text-primary">{formatVnd(req.quotedPrice)}</p>
+          <p>Đã gồm phụ phí. Dự kiến đến sau {req.etaMinutes} phút kể từ khi bạn duyệt.</p>
+          <Button disabled={busy} onClick={() => setDecision('approve')}>Duyệt giá</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => setDecision('decline')}>Từ chối giá</Button>
+          {decision && <ConfirmDialog danger={decision === 'decline'}
+            title={decision === 'approve' ? 'Duyệt tổng giá cứu hộ?' : 'Từ chối giá và hủy đơn?'}
+            message={decision === 'approve' ? `Tổng giá cố định là ${formatVnd(req.quotedPrice)}. Công ty có thể lên đường sau khi bạn duyệt.`
+              : 'Đơn sẽ bị hủy với lý do không đồng ý giá. Bạn có thể tìm đơn vị khác.'}
+            confirmLabel={decision === 'approve' ? 'Đồng ý giá' : 'Từ chối và hủy đơn'}
+            onClose={() => setDecision(null)}
+            onConfirm={() => decision === 'approve'
+              ? act('approve-quote', 'POST', 'Đã duyệt giá cứu hộ', { price: req.quotedPrice })
+              : act('decline-quote', 'POST', 'Đã hủy đơn vì không đồng ý giá')} />}
+        </section>
+      )}
+      {req.status === 'Completed' && <>
+        <PaymentPanel request={req} busy={busy} onConfirm={() => act('payment', 'PUT', 'Đã ghi nhận xác nhận của bạn')} />
+        {req.serviceReceived ? <Alert tone="success">Bạn đã nhận dịch vụ.</Alert>
+          : <Button variant="secondary" disabled={busy} onClick={() => act('service-received', 'PUT', 'Cảm ơn bạn đã phản hồi')}>Đã nhận dịch vụ</Button>}
+      </>}
       {ACTIVE_STATUSES.includes(req.status) && (
         <Link to={`/guide${req.classification && req.classification.incidentType !== 'OTHER' ? `#${req.classification.incidentType}` : ''}`}
           className="text-body-sm font-medium text-primary">Trong lúc chờ: xem cẩm nang tự xử lý an toàn →</Link>
@@ -95,9 +146,9 @@ export default function TrackRequestPage() {
           <a href={`tel:${c.phone}`} className={buttonClass('secondary', 'sm')}>Gọi {c.phone}</a>
         </div>
         <dl className="mt-2 text-body-sm">
-          <InfoRow label="Giá niêm yết ước tính" value={formatVnd(req.estimatedPrice)} />
+          {req.status !== 'Completed' && <InfoRow label={req.approvedBy ? 'Tổng giá đã duyệt' : 'Giá niêm yết ước tính'}
+            value={formatVnd(req.approvedBy ? req.quotedPrice : req.estimatedPrice)} />}
           <InfoRow label="Khoảng cách từ trạm" value={req.distanceKm == null ? '–' : `${req.distanceKm} km`} />
-          {req.payment && <InfoRow label="Đã thanh toán" value={`${formatVnd(req.payment.amount)} · ${PAYMENT_METHOD_LABEL[req.payment.method]}`} />}
         </dl>
       </section>
 
@@ -121,13 +172,13 @@ export default function TrackRequestPage() {
         {req.photoUrl && <img src={req.photoUrl} alt="Ảnh hiện trường" className="mt-2 max-h-60 w-full rounded-control border border-border object-cover" />}
       </section>
 
-      {req.status === 'Pending' && <Button variant="danger" block onClick={() => setCancelling(true)}>Hủy yêu cầu</Button>}
-      {req.status === 'Rejected' && <Link to="/requests/new" className={`${buttonClass()} w-full`}>Tìm đơn vị cứu hộ khác</Link>}
+      {req.status === 'Pending' && <Button variant="danger" block disabled={busy} onClick={() => setCancelling(true)}>Hủy yêu cầu</Button>}
+      {(req.status === 'Rejected' || req.status === 'Cancelled') && <Link to="/requests/new" className={`${buttonClass()} w-full`}>Tìm đơn vị cứu hộ khác</Link>}
 
-      {cancelling && (
+      {cancelling && req.status === 'Pending' && (
         <ConfirmDialog title="Hủy yêu cầu cứu hộ" danger confirmLabel="Xác nhận hủy" reasonLabel="Lý do hủy" reasonOptions={CANCEL_REASONS}
-          message="Chỉ hủy được khi đơn còn Chờ tiếp nhận. Công ty cứu hộ sẽ thấy đơn đã hủy."
-          onConfirm={cancel} onClose={() => setCancelling(false)} />
+          message="Bạn có thể hủy trước khi duyệt giá. Công ty cứu hộ sẽ thấy lý do hủy."
+          onConfirm={reason => act('cancel', 'POST', 'Đã hủy yêu cầu cứu hộ', { reason })} onClose={() => setCancelling(false)} />
       )}
       {toast}
     </main>
@@ -138,13 +189,14 @@ export default function TrackRequestPage() {
 function StatusPanel({ req }: { req: RescueRequest }) {
   switch (req.status) {
     case 'Pending':
-      return <Alert tone="warning">Đang chờ {req.company.name} xác nhận. Trang tự cập nhật mỗi 5 giây.</Alert>;
+      if (req.quotedPrice != null) return <Alert tone="warning">Công ty chỉ lên đường khi bạn duyệt giá. Báo giá không tự hết hạn.</Alert>;
+      return <Alert tone="warning">Đang chờ {req.company.name} báo giá. Trang tự cập nhật mỗi 5 giây.</Alert>;
     case 'Accepted':
     case 'InProgress':
       return (
         <section className={`${CARD} flex items-center justify-between gap-3 border-primary`} aria-live="polite">
           <div>
-            <p className="text-body-sm text-text-sub">{req.status === 'Accepted' ? 'Đội cứu hộ đang tới' : 'Đang xử lý tại hiện trường'}</p>
+            <p className="text-body-sm text-text-sub">{req.status === 'Accepted' ? 'Đã duyệt giá, chờ công ty lên đường' : 'Đội cứu hộ đang xử lý'}</p>
             <p className="text-title text-primary">~{req.etaMinutes} phút</p>
           </div>
           <p className="text-right text-caption text-text-sub">ETA cập nhật<br />lúc {formatTime(req.updatedAt)}</p>
@@ -155,6 +207,6 @@ function StatusPanel({ req }: { req: RescueRequest }) {
     case 'Cancelled':
       return <Alert tone="info">Bạn đã hủy yêu cầu. Lý do: {req.cancelReason}</Alert>;
     case 'Rejected':
-      return <Alert>Đơn vị cứu hộ đã từ chối. Lý do: {req.rejectReason}</Alert>;
+      return <Alert>{req.quotedAt ? 'Công ty đã rút báo giá.' : 'Đơn vị cứu hộ đã từ chối.'} Lý do: {req.rejectReason}</Alert>;
   }
 }

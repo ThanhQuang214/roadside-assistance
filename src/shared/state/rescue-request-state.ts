@@ -1,6 +1,6 @@
 /**
  * State Pattern – vòng đời RescueRequest (báo cáo mục 3.4.2).
- *   Pending ─accept→ Accepted ─start→ InProgress ─complete→ Completed
+ *   Pending ─quote→ Pending ─approve→ Accepted ─start→ InProgress ─complete→ Completed
  *   Pending ─cancel→ Cancelled      Pending ─reject→ Rejected
  * Mỗi lớp State chỉ override thao tác được phép; mọi thao tác khác ném InvalidTransitionError (→ HTTP 409).
  * Kiểm tra dữ liệu đầu vào (ETA > 0, lý do không rỗng) do controller làm trước khi gọi (api-contract §1.4).
@@ -8,7 +8,7 @@
 
 export const RESCUE_STATUSES = ['Pending', 'Accepted', 'InProgress', 'Completed', 'Cancelled', 'Rejected'] as const;
 export type RescueStatus = (typeof RESCUE_STATUSES)[number];
-export type RescueAction = 'accept' | 'reject' | 'cancel' | 'start' | 'complete' | 'updateEta' | 'recordPayment' | 'review';
+export type RescueAction = 'quote' | 'approve' | 'decline' | 'reject' | 'cancel' | 'start' | 'complete' | 'updateEta' | 'reportPayment' | 'confirmPayment' | 'receiveService' | 'review';
 
 /** Nhãn tiếng Việt – dùng cho thông báo lỗi 409 và chip trạng thái (shared/ui/feedback.tsx). */
 export const RESCUE_STATUS_LABEL: Record<RescueStatus, string> = {
@@ -16,8 +16,8 @@ export const RESCUE_STATUS_LABEL: Record<RescueStatus, string> = {
   Completed: 'Hoàn tất', Cancelled: 'Đã hủy', Rejected: 'Bị từ chối',
 };
 const ACTION_LABEL: Record<RescueAction, string> = {
-  accept: 'nhận đơn', reject: 'từ chối đơn', cancel: 'hủy yêu cầu', start: 'bắt đầu xử lý', complete: 'hoàn tất đơn',
-  updateEta: 'cập nhật ETA', recordPayment: 'ghi nhận thanh toán', review: 'đánh giá',
+  quote: 'báo giá', approve: 'duyệt giá', decline: 'từ chối giá', reject: 'từ chối đơn', cancel: 'hủy yêu cầu', start: 'bắt đầu xử lý', complete: 'hoàn tất đơn',
+  updateEta: 'cập nhật ETA', reportPayment: 'báo đã trả tiền', confirmPayment: 'xác nhận thanh toán', receiveService: 'xác nhận dịch vụ', review: 'đánh giá',
 };
 
 export class InvalidTransitionError extends Error {
@@ -37,6 +37,11 @@ export class InvalidTransitionError extends Error {
 export interface RescueLifecycleData {
   id: number;
   status: RescueStatus;
+  userId: number;
+  revision: number;
+  quotedPrice: number | null;
+  quotedAt: string | null;
+  approvedBy: number | null;
   etaMinutes: number | null;
   cancelReason: string | null;
   rejectReason: string | null;
@@ -49,13 +54,14 @@ export interface RescueLifecycleData {
 
 export interface RescueState {
   readonly status: RescueStatus;
-  accept(ctx: RescueRequestContext, etaMinutes: number): void;
+  quote(ctx: RescueRequestContext, price: number, etaMinutes: number): void;
+  approve(ctx: RescueRequestContext, userId: number, price: number): void;
+  decline(ctx: RescueRequestContext): void;
   reject(ctx: RescueRequestContext, reason: string): void;
   cancel(ctx: RescueRequestContext, reason: string): void;
   start(ctx: RescueRequestContext): void;
   complete(ctx: RescueRequestContext): void;
   updateEta(ctx: RescueRequestContext, etaMinutes: number): void;
-  canRecordPayment(): boolean;
   canReview(): boolean;
 }
 
@@ -63,13 +69,14 @@ const now = () => new Date().toISOString();
 
 abstract class BaseState implements RescueState {
   abstract readonly status: RescueStatus;
-  accept(_ctx: RescueRequestContext, _etaMinutes: number): void { throw this.deny('accept'); }
+  quote(_ctx: RescueRequestContext, _price: number, _etaMinutes: number): void { throw this.deny('quote'); }
+  approve(_ctx: RescueRequestContext, _userId: number, _price: number): void { throw this.deny('approve'); }
+  decline(_ctx: RescueRequestContext): void { throw this.deny('decline'); }
   reject(_ctx: RescueRequestContext, _reason: string): void { throw this.deny('reject'); }
   cancel(_ctx: RescueRequestContext, _reason: string): void { throw this.deny('cancel'); }
   start(_ctx: RescueRequestContext): void { throw this.deny('start'); }
   complete(_ctx: RescueRequestContext): void { throw this.deny('complete'); }
   updateEta(_ctx: RescueRequestContext, _etaMinutes: number): void { throw this.deny('updateEta'); }
-  canRecordPayment(): boolean { return false; }
   canReview(): boolean { return false; }
   protected deny(action: RescueAction): InvalidTransitionError {
     return new InvalidTransitionError(this.status, action);
@@ -78,10 +85,21 @@ abstract class BaseState implements RescueState {
 
 export class PendingState extends BaseState {
   readonly status = 'Pending';
-  override accept(ctx: RescueRequestContext, etaMinutes: number): void {
+  override quote(ctx: RescueRequestContext, price: number, etaMinutes: number): void {
+    if (ctx.data.quotedPrice !== null) throw this.deny('quote');
+    ctx.data.quotedAt = now();
+    ctx.data.quotedPrice = price;
     ctx.data.etaMinutes = etaMinutes;
+  }
+  override approve(ctx: RescueRequestContext, userId: number, price: number): void {
+    if (ctx.data.userId !== userId || !ctx.data.quotedAt || ctx.data.quotedPrice !== price) throw this.deny('approve');
+    ctx.data.approvedBy = userId;
     ctx.data.acceptedAt = now();
     ctx.transitionTo('Accepted');
+  }
+  override decline(ctx: RescueRequestContext): void {
+    if (ctx.data.quotedPrice === null) throw this.deny('decline');
+    this.cancel(ctx, 'Không đồng ý giá');
   }
   override reject(ctx: RescueRequestContext, reason: string): void {
     ctx.data.rejectReason = reason;
@@ -98,6 +116,8 @@ export class PendingState extends BaseState {
 export class AcceptedState extends BaseState {
   readonly status = 'Accepted';
   override start(ctx: RescueRequestContext): void {
+    const d = ctx.data;
+    if (d.quotedPrice === null || !d.quotedAt || !d.acceptedAt || d.approvedBy !== d.userId) throw this.deny('start');
     ctx.data.startedAt = now();
     ctx.transitionTo('InProgress');
   }
@@ -119,7 +139,6 @@ export class InProgressState extends BaseState {
 
 export class CompletedState extends BaseState {
   readonly status = 'Completed';
-  override canRecordPayment(): boolean { return true; }
   override canReview(): boolean { return true; }
 }
 
@@ -160,12 +179,13 @@ export class RescueRequestContext {
     this.data.status = status;
   }
 
-  accept(etaMinutes: number): void { this.state.accept(this, etaMinutes); }
+  quote(price: number, etaMinutes: number): void { this.state.quote(this, price, etaMinutes); }
+  approve(userId: number, price: number): void { this.state.approve(this, userId, price); }
+  decline(): void { this.state.decline(this); }
   reject(reason: string): void { this.state.reject(this, reason); }
   cancel(reason: string): void { this.state.cancel(this, reason); }
   start(): void { this.state.start(this); }
   complete(): void { this.state.complete(this); }
   updateEta(etaMinutes: number): void { this.state.updateEta(this, etaMinutes); }
-  canRecordPayment(): boolean { return this.state.canRecordPayment(); }
   canReview(): boolean { return this.state.canReview(); }
 }

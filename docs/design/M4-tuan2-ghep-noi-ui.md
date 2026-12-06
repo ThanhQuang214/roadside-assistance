@@ -27,6 +27,8 @@ flowchart LR
   S04 -. "IC: khung chat (Tuần 3)" .-> CHAT["Chat theo đơn"]
 ```
 
+> Sơ đồ tuần 2 của công ty dưới đây có hộp thoại thanh toán cũ. Từ API 2.0, xác nhận hoàn tất chỉ kết thúc cứu hộ. Hai bên dùng [PaymentPanel](../../src/rescue-request/PaymentPanel.tsx) sau khi hoàn tất.
+
 ### 1.2 Phân hệ Công ty cứu hộ (A3) – desktop 1440
 
 ```mermaid
@@ -84,7 +86,7 @@ Một bộ quy tắc validation dùng cho **cả form và API** ([`rescue-valida
 | Trạng thái đơn đã bị bên kia đổi (UC05-4.1, UC09-4.1, 5.1) | Đóng hộp thoại, banner đỏ nêu trạng thái hiện tại ("Không thể hủy yêu cầu vì đơn đang ở trạng thái Đã tiếp nhận"), tự tải lại đơn | `InvalidTransitionError` (message tiếng Việt) + S04/C-02 |
 | Lý do hủy / từ chối bỏ trống | Lỗi trong hộp thoại, không gọi API | `ConfirmDialog` |
 | ETA trống / ≤ 0 / > 600 (UC09-4.2) | Lỗi dưới ô ETA | `EtaForm` + `validateEta` |
-| Số tiền âm, chưa chọn phương thức (UC09-7.1) | Lỗi dưới ô, giữ dữ liệu | `PaymentForm` + `validatePayment` |
+| Báo giá thiếu hoặc sai tổng giá, ETA | Báo lỗi dưới ô, giữ dữ liệu | `QuoteForm`, `validatePrice`, `validateEta` |
 | Bấm gửi 2 lần | Nút loading khóa thao tác | `Button loading` |
 
 ---
@@ -93,7 +95,7 @@ Một bộ quy tắc validation dùng cho **cả form và API** ([`rescue-valida
 
 | File | Thêm mới | Dùng ở |
 |---|---|---|
-| [`use-polling.ts`](../../src/shared/ui/use-polling.ts) | `usePolling(load, ms, deps)` – gọi ngay rồi lặp; bỏ lượt khi tab ẩn hoặc lượt trước chưa xong; `ms = null` để dừng | S04 (dừng khi đơn kết thúc), C-02 |
+| [`use-polling.ts`](../../src/shared/ui/use-polling.ts) | `usePolling(load, ms, deps)` – gọi ngay rồi lặp; bỏ lượt khi tab ẩn hoặc lượt trước chưa xong; `ms = null` để dừng | S04 (tiếp tục khi đang chờ thanh toán), C-02 |
 | [`format.ts`](../../src/shared/ui/format.ts) | `formatVnd`, `formatDateTime`, `formatTime` | S01, S03, S04, C-02 |
 | [`modal.tsx`](../../src/shared/ui/modal.tsx) | `ConfirmDialog` prop `reasonOptions` – chip lý do chọn nhanh, chạm để điền, vẫn sửa được | Hủy yêu cầu (UC05 bước 2), từ chối đơn (UC09-3a); demo ở `/ui-kit` |
 | [`feedback.tsx`](../../src/shared/ui/feedback.tsx) | `RESCUE_STATUS_UI` lấy nhãn từ `RESCUE_STATUS_LABEL` (State Pattern) – một nguồn nhãn cho chip và thông báo lỗi 409 | Mọi màn có chip trạng thái |
@@ -108,10 +110,10 @@ Chạy `npm run dev` với CSDL demo (1 người dùng, 2 công ty đã duyệt 
 
 1. S01 → S02: GPS bị từ chối → banner vàng; bấm gửi khi trống → lỗi vị trí; chạm bản đồ, nhập mô tả → S03.
 2. S03: AI 503 → banner tự chọn; chọn "Vá / thay lốp" → 2 công ty (1,2 km ~13 phút; 9,7 km ~31 phút); đổi sang "Kích bình" → banner mở rộng bán kính; gửi → S04 banner "Đã gửi".
-3. Công ty nhận đơn (ETA 15) → S04 tự đổi sang "Đã tiếp nhận ~15 phút" sau ≤ 5 giây.
-4. Mở hộp thoại hủy, công ty nhận đơn trước khi xác nhận → banner "Không thể hủy… Đã tiếp nhận", trang tự làm mới. Hủy đơn khác: bỏ trống lý do → báo lỗi; chọn lý do nhanh → toast thành công.
-5. C-02: đơn mới → toast "Có 1 yêu cầu cứu hộ mới"; ETA trống → lỗi dưới ô; nhận (18 phút) → Bắt đầu xử lý → Hoàn tất & lưu thanh toán 80.000 đ tiền mặt.
-6. Khách hủy ngay trước khi công ty bấm "Nhận đơn" → banner "Không thể nhận đơn… Đã hủy", bảng tự cập nhật.
+3. C-02 báo 180.000 đ và ETA 15 phút. S04 hiển thị “Chờ khách duyệt giá”. A2 duyệt xong mới cho A3 bắt đầu.
+4. Thử duyệt đồng thời với hủy hoặc rút báo giá. Bên nhận 409 phải tải lại kết quả.
+5. Hoàn tất ở C-02. Chọn “Chưa” trên hộp thoại thanh toán không ghi gì. A3 xác nhận nhận đủ trước thì cả hai phía đều thấy “Đã thanh toán”.
+6. Thử đơn khác với A2 báo đã trả trước. Cả hai hiển thị “Chờ công ty xác nhận” tới khi A3 nhận đủ. A2 vẫn có thể đánh giá và phản hồi dịch vụ.
 
 ### 5.2 Kiểm thử hồi quy UI do M4 bổ sung (27/11/2026)
 

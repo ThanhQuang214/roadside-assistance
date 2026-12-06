@@ -17,7 +17,7 @@ Sơ đồ viết bằng Mermaid (dán vào <https://mermaid.live> để xuất P
 | [`src/rescue-request/rescue-validation.ts`](../../src/rescue-request/rescue-validation.ts) | `RescueRequestValidator` (FE + BE) | `validateRequestDraft`, `validateCreateRequest`, `validateReason`, … |
 | [`src/rescue-request/RescueHomePage.tsx`](../../src/rescue-request/RescueHomePage.tsx) | `HomeBoundary` | S01, route `/` |
 | [`src/rescue-request/CreateRequestPage.tsx`](../../src/rescue-request/CreateRequestPage.tsx) | `RescueRequestForm` | S02 → S03, route `/requests/new` |
-| [`src/rescue-request/TrackRequestPage.tsx`](../../src/rescue-request/TrackRequestPage.tsx) | `RescueDetailView` | S04, route `/requests/:id` (polling 5 giây, hủy đơn) |
+| [`src/rescue-request/TrackRequestPage.tsx`](../../src/rescue-request/TrackRequestPage.tsx) | `RescueDetailView` | S04, route `/requests/:id` (theo dõi, duyệt hoặc từ chối giá, hủy đơn, phản hồi dịch vụ, xác nhận đã trả) |
 | [`src/rescue-request/rescue.test.ts`](../../src/rescue-request/rescue.test.ts) | Test | Tạo đơn + validation, E2E với phía công ty, hủy / xung đột 409, phân quyền 404/403 |
 
 Phụ thuộc: `getEtaEstimator()` và `GET /matching/companies` của M1 (đóng vai `MapsBoundary` + `MatchingController`), `POST /ai/classify` (`AIServiceBoundary`, Tuần 3), `RescueRequestContext` (State Pattern), UI Kit M4.
@@ -80,6 +80,8 @@ sequenceDiagram
     F-->>A2: Banner đỏ trên S03, giữ nguyên lựa chọn, bấm gửi lại
   end
 ```
+
+Từ [API 2.0](../contracts/api-contract.md), khách được hủy cả khi chờ duyệt giá. Đơn chỉ chuyển Accepted khi khách đồng ý trên ứng dụng. Sơ đồ tuần 2 dưới đây ghi lại thao tác hủy trước thay đổi này.
 
 ### 2.2 UC04 + UC05 – Theo dõi và hủy yêu cầu (gồm 3.1, 4.1)
 
@@ -204,7 +206,7 @@ Quyết định thiết kế:
 | **S01** Home `/` | Nút Danger 56 px "Gọi cứu hộ ngay"; nhóm "Đang xử lý" (viền primary, ETA); "Lịch sử yêu cầu" (chip trạng thái, công ty, thời gian) | Nút → S02; chạm thẻ → S04 |
 | **S02** Tạo yêu cầu `/requests/new` | `LocationPicker` (tự lấy GPS, banner vàng khi lỗi); ô Địa chỉ/mốc (≤ 255); 3 nút chọn loại xe; Mô tả (đếm `x/500`, tối thiểu 10); SĐT liên hệ (mặc định SĐT tài khoản); Ảnh hiện trường (JPG/PNG/WebP ≤ 5 MB, xem trước, "Bỏ ảnh") | "Phân tích & Tìm cứu hộ" → validate, lỗi dưới ô và focus ô lỗi → gọi AI (loading "Đang phân tích…") → S03 |
 | **S03** Chọn đơn vị | Thẻ tóm tắt (kết quả AI hoặc banner "tự chọn dịch vụ", mô tả); chọn Loại dịch vụ; 3 nút sắp xếp Gần nhất / Đánh giá cao nhất / Cân bằng; danh sách thẻ radio (tên, gói, km, ETA, giá, ★); thanh dưới cố định "Gửi yêu cầu cứu hộ" | Đổi dịch vụ / sắp xếp / bán kính → tải lại; rỗng → "Mở rộng lên X km"; gửi → S04 (replace, không quay lại form đã gửi) |
-| **S04** Theo dõi `/requests/:id` | Chip trạng thái; panel theo trạng thái (chờ xác nhận / ETA lớn "~N phút" + giờ cập nhật / hoàn tất / lý do hủy, từ chối); `MarkersMap` (sự cố đỏ, trạm xanh); thẻ công ty + nút "Gọi"; thông tin sự cố, mốc thời gian, ảnh | Polling 5 s tới khi kết thúc; "Hủy yêu cầu" (chỉ Pending) → `ConfirmDialog` lý do nhanh; Rejected → "Tìm đơn vị cứu hộ khác" → S02 |
+| **S04** Theo dõi `/requests/:id` | Hiển thị báo giá và ETA trong Pending. Duyệt giá hoặc từ chối và hủy. Khi Completed, xem tổng giá đã duyệt, báo đã trả, phản hồi đã nhận dịch vụ và đánh giá độc lập. | Polling 5 giây khi đơn đang mở hoặc UC15 chưa Paid. Cho hủy khi Pending và tìm đơn vị khác sau Rejected hoặc Cancelled. |
 
 ## 5. Việc còn mở
 1. Lưu bản nháp S02 khi mất mạng (UI Guidelines 3.2.1-c) – hiện chỉ giữ trong bộ nhớ trang; tải lại trang sẽ mất.

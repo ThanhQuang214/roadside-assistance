@@ -38,7 +38,7 @@ npm run create-admin -- admin@example.com matkhau123   # tạo tài khoản ADMI
 
 ### Dữ liệu demo để kiểm thử
 
-Chạy `npm run seed:demo` để thêm dữ liệu vào `data/app.db` (hoặc cơ sở dữ liệu chỉ định bởi `DB_PATH`). Script chỉ thêm dữ liệu, không xóa hay sửa tài khoản và đơn đã có. Nếu bất kỳ email demo nào đã tồn tại, script dừng và không thêm gì; để có bộ mẫu mới, dùng một `DB_PATH` khác. Chỉ dùng bộ này trên môi trường phát triển vì các tài khoản có mật khẩu công khai **`Demo12345!`**.
+Chạy `npm run seed:demo` để thêm dữ liệu vào `data/app.db` (hoặc cơ sở dữ liệu chỉ định bởi `DB_PATH`). Script chỉ thêm dữ liệu, không xóa hay sửa tài khoản và đơn đã có. Nếu bất kỳ email demo nào đã tồn tại, script dừng và không thêm gì; để có bộ mẫu mới, dùng một `DB_PATH` khác. Chỉ dùng bộ này trên môi trường phát triển vì các tài khoản có mật khẩu công khai **`123123123`**.
 
 | Tài khoản | Vai trò / mục đích |
 |---|---|

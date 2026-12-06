@@ -66,10 +66,10 @@ function RequestCard({ r, highlight }: { r: RescueRequest; highlight?: boolean }
     <Link to={`/requests/${r.id}`} className={`${CARD} flex flex-col gap-1 ${highlight ? 'border-primary' : ''}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-semibold">{r.service.name}</span>
-        <RescueStatusChip status={r.status} />
+        <RescueStatusChip status={r.status} quoted={r.quotedPrice != null} />
       </div>
       <span className="text-body-sm text-text-sub">{r.company.name} · {formatDateTime(r.createdAt)}</span>
-      {highlight && r.etaMinutes != null && <span className="text-body-sm font-medium text-primary">Dự kiến đến trong ~{r.etaMinutes} phút</span>}
+      {highlight && r.status !== 'Pending' && r.etaMinutes != null && <span className="text-body-sm font-medium text-primary">Dự kiến đến trong ~{r.etaMinutes} phút</span>}
     </Link>
   );
 }

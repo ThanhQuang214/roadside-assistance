@@ -5,12 +5,16 @@ import { InvalidTransitionError, RESCUE_STATUSES, RescueRequestContext, type Res
 import { loadRescueRequest, saveRescueRequest } from './rescue-request-store.ts';
 
 const ctxAt = (status: RescueStatus) => new RescueRequestContext({
-  id: 1, status, etaMinutes: null, cancelReason: null, rejectReason: null,
-  acceptedAt: null, startedAt: null, completedAt: null, cancelledAt: null, rejectedAt: null,
+  id: 1, userId: 1, revision: 0, status,
+  quotedPrice: status === 'Pending' ? null : 150000, quotedAt: status === 'Pending' ? null : '2026-01-01',
+  approvedBy: status === 'Pending' ? null : 1, etaMinutes: null, cancelReason: null, rejectReason: null,
+  acceptedAt: status === 'Pending' ? null : '2026-01-01', startedAt: null, completedAt: null, cancelledAt: null, rejectedAt: null,
 });
 
 const ACTIONS = {
-  accept: (c: RescueRequestContext) => c.accept(15),
+  quote: (c: RescueRequestContext) => c.quote(150000, 15),
+  approve: (c: RescueRequestContext) => c.approve(1, 150000),
+  decline: (c: RescueRequestContext) => c.decline(),
   reject: (c: RescueRequestContext) => c.reject('Hết xe'),
   cancel: (c: RescueRequestContext) => c.cancel('Đã tự sửa được'),
   start: (c: RescueRequestContext) => c.start(),
@@ -20,7 +24,7 @@ const ACTIONS = {
 
 // Bảng chuyển trạng thái hợp lệ – phải khớp api-contract.md §2.
 const ALLOWED: Record<RescueStatus, Partial<Record<keyof typeof ACTIONS, RescueStatus>>> = {
-  Pending: { accept: 'Accepted', reject: 'Rejected', cancel: 'Cancelled' },
+  Pending: { quote: 'Pending', reject: 'Rejected', cancel: 'Cancelled' },
   Accepted: { start: 'InProgress', updateEta: 'Accepted' },
   InProgress: { complete: 'Completed', updateEta: 'InProgress' },
   Completed: {},
@@ -47,13 +51,15 @@ test('mọi cặp (trạng thái, hành động) đúng bảng chuyển trạng 
 
 test('luồng chính ghi đủ ETA, lý do và mốc thời gian', () => {
   const ctx = ctxAt('Pending');
-  ctx.accept(15);
+  ctx.quote(150000, 15);
+  assert.throws(() => ctx.start(), InvalidTransitionError);
+  assert.throws(() => ctx.approve(2, 150000), InvalidTransitionError);
+  ctx.approve(1, 150000);
   ctx.updateEta(25);
   ctx.start();
   ctx.complete();
   assert.equal(ctx.data.etaMinutes, 25);
   assert.ok(ctx.data.acceptedAt && ctx.data.startedAt && ctx.data.completedAt);
-  assert.equal(ctx.canRecordPayment(), true);
   assert.equal(ctx.canReview(), true);
 
   const cancelled = ctxAt('Pending');
@@ -65,7 +71,8 @@ test('luồng chính ghi đủ ETA, lý do và mốc thời gian', () => {
 
 test('không sửa object dữ liệu truyền vào constructor', () => {
   const data = ctxAt('Pending').data;
-  new RescueRequestContext(data).accept(10);
+  new RescueRequestContext(data).quote(150000, 10);
+  assert.equal(data.quotedPrice, null);
   assert.equal(data.status, 'Pending');
 });
 
@@ -73,7 +80,7 @@ test('trạng thái lạ từ DB bị từ chối', () => {
   assert.throws(() => ctxAt('Done' as RescueStatus));
 });
 
-test('DB: hủy và nhận cùng lúc – chỉ một bên thắng (UC05-4.1, UC09-4.1)', () => {
+function createRequestDb() {
   const db = openDb(':memory:');
   db.exec(`
     INSERT INTO users (id, email, phone, password_hash, full_name, role) VALUES
@@ -87,11 +94,40 @@ test('DB: hủy và nhận cùng lúc – chỉ một bên thắng (UC05-4.1, UC
       VALUES (1, 1, 1, 1, 1, 21.01, 105.81, 'Xe bị thủng lốp trước', '0900000001');
   `);
 
-  const userSide = loadRescueRequest(db, 1)!;
-  const companySide = loadRescueRequest(db, 1)!;
+  return db;
+}
 
-  companySide.accept(15);
-  assert.equal(saveRescueRequest(db, companySide, 'Pending'), true);
+test('SQLite chặn đơn thiếu duyệt giá và xác nhận trước khi hoàn tất', t => {
+  const db = createRequestDb();
+  t.after(() => db.close());
+  for (const status of ['Accepted', 'InProgress', 'Completed']) {
+    assert.throws(() => db.prepare('UPDATE rescue_requests SET status = ?').run(status), /CHECK constraint failed/);
+  }
+  for (const invalid of [
+    'quoted_price = 100000',
+    "payment_status = 'Paid'",
+    'service_received = 1',
+    "status = 'Accepted', quoted_price = 100000, quoted_at = created_at, eta_minutes = 5, approved_by = 2, accepted_at = created_at",
+  ]) {
+    assert.throws(() => db.exec(`UPDATE rescue_requests SET ${invalid}`), /CHECK constraint failed/);
+  }
+  assert.equal(loadRescueRequest(db, 1)!.status, 'Pending');
+});
+
+test('DB: hủy và duyệt cùng lúc – chỉ một bên thắng (UC05-4.1, UC09-4.1)', t => {
+  const db = createRequestDb();
+  t.after(() => db.close());
+  const initial = loadRescueRequest(db, 1)!;
+  const stale = loadRescueRequest(db, 1)!;
+  initial.quote(150000, 15);
+  assert.equal(saveRescueRequest(db, initial, 'Pending'), true);
+  stale.quote(200000, 10);
+  assert.equal(saveRescueRequest(db, stale, 'Pending'), false);
+  const userSide = loadRescueRequest(db, 1)!;
+  const approval = loadRescueRequest(db, 1)!;
+
+  approval.approve(1, 150000);
+  assert.equal(saveRescueRequest(db, approval, 'Pending'), true);
 
   userSide.cancel('Đã tự sửa được'); // bản trong bộ nhớ vẫn là Pending nên state cho phép
   assert.equal(saveRescueRequest(db, userSide, 'Pending'), false, 'DB đã Accepted → phải thua');

@@ -5,8 +5,9 @@ import { INCIDENT_TYPES, URGENCIES } from '../matching-ai/incident-types.ts';
 /** Đơn chưa kết thúc: S01 xếp vào "Đang xử lý", S04 tiếp tục polling. */
 export const ACTIVE_STATUSES: string[] = ['Pending', 'Accepted', 'InProgress'];
 
-export const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'EWALLET'] as const;
-export const PAYMENT_METHOD_LABEL: Record<(typeof PAYMENT_METHODS)[number], string> = { CASH: 'Tiền mặt', BANK_TRANSFER: 'Chuyển khoản', EWALLET: 'Ví điện tử' };
+export const PAYMENT_LABEL = {
+  Unconfirmed: 'Chưa có xác nhận', Reported: 'Chờ công ty xác nhận', Paid: 'Đã thanh toán',
+} as const;
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
@@ -55,10 +56,7 @@ export function validateReason(v: unknown): FieldError | null {
   return n >= 1 && n <= 255 ? null : { field: 'reason', message: 'Vui lòng nhập lý do (tối đa 255 ký tự).' };
 }
 
-export function validatePayment(p: any): FieldError | null {
-  const amount = num(p?.amount);
-  if (!(Number.isInteger(amount) && amount >= 0)) return { field: 'amount', message: 'Số tiền phải là số nguyên VND, không âm.' };
-  if (!PAYMENT_METHODS.includes(p.method)) return { field: 'method', message: 'Vui lòng chọn phương thức thanh toán.' };
-  if (p.note != null && (typeof p.note !== 'string' || p.note.length > 255)) return { field: 'note', message: 'Ghi chú tối đa 255 ký tự.' };
-  return null;
+export function validatePrice(price: unknown): FieldError | null {
+  return typeof price === 'number' && Number.isSafeInteger(price) && price >= 0
+    ? null : { field: 'price', message: 'Tổng giá phải là số nguyên VND không âm.' };
 }

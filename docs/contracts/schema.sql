@@ -1,7 +1,7 @@
 -- =====================================================================
 -- CONTRACT 1/3 – schema.sql  (Single Source of Truth – do M1 quản lý)
 -- Hệ thống hỗ trợ sự cố xe trên đường – SQLite 3 (node:sqlite)
--- Phiên bản: 1.0 – khóa đầu Tuần 1. Muốn sửa: báo nhóm trước, M1 cập nhật.
+-- Phiên bản 2.0 – UC09, UC15 và phản hồi UC04.
 --
 -- Quy ước:
 --   * Bảng/cột snake_case; JSON API dùng camelCase tương ứng.
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name      TEXT NOT NULL,
   role           TEXT NOT NULL CHECK (role IN ('USER', 'COMPANY', 'ADMIN')),
   created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  is_locked      INTEGER NOT NULL DEFAULT 0 CHECK (is_locked IN (0, 1))  -- Admin khóa tài khoản (Tuần 4); db.ts thêm cột cho CSDL cũ
+  is_locked      INTEGER NOT NULL DEFAULT 0 CHECK (is_locked IN (0, 1))  -- Admin khóa tài khoản
 );
 
 -- ---------- Công ty cứu hộ (M3 – company-management) ----------
@@ -115,7 +115,14 @@ CREATE TABLE IF NOT EXISTS rescue_requests (
   estimated_price  INTEGER,                        -- giá niêm yết lúc gửi đơn (VND)
   status           TEXT NOT NULL DEFAULT 'Pending'
                    CHECK (status IN ('Pending', 'Accepted', 'InProgress', 'Completed', 'Cancelled', 'Rejected')),
-  eta_minutes      INTEGER CHECK (eta_minutes > 0),  -- ETA công ty phản hồi (UC09)
+  eta_minutes      INTEGER CHECK (eta_minutes BETWEEN 1 AND 600),  -- ETA công ty phản hồi (UC09)
+  -- UC09: một giá duy nhất, accepted_at là lúc chủ đơn duyệt. UC15 và UC04 độc lập.
+  quoted_price     INTEGER CHECK (quoted_price IS NULL OR (typeof(quoted_price) = 'integer' AND quoted_price >= 0)),
+  quoted_at        TEXT,
+  approved_by      INTEGER REFERENCES users(id) CHECK (approved_by = user_id),
+  payment_status   TEXT CHECK (payment_status IN ('Unconfirmed', 'Reported', 'Paid')),
+  service_received INTEGER NOT NULL DEFAULT 0 CHECK (service_received IN (0, 1)),
+  revision         INTEGER NOT NULL DEFAULT 0,
   cancel_reason    TEXT,
   reject_reason    TEXT,
   created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
@@ -124,7 +131,16 @@ CREATE TABLE IF NOT EXISTS rescue_requests (
   started_at       TEXT,
   completed_at     TEXT,
   cancelled_at     TEXT,
-  rejected_at      TEXT
+  rejected_at      TEXT,
+
+  -- Một báo giá luôn đi cùng ETA. Chỉ chủ đơn được duyệt trước khi công ty lên đường.
+  CHECK ((quoted_price IS NOT NULL) = (quoted_at IS NOT NULL)),
+  CHECK ((quoted_price IS NOT NULL) = (eta_minutes IS NOT NULL)),
+  CHECK ((approved_by IS NOT NULL) = (accepted_at IS NOT NULL)),
+  CHECK (approved_by IS NULL OR quoted_price IS NOT NULL),
+  CHECK ((status IN ('Accepted', 'InProgress', 'Completed')) = (approved_by IS NOT NULL)),
+  CHECK ((status = 'Completed') = (payment_status IS NOT NULL)),
+  CHECK (service_received = 0 OR status = 'Completed')
 );
 
 CREATE INDEX IF NOT EXISTS idx_rescue_requests_user    ON rescue_requests (user_id, status);
@@ -138,15 +154,6 @@ CREATE TABLE IF NOT EXISTS incident_classifications (
   suggested_service_type_id  INTEGER REFERENCES service_types(id),
   confidence                 REAL CHECK (confidence BETWEEN 0 AND 1),
   source                     TEXT NOT NULL CHECK (source IN ('AI', 'MANUAL'))
-);
-
--- Ghi nhận thanh toán (không thanh toán online), chỉ khi đơn Completed.
-CREATE TABLE IF NOT EXISTS payment_records (
-  request_id   INTEGER PRIMARY KEY REFERENCES rescue_requests(id),
-  amount       INTEGER NOT NULL CHECK (amount >= 0),
-  method       TEXT NOT NULL CHECK (method IN ('CASH', 'BANK_TRANSFER', 'EWALLET')),
-  note         TEXT,
-  recorded_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 -- ---------- Đánh giá & tin nhắn (feedback-chat: M2 đánh giá, M4 chat) ----------

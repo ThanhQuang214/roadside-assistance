@@ -53,27 +53,50 @@ transaction(db, () => {
       db.prepare('INSERT INTO rescue_vehicles (company_id, kind, plate_number, status) VALUES (?, ?, ?, ?)').run(c.id, kind, plate, status);
     }
   }
+  // Mỗi dòng mô tả một tình huống hợp lệ ngay khi INSERT, không cập nhật bù sau khi tạo.
   const reqStmt = db.prepare(`INSERT INTO rescue_requests (user_id, company_id, service_id, vehicle_type_id, lat, lng, address,
     description, contact_phone, distance_km, estimated_price, status, eta_minutes, cancel_reason, reject_reason,
-    created_at, updated_at, accepted_at, started_at, completed_at, cancelled_at, rejected_at)
-    VALUES (?, ?, ?, (SELECT id FROM vehicle_types WHERE code = 'MOTORBIKE'), 21.0285, 105.85, 'Hồ Hoàn Kiếm, Hà Nội',
-    ?, '0912345678', 2.5, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  const statuses = ['Pending', 'Accepted', 'InProgress', 'Completed', 'Cancelled', 'Rejected', 'Completed', 'Completed', 'Completed'] as const;
-  const ids: number[] = [];
-  statuses.forEach((status, i) => {
+    created_at, updated_at, accepted_at, started_at, completed_at, cancelled_at, rejected_at,
+    quoted_price, quoted_at, approved_by, payment_status, service_received)
+    VALUES ($user, $company, $service, (SELECT id FROM vehicle_types WHERE code = 'MOTORBIKE'), 21.0285, 105.85, 'Hồ Hoàn Kiếm, Hà Nội',
+    $description, '0912345678', 2.5, $price, $status, $eta, $cancelReason, $rejectReason,
+    $created, $updated, $accepted, $started, $completed, $cancelled, $rejected,
+    $quotedPrice, $quotedAt, $approvedBy, $payment, $received)`);
+  const classification = db.prepare(`INSERT INTO incident_classifications
+    (request_id, incident_type, urgency, suggested_service_type_id, confidence, source)
+    VALUES (?, ?, 'MEDIUM', (SELECT id FROM service_types WHERE code = ?), NULL, 'MANUAL')`);
+  const examples = [
+    { user: customer, status: 'Pending' },
+    { user: customer, status: 'Accepted' },
+    { user: customer, status: 'InProgress' },
+    { user: customer, status: 'Completed', surcharge: 30000, payment: 'Unconfirmed' },
+    { user: customer, status: 'Cancelled' },
+    { user: customer, status: 'Rejected' },
+    { user: customer, status: 'Completed', payment: 'Reported' },
+    { user: customer2, status: 'Completed', payment: 'Paid', received: true },
+    { user: customer2, status: 'Completed', payment: 'Paid' },
+    { user: customer2, status: 'Pending', surcharge: 30000, awaitingApproval: true },
+  ];
+  const ids = examples.map(({ user, status, surcharge = 0, payment, received, awaitingApproval }, i) => {
     const svc = i % services.length;
+    const [code, name, price, incident] = services[svc];
     const accepted = ['Accepted', 'InProgress', 'Completed'].includes(status);
-    const started = ['InProgress', 'Completed'].includes(status);
-    const id = Number(reqStmt.run(i >= 7 ? customer2 : customer, a.id, serviceIds[svc],
-      `Đơn demo ${i + 1}: xe gặp sự cố cần ${services[svc][1].toLowerCase()}.`, services[svc][2], status,
-      accepted ? 20 : null, status === 'Cancelled' ? 'Đã tự xử lý' : null, status === 'Rejected' ? 'Đội cứu hộ đang bận' : null,
-      at(-1500 + i * 60), at(-1400 + i * 60), accepted ? at(-1490 + i * 60) : null,
-      started ? at(-1470 + i * 60) : null, status === 'Completed' ? at(-1440 + i * 60) : null,
-      status === 'Cancelled' ? at(-1490 + i * 60) : null, status === 'Rejected' ? at(-1490 + i * 60) : null).lastInsertRowid);
-    ids.push(id);
-    db.prepare(`INSERT INTO incident_classifications (request_id, incident_type, urgency, suggested_service_type_id, confidence, source)
-      VALUES (?, ?, 'MEDIUM', (SELECT id FROM service_types WHERE code = ?), NULL, 'MANUAL')`).run(id, services[svc][3], services[svc][0]);
-    if (status === 'Completed') db.prepare("INSERT INTO payment_records (request_id, amount, method, note) VALUES (?, ?, 'CASH', 'Thanh toán mẫu')").run(id, services[svc][2]);
+    const quoted = accepted || awaitingApproval;
+    const created = -1500 + i * 60;
+    const id = Number(reqStmt.run({
+      user, company: a.id, service: serviceIds[svc], price, status,
+      description: `Đơn demo ${i + 1}: xe gặp sự cố cần ${name.toLowerCase()}.`,
+      created: at(created), updated: at(created + 100),
+      quotedPrice: quoted ? price + surcharge : null, quotedAt: quoted ? at(created + 5) : null, eta: quoted ? 20 : null,
+      approvedBy: accepted ? user : null, accepted: accepted ? at(created + 10) : null,
+      started: status === 'InProgress' || status === 'Completed' ? at(created + 30) : null,
+      completed: status === 'Completed' ? at(created + 60) : null,
+      cancelled: status === 'Cancelled' ? at(created + 10) : null, cancelReason: status === 'Cancelled' ? 'Đã tự xử lý' : null,
+      rejected: status === 'Rejected' ? at(created + 10) : null, rejectReason: status === 'Rejected' ? 'Đội cứu hộ đang bận' : null,
+      payment: payment ?? null, received: received ? 1 : 0,
+    }).lastInsertRowid);
+    classification.run(id, incident, code);
+    return id;
   });
   const review = db.prepare('INSERT INTO reviews (request_id, user_id, company_id, stars, comment, is_hidden) VALUES (?, ?, ?, ?, ?, ?)');
   review.run(ids[6], customer, a.id, 5, 'Đến nhanh, hỗ trợ nhiệt tình.', 0);
@@ -82,7 +105,7 @@ transaction(db, () => {
   refreshCompanyRating(db, a.id);
   const message = db.prepare('INSERT INTO messages (request_id, sender_user_id, content, created_at) VALUES (?, ?, ?, ?)');
   message.run(ids[1], customer, 'Tôi đang đứng cạnh hồ, xin liên hệ trước khi đến.', at(-20));
-  message.run(ids[1], a.owner, 'Đội cứu hộ đang tới, dự kiến khoảng 20 phút.', at(-19));
-  console.log(`Đã tạo dữ liệu demo. Đơn chờ #${ids[0]}, đơn đang trao đổi #${ids[1]}, đơn hoàn tất chưa đánh giá #${ids[3]}.`);
+  message.run(ids[1], a.owner, 'Đội cứu hộ chuẩn bị đi, dự kiến khoảng 20 phút.', at(-19));
+  console.log(`Đã tạo dữ liệu demo. Đơn chờ #${ids[0]}, chờ duyệt giá #${ids[9]}, đơn đang trao đổi #${ids[1]}, đơn hoàn tất chưa đánh giá #${ids[3]}.`);
 });
 console.log(`Mật khẩu chung: ${password}\nTài khoản: ${emails.join(', ')}\nVị trí tìm cứu hộ gợi ý: Hồ Hoàn Kiếm, Hà Nội (21.0285, 105.8542).`);

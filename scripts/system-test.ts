@@ -1,4 +1,4 @@
-// Kiểm thử hệ thống (hộp đen, 32 ca – báo cáo mục 4.3) trên bản chạy thật: API + dịch vụ AI S1 + OSRM công khai (cần Internet).
+// Kiểm thử hệ thống (hộp đen, UC01–UC15) trên bản chạy thật: API + dịch vụ AI S1 + bản đồ theo MAPS_PROVIDER.
 // Chạy trên CSDL mới chỉ có dữ liệu demo, vì kịch bản tạo đơn, duyệt công ty pending và ẩn đánh giá:
 //   DB_PATH=data/system-test.db npm run seed:demo  →  DB_PATH=data/system-test.db npm start  +  python ai-service/serve.py
 //   npm run test:system   (API_URL mặc định http://localhost:3000/api)
@@ -41,7 +41,7 @@ tc('TC05', 'USER gọi API quản trị', r.status === 403, err(r));
 r = await call(pending, 'GET', '/companies/me/services');
 tc('TC06', 'Công ty chưa được duyệt quản lý dịch vụ', r.status === 403 && r.json.error.code === 'COMPANY_NOT_APPROVED', err(r));
 
-// ---------- AI (S1 thật) & ghép nối (OSRM thật) ----------
+// ---------- AI (S1 thật) & ghép nối theo cấu hình bản đồ ----------
 r = await call(user, 'POST', '/ai/classify', { description: 'Xe máy bị thủng lốp sau trên cao tốc, trời tối không đi tiếp được' });
 tc('TC07', 'AI phân loại mô tả thủng lốp trên cao tốc', r.status === 200 && r.json.incidentType === 'FLAT_TIRE' && r.json.suggestedServiceTypeCode === 'TIRE',
   `${r.status} ${r.json?.incidentType}/${r.json?.urgency}, conf=${r.json?.confidence}, dịch vụ=${r.json?.suggestedServiceTypeCode}`);
@@ -52,11 +52,11 @@ tc('TC08', 'AI: mô tả 7 ký tự (dưới 10)', r.status === 400 && r.json.er
 r = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=30&strategy=nearest`);
 const items = r.json?.items ?? [];
 const sortedByDist = items.every((x, i) => i === 0 || items[i - 1].distanceKm <= x.distanceKm);
-tc('TC09', 'Ghép nối "Gần nhất" qua OSRM', r.status === 200 && items.length >= 2 && sortedByDist,
+tc('TC09', 'Ghép nối "Gần nhất" theo khoảng cách trả về', r.status === 200 && items.length >= 2 && sortedByDist,
   `${items.length} ứng viên: ${items.map((x) => `${x.companyName} ${x.distanceKm} km/${x.etaMinutes}'`).join('; ')}`);
 r = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=30&strategy=rating`);
 const ri = r.json?.items ?? [];
-tc('TC10', 'Ghép nối "Đánh giá cao nhất"', r.status === 200 && ri.every((x, i) => i === 0 || (ri[i - 1].rating ?? -1) >= (x.rating ?? -1)),
+tc('TC10', 'Ghép nối "Đánh giá cao nhất"', r.status === 200 && ri.length >= 2 && ri.every((x, i) => i === 0 || (ri[i - 1].rating ?? -1) >= (x.rating ?? -1)),
   ri.map((x) => `${x.companyName} ★${x.rating ?? '–'}`).join('; '));
 const r0 = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=0`);
 const r201 = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=201`);
@@ -82,13 +82,18 @@ tc('TC14', 'Tạo đơn hợp lệ (server tự tính giá, khoảng cách)', r.
 const owner = pick.companyName.includes('2') ? c2 : c1, other = owner === c1 ? c2 : c1;
 r = await call(other, 'GET', `/rescue-requests/${req1.id}`);
 tc('TC15', 'Công ty khác xem đơn không được giao (IDOR)', r.status === 404, err(r));
-const e0 = await call(owner, 'POST', `/rescue-requests/${req1.id}/accept`, { etaMinutes: 0 });
-const e601 = await call(owner, 'POST', `/rescue-requests/${req1.id}/accept`, { etaMinutes: 601 });
-tc('TC16', 'Nhận đơn với ETA 0 / 601 phút (biên 1–600)', e0.status === 400 && e601.status === 400, `0→${err(e0)}, 601→${err(e601)}`);
+const e0 = await call(owner, 'POST', `/rescue-requests/${req1.id}/quote`, { price: pick.price, etaMinutes: 0 });
+const e601 = await call(owner, 'POST', `/rescue-requests/${req1.id}/quote`, { price: pick.price, etaMinutes: 601 });
+tc('TC16', 'Báo giá với ETA 0 / 601 phút (biên 1–600)', e0.status === 400 && e601.status === 400, `0→${err(e0)}, 601→${err(e601)}`);
 r = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, {});
 tc('TC17', 'Hoàn tất khi đơn còn Pending (sai vòng đời)', r.status === 409 && r.json.error.code === 'INVALID_STATE_TRANSITION', err(r));
-r = await call(owner, 'POST', `/rescue-requests/${req1.id}/accept`, { etaMinutes: 25 });
-tc('TC18', 'Nhận đơn với ETA 25 phút', r.status === 200 && r.json.request.status === 'Accepted' && r.json.request.etaMinutes === 25, `${r.status} ${r.json?.request?.status}, ETA ${r.json?.request?.etaMinutes}`);
+const price = pick.price + 30000;
+const quoted = await call(owner, 'POST', `/rescue-requests/${req1.id}/quote`, { price, etaMinutes: 25 });
+const early = await call(owner, 'POST', `/rescue-requests/${req1.id}/start`);
+r = await call(user, 'POST', `/rescue-requests/${req1.id}/approve-quote`, { price });
+tc('TC18', 'Chờ khách duyệt giá rồi tiếp nhận', quoted.json?.request?.status === 'Pending' && early.status === 409
+  && r.json?.request?.status === 'Accepted' && r.json.request.etaMinutes === 25 && r.json.request.quotedPrice === price,
+  `trước duyệt → ${early.status}, sau duyệt → ${r.json?.request?.status}, giá ${price}`);
 r = await call(user, 'POST', `/rescue-requests/${req1.id}/cancel`, { reason: 'Tự sửa được' });
 tc('TC19', 'Người dùng hủy đơn đã Accepted', r.status === 409, err(r));
 const st = await call(owner, 'POST', `/rescue-requests/${req1.id}/start`);
@@ -103,10 +108,11 @@ const mLong = await call(user, 'POST', `/rescue-requests/${req1.id}/messages`, {
 tc('TC21', 'Chat: gửi/nhận; nội dung rỗng và 1001 ký tự', m1.status === 201 && seen.json?.items?.some((m) => m.content === 'Tôi đứng cạnh cây xăng') && mEmpty.status === 400 && mLong.status === 400,
   `gửi ${m1.status}, công ty thấy ${seen.json?.items?.length} tin, rỗng→${mEmpty.status}, 1001→${mLong.status}`);
 
-const badPay = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, { payment: { amount: -1, method: 'CASH' } });
-r = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, { payment: { amount: pick.price, method: 'CASH', note: 'Thu tiền mặt' } });
-tc('TC22', 'Hoàn tất + ghi thanh toán (số tiền âm bị từ chối)', badPay.status === 400 && r.status === 200 && r.json.request.status === 'Completed' && r.json.request.payment?.amount === pick.price,
-  `âm→${err(badPay)}; ${r.status} ${r.json?.request?.status}, thanh toán ${r.json?.request?.payment?.amount}`);
+const badPay = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, { payment: { amount: price, method: 'CASH' } });
+r = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, {});
+tc('TC22', 'Hoàn tất độc lập, cấm gửi tiền', badPay.status === 400 && r.json?.request?.status === 'Completed'
+  && r.json.request.paymentStatus === 'Unconfirmed' && !r.json.request.serviceReceived,
+  `gửi tiền → ${err(badPay)}, hoàn tất → ${r.json?.request?.paymentStatus}`);
 r = await call(user, 'POST', `/rescue-requests/${req1.id}/messages`, { content: 'Cảm ơn' });
 tc('TC23', 'Gửi tin nhắn khi đơn đã Hoàn tất', r.status === 409, err(r));
 
@@ -116,18 +122,27 @@ const s5 = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { star
 const again = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { stars: 4 });
 tc('TC24', 'Đánh giá 6 sao / 5 sao / đánh giá lần 2', s6.status === 400 && s5.status === 201 && again.status === 409, `6→${err(s6)}, 5→${s5.status}, lần 2→${err(again)}`);
 
+const report = await call(user, 'PUT', `/rescue-requests/${req1.id}/payment`);
+const paid = await call(owner, 'PUT', `/rescue-requests/${req1.id}/payment`);
+const received = await call(user, 'PUT', `/rescue-requests/${req1.id}/service-received`);
+tc('TC34', 'UC15 và UC04 độc lập với đánh giá', report.json?.request?.paymentStatus === 'Reported'
+  && paid.json?.request?.paymentStatus === 'Paid' && paid.json.request.quotedPrice === price && !paid.json.request.serviceReceived
+  && received.json?.request?.serviceReceived && received.json.request.reviewed && received.json.request.status === 'Completed',
+  `${report.json?.request?.paymentStatus} → ${paid.json?.request?.paymentStatus}, phản hồi ${received.status}`);
+
 // ---------- UC05 hủy & xung đột đồng thời ----------
 const req2 = (await call(user, 'POST', '/rescue-requests', body('Hết xăng giữa đường, cần tiếp nhiên liệu'))).json.request;
 const cancel = await call(user, 'POST', `/rescue-requests/${req2.id}/cancel`, { reason: 'Đã tìm được cây xăng' });
-const late = await call(owner, 'POST', `/rescue-requests/${req2.id}/accept`, { etaMinutes: 20 });
-tc('TC25', 'Hủy đơn Pending, công ty nhận sau đó', cancel.json?.request?.status === 'Cancelled' && late.status === 409, `hủy→${cancel.json?.request?.status}, nhận sau→${err(late)}`);
+const late = await call(owner, 'POST', `/rescue-requests/${req2.id}/quote`, { price: pick.price, etaMinutes: 20 });
+tc('TC25', 'Hủy đơn Pending, công ty báo giá sau đó', cancel.json?.request?.status === 'Cancelled' && late.status === 409, `hủy→${cancel.json?.request?.status}, báo sau→${err(late)}`);
 const req3 = (await call(user, 'POST', '/rescue-requests', body('Ắc quy yếu, đề không nổ ở bãi xe'))).json.request;
+await call(owner, 'POST', `/rescue-requests/${req3.id}/quote`, { price: pick.price, etaMinutes: 10 });
 const [a, b] = await Promise.all([
   call(user, 'POST', `/rescue-requests/${req3.id}/cancel`, { reason: 'Đổi ý' }),
-  call(owner, 'POST', `/rescue-requests/${req3.id}/accept`, { etaMinutes: 10 }),
+  call(user, 'POST', `/rescue-requests/${req3.id}/approve-quote`, { price: pick.price }),
 ]);
 const final3 = (await call(user, 'GET', `/rescue-requests/${req3.id}`)).json.request.status;
-tc('TC26', 'Hủy và nhận cùng lúc (xung đột đồng thời)', [a.status, b.status].sort().join(',') === '200,409', `hủy→${a.status}, nhận→${b.status}, trạng thái cuối ${final3}`);
+tc('TC26', 'Hủy và duyệt cùng lúc (xung đột đồng thời)', [a.status, b.status].sort().join(',') === '200,409' && final3 === (a.status === 200 ? 'Cancelled' : 'Accepted'), `hủy→${a.status}, duyệt→${b.status}, trạng thái cuối ${final3}`);
 
 // ---------- UC08 quản lý dịch vụ ----------
 const p0 = await call(owner, 'POST', '/companies/me/services', { serviceTypeCode: 'TIRE', name: 'Gói thử giá 0', basePrice: 0 });
@@ -159,6 +174,25 @@ const sum = Object.values(s.requests.byStatus).reduce((x, y) => x + y, 0);
 const fin = s.requests.byStatus.Completed + s.requests.byStatus.Cancelled + s.requests.byStatus.Rejected;
 tc('TC32', 'Thống kê vận hành', r.status === 200 && sum === s.requests.total && Math.abs(s.requests.completionRate - s.requests.byStatus.Completed / fin) < 1e-9,
   `tổng ${s.requests.total} đơn, hoàn thành ${(s.requests.completionRate * 100).toFixed(1)}%, ★TB ${s.reviews.averageStars?.toFixed(2)}`);
+
+// UC15: đơn demo đã duyệt có phụ phí, khách chưa bấm và chưa đánh giá.
+const demo = (await call(user, 'GET', '/rescue-requests?status=Completed')).json.items
+  .find(x => x.paymentStatus === 'Unconfirmed' && x.quotedPrice !== x.estimatedPrice);
+const companyFirst = await call(c1, 'PUT', `/rescue-requests/${demo.id}/payment`);
+const checkPaid = await call(user, 'GET', `/rescue-requests/${demo.id}`);
+const replay = await call(user, 'PUT', `/rescue-requests/${demo.id}/payment`);
+tc('TC35', 'Công ty nhận đủ trước, khách thấy ngay và gửi muộn không ghi lùi',
+  companyFirst.json?.request?.paymentStatus === 'Paid' && checkPaid.json?.request?.paymentStatus === 'Paid'
+  && replay.json?.request?.paymentStatus === 'Paid' && replay.json.request.quotedPrice === demo.quotedPrice
+  && !replay.json.request.serviceReceived && !replay.json.request.reviewed,
+  `A3 → ${companyFirst.status}, A2 → ${checkPaid.json?.request?.paymentStatus}, gửi lại → ${replay.json?.request?.paymentStatus}`);
+
+const waiting = (await call(customer, 'GET', '/rescue-requests?status=Pending')).json.items.find(x => x.quotedAt);
+const decline = await call(customer, 'POST', `/rescue-requests/${waiting.id}/decline-quote`);
+const obsolete = await call(customer, 'POST', `/rescue-requests/${waiting.id}/approve-quote`, { price: waiting.quotedPrice });
+tc('TC36', 'Từ chối báo giá làm đơn bị hủy, không thể duyệt lại', decline.json?.request?.status === 'Cancelled'
+  && decline.json.request.cancelReason === 'Không đồng ý giá' && obsolete.status === 409,
+  `${decline.json?.request?.status}, duyệt lại → ${err(obsolete)}`);
 
 const passed = results.filter((x) => x.pass).length;
 console.log(`\n${passed}/${results.length} PASS`);

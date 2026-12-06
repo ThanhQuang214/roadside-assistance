@@ -48,8 +48,8 @@ export const RESCUE_STATUS_UI: Record<RescueStatus, { label: string; tone: ChipT
   Rejected: { label: L.Rejected, tone: 'closed' },
 };
 
-export function RescueStatusChip({ status }: { status: RescueStatus }) {
-  return <StatusChip tone={RESCUE_STATUS_UI[status].tone}>{RESCUE_STATUS_UI[status].label}</StatusChip>;
+export function RescueStatusChip({ status, quoted }: { status: RescueStatus; quoted?: boolean }) {
+  return <StatusChip tone={RESCUE_STATUS_UI[status].tone}>{status === 'Pending' && quoted ? 'Chờ khách duyệt giá' : RESCUE_STATUS_UI[status].label}</StatusChip>;
 }
 
 // ---------- Toast & banner mất mạng (z-index trên bản đồ Leaflet ≤ 1000) ----------

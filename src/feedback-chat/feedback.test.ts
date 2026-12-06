@@ -48,9 +48,13 @@ function makeCompany(status = 'Approved') {
   return { ...u, companyId, serviceId };
 }
 function makeRequest(userId: number, c: { companyId: number; serviceId: number }, status = 'Completed', incidentType = 'FLAT_TIRE') {
+  const approved = ['Accepted', 'InProgress', 'Completed'].includes(status);
+  const at = approved ? new Date().toISOString() : null;
   const id = Number(getDb().prepare(`INSERT INTO rescue_requests (user_id, company_id, service_id, vehicle_type_id, lat, lng, description,
-    contact_phone, status) VALUES (?, ?, ?, 1, 21.03, 105.85, 'Xe máy bị thủng lốp sau', '0912345678', ?)`)
-    .run(userId, c.companyId, c.serviceId, status).lastInsertRowid);
+    contact_phone, status, quoted_price, quoted_at, eta_minutes, approved_by, accepted_at, payment_status)
+    VALUES (?, ?, ?, 1, 21.03, 105.85, 'Xe máy bị thủng lốp sau', '0912345678', ?, ?, ?, ?, ?, ?, ?)`)
+    .run(userId, c.companyId, c.serviceId, status, approved ? 150000 : null, at, approved ? 15 : null,
+      approved ? userId : null, at, status === 'Completed' ? 'Unconfirmed' : null).lastInsertRowid);
   getDb().prepare(`INSERT INTO incident_classifications (request_id, incident_type, urgency, source) VALUES (?, ?, 'MEDIUM', 'AI')`).run(id, incidentType);
   return id;
 }
@@ -181,7 +185,7 @@ test('UC07 chat: hai bên của đơn gửi/nhận theo afterId, đánh dấu đ
   assert.equal((await call('POST', path, u.token, { content: '   ' })).body.error.details.field, 'content');
   assert.equal((await call('POST', path, u.token, { content: 'x'.repeat(1001) })).body.error.details.field, 'content');
 
-  getDb().prepare("UPDATE rescue_requests SET status = 'Completed' WHERE id = ?").run(reqId);
+  getDb().prepare("UPDATE rescue_requests SET status = 'Completed', payment_status = 'Unconfirmed' WHERE id = ?").run(reqId);
   assert.equal((await call('POST', path, u.token, { content: 'Cảm ơn' })).body.error.code, 'CONFLICT');
   assert.equal((await call('GET', path, u.token)).body.items.length, 2);
 });

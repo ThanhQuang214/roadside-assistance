@@ -1,12 +1,17 @@
 # CONTRACT 2/3 – api-contract.md (Single Source of Truth – do M1 quản lý)
 
-**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 1.3 – Tuần 4 (1.0 khóa đầu Tuần 1).
+**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 2.0 · UC09, UC15 và phản hồi UC04.
+
+**2.0** thay thế nhận đơn trực tiếp và nhập lại khoản tiền. Cập nhật API và giao diện cùng nhau. Xem quy tắc tại §2 và [khởi tạo SQLite](../design/M3-tuan2-dieu-phoi.md#khởi-tạo-sqlite).
+
+Lịch sử phiên bản trước
+
 **1.1:** chỉ làm rõ, không đổi tên trường/endpoint – bán kính ghép nối và nguồn ETA (§3.3), `/ai/classify` tạm trả 503 tới Tuần 3, ràng buộc `photoUrl` (§3.4), thông báo 409 tiếng Việt và 409 khi ghi thanh toán ngoài Completed (§2).
 **1.2:** `/ai/classify` gọi S1 thật (§3.3); chốt response `GET /admin/stats`, **thêm** `GET /admin/reviews` cho màn kiểm duyệt (§3.6); `Review` có thêm `company`, điểm trung bình chỉ tính đánh giá đang hiển thị, quy tắc gửi tin nhắn (§3.7); giới hạn `comment`, `content` (§1.4).
 **1.3:** **thêm** cột `users.is_locked`, `GET /admin/users`, `PATCH /admin/users/:id` để Admin khóa/mở tài khoản (§3.6); mã lỗi `ACCOUNT_LOCKED` (§1.3).
 Muốn đổi tên trường / thêm endpoint ngoài module của mình: báo nhóm trước, M1 cập nhật file này rồi mới code.
 
-Bảng dữ liệu tương ứng: [schema.sql](schema.sql). Mã Actor/UC theo báo cáo (A0–A4, S1–S2, UC01–UC12).
+Bảng dữ liệu tương ứng: [schema.sql](schema.sql). Danh mục UC01–UC15.
 
 ---
 
@@ -52,7 +57,8 @@ Mọi lỗi trả cùng một dạng (đã cài trong `src/shared/http.ts`, modu
 | `description` | 10–500 ký tự sau khi trim |
 | `phone`, `contactPhone` | `^0\d{9}$` |
 | `etaMinutes` | Số nguyên 1–600 |
-| `reason` (hủy/từ chối) | Bắt buộc, 1–255 ký tự |
+| `price` (báo hoặc duyệt) | Số nguyên VND không âm trong phạm vi số nguyên an toàn JavaScript. Tổng giá gồm phụ phí đã thông báo. |
+| `reason` (hủy/từ chối/rút) | Bắt buộc, 1–255 ký tự |
 | `stars` | Số nguyên 1–5 (kiểu number) |
 | `comment` (đánh giá) | Không bắt buộc, tối đa 500 ký tự sau khi trim |
 | `content` (tin nhắn) | 1–1000 ký tự sau khi trim |
@@ -64,25 +70,35 @@ Mọi lỗi trả cùng một dạng (đã cài trong `src/shared/http.ts`, modu
 
 Trạng thái: `Pending` → `Accepted` → `InProgress` → `Completed`; nhánh kết thúc `Cancelled`, `Rejected`.
 
-| Trạng thái hiện tại | Hành động (method `RescueRequestContext`) | Trạng thái mới | Ai làm | Endpoint |
+| Trạng thái hiện tại | Thao tác | Trạng thái mới | Ai làm | Endpoint |
 |---|---|---|---|---|
-| Pending | `accept(etaMinutes)` | Accepted | COMPANY | `POST /rescue-requests/:id/accept` |
+| Pending chưa báo giá | `quote(price, etaMinutes)` | Pending chờ duyệt | COMPANY | `POST /rescue-requests/:id/quote` |
+| Pending chờ duyệt | `approve(userId, price)` | Accepted | USER | `POST /rescue-requests/:id/approve-quote` |
+| Pending chờ duyệt | `decline()` | Cancelled | USER | `POST /rescue-requests/:id/decline-quote` |
 | Pending | `reject(reason)` | Rejected | COMPANY | `POST /rescue-requests/:id/reject` |
 | Pending | `cancel(reason)` | Cancelled | USER | `POST /rescue-requests/:id/cancel` |
 | Accepted | `start()` | InProgress | COMPANY | `POST /rescue-requests/:id/start` |
 | Accepted, InProgress | `updateEta(etaMinutes)` | (giữ nguyên) | COMPANY | `PATCH /rescue-requests/:id/eta` |
 | InProgress | `complete()` | Completed | COMPANY | `POST /rescue-requests/:id/complete` |
-| Completed | `canRecordPayment()` = true | – | COMPANY | `PUT /rescue-requests/:id/payment` |
+| Completed đã duyệt giá | xác nhận theo vai trò | Completed | USER hoặc COMPANY | `PUT /rescue-requests/:id/payment` |
+| Completed | phản hồi đã nhận dịch vụ | Completed | USER | `PUT /rescue-requests/:id/service-received` |
 | Completed | `canReview()` = true | – | USER | `POST /rescue-requests/:id/review` |
 
-Mọi ô khác (kể cả `PUT …/payment` khi đơn chưa Completed) → `409 INVALID_STATE_TRANSITION`, `message` tiếng Việt nêu trạng thái hiện tại để UI hiển thị thẳng, ví dụ *"Không thể hủy yêu cầu vì đơn cứu hộ đang ở trạng thái "Đã tiếp nhận"."*; `details = { status, action }`. Cách dùng trong controller (bắt buộc để chống xung đột hủy/nhận cùng lúc):
+Mỗi đơn chỉ được báo giá một lần. Khi công ty gửi báo giá, `quotedAt` ghi thời điểm phản hồi. Công ty từ chối trước hoặc rút sau khi báo giá đều dùng `reject` kèm lý do. Không tự hết hạn. Chủ đơn có thể hủy khi Pending hoặc chọn từ chối báo giá để lưu lý do “Không đồng ý giá”.
 
-```ts
-const ctx = loadRescueRequest(db, id);          // null → 404
-const expected = ctx.status;
-ctx.cancel(reason);                             // sai trạng thái → InvalidTransitionError → 409
-if (!saveRescueRequest(db, ctx, expected)) throw new InvalidTransitionError(...);  // ai đó vừa đổi trạng thái → 409
-```
+Khách gửi lại đúng tổng giá đang xem, kể cả khi bằng giá niêm yết. API so khớp với `quotedPrice` của đơn, ghi `approvedBy` từ phiên và `acceptedAt` khi duyệt. `start` kiểm tra lại chủ đơn đã duyệt. `estimatedPrice` là giá gói lúc tạo đơn. Giá gói về sau không ảnh hưởng báo giá. Khi đơn kết thúc, báo giá không thể được duyệt lại.
+
+Sai trạng thái, giá không khớp hoặc tranh chấp ghi trả `409 INVALID_STATE_TRANSITION` kèm `details = { status, action }`. `saveRescueRequest` đối chiếu trạng thái và `revision` trong cùng UPDATE. Khi duyệt, hủy và rút đồng thời chỉ một thao tác thành công. Client đọc lại đơn sau xung đột hoặc lỗi mạng.
+
+### 2.1 Xác nhận sau Completed
+
+| Trước | A2 báo đã trả | A3 nhận đủ tiền |
+|---|---|---|
+| Unconfirmed · Chưa có xác nhận | Reported | Paid |
+| Reported · Chờ công ty xác nhận | Reported | Paid |
+| Paid · Đã thanh toán | Paid | Paid |
+
+Chọn “Chưa” không gửi yêu cầu. Gọi lặp trả 200 với trạng thái hiện có. Chỉ lưu trạng thái, không lưu nguồn hoặc lịch sử xác nhận. Lệnh UPDATE có điều kiện nên A2 không thể ghi lùi từ Paid. Trước Completed, `paymentStatus` là null và PUT thanh toán trả 409. Khi chuyển Completed, đơn luôn có tổng giá đã duyệt và bắt đầu ở Unconfirmed. Phản hồi `serviceReceived` của A2 và đánh giá UC06 độc lập với nhau và với UC15.
 
 ---
 
@@ -116,19 +132,24 @@ if (!saveRescueRequest(db, ctx, expected)) throw new InvalidTransitionError(...)
 
 `CompanyCandidate = { companyId, companyName, serviceId, serviceName, price, distanceKm, etaMinutes, rating (null nếu chưa có), ratingCount }` – chỉ gồm công ty `Approved`, gói `isActive`, có trạm cách điểm sự cố (đường chim bay) không quá `min(serviceRadiusKm của công ty, radiusKm của truy vấn)`; `radiusKm` ∈ (0, 200]. Từ Tuần 2 `distanceKm` = quãng đường lái xe và `etaMinutes = ceil(10 + phút lái × 1.5)` lấy từ MapsSubsystem (OSRM); Maps lỗi/quá 3 giây → ước tính đường chim bay như Tuần 1 (xem [M1-tuan2](../design/M1-tuan2-ghep-noi-maps.md)).
 
-### 3.4 Yêu cầu cứu hộ – M2 phía USER, M3 phía COMPANY (`src/rescue-request`) · UC03, UC04, UC05, UC09
+### 3.4 Yêu cầu cứu hộ – M2 phía USER, M3 phía COMPANY (`src/rescue-request`) · UC03, UC04, UC05, UC09, UC15
 | Method | Path | Quyền | Body | Response |
 |---|---|---|---|---|
 | POST | `/rescue-requests` | USER | `{ companyId, serviceId, vehicleTypeCode, lat, lng, address?, description, contactPhone, photoUrl?, classification: { incidentType, urgency, confidence?, source: "AI"\|"MANUAL" } }` | `201 { request: RescueRequest }` – server tự tính lại `distanceKm`, `estimatedPrice`; công ty phải `Approved`, gói thuộc công ty và `isActive`; `photoUrl` phải là URL do `POST /uploads` trả về (`/api/uploads/…jpg\|png\|webp`) |
 | GET | `/rescue-requests` | USER (đơn của mình) / COMPANY (đơn giao cho mình) | query `status?` | `{ items: RescueRequest[] }` mới nhất trước |
 | GET | `/rescue-requests/:id` | chủ đơn / công ty được giao | – | `{ request: RescueRequest }` – client polling 5 giây/lần |
 | POST | `/rescue-requests/:id/cancel` | USER | `{ reason }` | `200 { request }` |
-| POST | `/rescue-requests/:id/accept` | COMPANY | `{ etaMinutes }` | `200 { request }` |
+| POST | `/rescue-requests/:id/quote` | COMPANY | `{ price, etaMinutes }` | `200 { request }` |
+| POST | `/rescue-requests/:id/approve-quote` | USER | `{ price }` | `200 { request }` |
+| POST | `/rescue-requests/:id/decline-quote` | USER | – | `200 { request }` |
 | POST | `/rescue-requests/:id/reject` | COMPANY | `{ reason }` | `200 { request }` |
 | POST | `/rescue-requests/:id/start` | COMPANY | – | `200 { request }` |
 | PATCH | `/rescue-requests/:id/eta` | COMPANY | `{ etaMinutes }` | `200 { request }` |
-| POST | `/rescue-requests/:id/complete` | COMPANY | `{ payment? : Payment }` (có thể ghi thanh toán sau – UC09-6a) | `200 { request }` |
-| PUT | `/rescue-requests/:id/payment` | COMPANY | `Payment = { amount, method: "CASH"\|"BANK_TRANSFER"\|"EWALLET", note? }` | `200 { request }` |
+| POST | `/rescue-requests/:id/complete` | COMPANY | – | `200 { request }` |
+| PUT | `/rescue-requests/:id/payment` | USER hoặc COMPANY | – | `200 { request }` |
+| PUT | `/rescue-requests/:id/service-received` | USER | – | `200 { request }` |
+
+Đường `POST …/accept` cũ trả 404. Các thao tác đánh dấu “–” nhận body rỗng hoặc `{}`. Gửi kèm khoản tiền, phương thức, ghi chú hoặc trường khác qua `complete` hay `payment` trả 400. Hai màn hình tiếp tục lấy dữ liệu mỗi 5 giây khi chờ thanh toán. Bỏ qua phản hồi có `revision` thấp hơn.
 
 ```ts
 RescueRequest = {
@@ -141,7 +162,9 @@ RescueRequest = {
   user: { id, fullName },                       // COMPANY thấy thêm contactPhone ở trên
   distanceKm, estimatedPrice, etaMinutes, cancelReason, rejectReason,
   classification: { incidentType, urgency, confidence, source } | null,
-  payment: Payment & { recordedAt } | null,
+  quotedPrice: number | null, quotedAt: string | null, approvedBy: number | null,
+  paymentStatus: "Unconfirmed" | "Reported" | "Paid" | null,
+  serviceReceived: boolean, revision: number,
   reviewed: boolean
 }
 ```

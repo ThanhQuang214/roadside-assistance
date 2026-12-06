@@ -1,6 +1,5 @@
 // Dùng chung phía Người gặp sự cố (M2) và Công ty (M3): đọc RescueRequest đúng dạng api-contract.md §3.4,
 // giới hạn theo người đang đăng nhập, và chuyển trạng thái qua State Pattern (§2).
-import type { DatabaseSync } from 'node:sqlite';
 import type { RequestHandler, Response } from 'express';
 import { getDb } from '../shared/db.ts';
 import { HttpError } from '../shared/http.ts';
@@ -9,12 +8,18 @@ import type { FieldError } from '../auth/auth-validation.ts';
 import { InvalidTransitionError, type RescueAction, type RescueRequestContext, type RescueStatus } from '../shared/state/rescue-request-state.ts';
 import { loadRescueRequest, saveRescueRequest } from '../shared/state/rescue-request-store.ts';
 import type { Classification } from '../matching-ai/incident-types.ts';
-import type { PAYMENT_METHODS } from './rescue-validation.ts';
+import type { PAYMENT_LABEL } from './rescue-validation.ts';
 
-export type Payment = { amount: number; method: (typeof PAYMENT_METHODS)[number]; note: string | null; recordedAt: string };
-export type RescueRequest = {
-  id: number; status: RescueStatus; createdAt: string; updatedAt: string;
-  acceptedAt: string | null; startedAt: string | null; completedAt: string | null; cancelledAt: string | null; rejectedAt: string | null;
+type ApprovedQuote = { quotedPrice: number; quotedAt: string; approvedBy: number; acceptedAt: string };
+type RequestProgress =
+  | { status: 'Pending' | 'Cancelled' | 'Rejected'; quotedPrice: number | null; quotedAt: string | null;
+      approvedBy: null; acceptedAt: null; paymentStatus: null }
+  | (ApprovedQuote & { status: 'Accepted' | 'InProgress'; paymentStatus: null })
+  | (ApprovedQuote & { status: 'Completed'; paymentStatus: keyof typeof PAYMENT_LABEL });
+
+export type RescueRequest = RequestProgress & {
+  id: number; createdAt: string; updatedAt: string;
+  startedAt: string | null; completedAt: string | null; cancelledAt: string | null; rejectedAt: string | null;
   lat: number; lng: number; address: string | null; description: string; contactPhone: string; photoUrl: string | null;
   vehicleType: { code: string; name: string };
   service: { id: number; name: string; serviceTypeCode: string };
@@ -22,9 +27,12 @@ export type RescueRequest = {
   user: { id: number; fullName: string };
   distanceKm: number | null; estimatedPrice: number | null; etaMinutes: number | null; cancelReason: string | null; rejectReason: string | null;
   classification: Classification | null;
-  payment: Payment | null;
+  serviceReceived: boolean;
+  revision: number;
   reviewed: boolean;
 };
+
+export type CompletedRequest = Extract<RescueRequest, { status: 'Completed' }>;
 
 /** Lỗi validation → 400 kèm details.field để UI báo đúng ô. */
 export const check = (e: FieldError | null) => {
@@ -43,7 +51,8 @@ const SELECT = `
          r.distance_km AS distanceKm, r.estimated_price AS estimatedPrice, r.eta_minutes AS etaMinutes,
          r.cancel_reason AS cancelReason, r.reject_reason AS rejectReason,
          ic.incident_type AS icType, ic.urgency AS icUrgency, ic.confidence AS icConfidence, ic.source AS icSource,
-         p.amount AS pAmount, p.method AS pMethod, p.note AS pNote, p.recorded_at AS pRecordedAt,
+         r.quoted_price AS quotedPrice, r.quoted_at AS quotedAt, r.approved_by AS approvedBy, r.revision,
+         r.payment_status AS paymentStatus, r.service_received AS serviceReceived,
          (EXISTS (SELECT 1 FROM reviews rv WHERE rv.request_id = r.id)
           OR EXISTS (SELECT 1 FROM deleted_review_requests dr WHERE dr.request_id = r.id)) AS reviewed
   FROM rescue_requests r
@@ -52,12 +61,11 @@ const SELECT = `
   JOIN service_types st ON st.id = s.service_type_id
   JOIN rescue_companies c ON c.id = r.company_id
   JOIN users u ON u.id = r.user_id
-  LEFT JOIN incident_classifications ic ON ic.request_id = r.id
-  LEFT JOIN payment_records p ON p.request_id = r.id`;
+  LEFT JOIN incident_classifications ic ON ic.request_id = r.id`;
 
 function toRequest(row: any): RescueRequest {
   const { vtCode, vtName, sId, sName, sType, cId, cName, cPhone, cLat, cLng, uId, uName,
-    icType, icUrgency, icConfidence, icSource, pAmount, pMethod, pNote, pRecordedAt, reviewed, ...rest } = row;
+    icType, icUrgency, icConfidence, icSource, serviceReceived, reviewed, ...rest } = row;
   return {
     ...rest,
     vehicleType: { code: vtCode, name: vtName },
@@ -65,7 +73,7 @@ function toRequest(row: any): RescueRequest {
     company: { id: cId, name: cName, phone: cPhone, stationLat: cLat, stationLng: cLng },
     user: { id: uId, fullName: uName },
     classification: icType ? { incidentType: icType, urgency: icUrgency, confidence: icConfidence, source: icSource } : null,
-    payment: pMethod ? { amount: pAmount, method: pMethod, note: pNote, recordedAt: pRecordedAt } : null,
+    serviceReceived: serviceReceived === 1,
     reviewed: reviewed === 1,
   };
 }
@@ -90,25 +98,31 @@ export function listRequests(res: Response, status?: RescueStatus): RescueReques
   return rows.map(toRequest);
 }
 
-/**
- * Chuyển trạng thái theo đúng mẫu api-contract §2: load → gọi method của RescueRequestContext (sai trạng thái → 409)
- * → save có optimistic lock. `afterSave` chạy trong cùng transaction (vd. ghi thanh toán khi hoàn tất).
- */
-export function transition(res: Response, id: number, action: RescueAction, apply: (ctx: RescueRequestContext) => void,
-  afterSave?: (db: DatabaseSync) => void): RescueRequest {
+/** Kiểm tra cả revision để hai thao tác cùng đọc Pending không ghi đè báo giá của nhau. */
+export function transition(res: Response, id: number, action: RescueAction, apply: (ctx: RescueRequestContext) => void): RescueRequest {
   findRequest(res, id);
   const db = getDb();
   const ctx = loadRescueRequest(db, id)!;
   const expected = ctx.status;
   apply(ctx);
-  db.exec('BEGIN');
-  try {
-    if (!saveRescueRequest(db, ctx, expected)) throw new InvalidTransitionError(loadRescueRequest(db, id)!.status, action);
-    afterSave?.(db);
-    db.exec('COMMIT');
-  } catch (e) {
-    db.exec('ROLLBACK');
-    throw e;
-  }
+  if (!saveRescueRequest(db, ctx, expected)) throw new InvalidTransitionError(loadRescueRequest(db, id)!.status, action);
+  return findRequest(res, id);
+}
+
+const CONFIRMATIONS = {
+  receiveService: { update: 'service_received = 1', when: 'service_received = 0' },
+  reportPayment: { update: "payment_status = 'Reported'", when: "payment_status = 'Unconfirmed'" },
+  confirmPayment: { update: "payment_status = 'Paid'", when: "payment_status != 'Paid'" },
+};
+
+/** Ghi một chiều theo trạng thái hiện có trong SQLite. Gửi lặp trả lại kết quả, không tạo lần ghi mới. */
+export function confirmCompleted(res: Response, id: number, action: keyof typeof CONFIRMATIONS): RescueRequest {
+  const current = findRequest(res, id);
+  if (current.status !== 'Completed') throw new InvalidTransitionError(current.status, action);
+  const { update, when } = CONFIRMATIONS[action];
+  const [where, owner] = ownerFilter(res);
+  getDb().prepare(`UPDATE rescue_requests AS r SET ${update}, revision = revision + 1,
+    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    WHERE id = ? AND ${where} AND status = 'Completed' AND ${when}`).run(id, owner);
   return findRequest(res, id);
 }

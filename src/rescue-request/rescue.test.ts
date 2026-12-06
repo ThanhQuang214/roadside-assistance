@@ -17,6 +17,7 @@ const app = express();
 app.use(express.json());
 app.use('/api/rescue-requests', rescueRouter);
 app.use('/api/rescue-requests', dispatchRouter);
+app.use((_req, res) => { res.status(404).json({ error: { code: 'NOT_FOUND' } }); });
 app.use(errorHandler);
 const server = app.listen(0);
 after(() => server.close());
@@ -66,7 +67,7 @@ test('UC03 tạo đơn: server tính lại khoảng cách/giá, lưu phân loạ
   assert.deepEqual(req.vehicleType, { code: 'MOTORBIKE', name: 'Xe máy' });
   assert.deepEqual(req.service, { id: c.serviceId, name: 'Vá lốp', serviceTypeCode: 'TIRE' });
   assert.deepEqual(req.classification, { incidentType: 'FLAT_TIRE', urgency: 'MEDIUM', confidence: null, source: 'MANUAL' });
-  assert.deepEqual([req.payment, req.reviewed, req.etaMinutes, req.user.id], [null, false, null, user.id]);
+  assert.deepEqual([req.paymentStatus, req.reviewed, req.etaMinutes, req.user.id], [null, false, null, user.id]);
   assert.equal(getDb().prepare('SELECT suggested_service_type_id AS s FROM incident_classifications WHERE request_id = ?').get(req.id)!.s, 2);
 
   const field = async (patch: object) => (await call('POST', '', user.token, { ...body(c), ...patch })).body.error?.details.field;
@@ -111,7 +112,7 @@ test('UC03: kiểm tra lại công ty và giá khi chờ bản đồ, tránh lư
   assert.equal((await create()).body.request.estimatedPrice, 210000);
 });
 
-test('E2E UC03 → UC09: nhận (ETA) → bắt đầu → cập nhật ETA → hoàn tất + thanh toán; người dùng thấy cùng dữ liệu', async () => {
+test('E2E UC03 → UC09: báo giá → duyệt → bắt đầu → cập nhật ETA → hoàn tất + thanh toán; người dùng thấy cùng dữ liệu', async () => {
   const user = makeUser('USER');
   const c = makeCompany();
   const { id } = (await call('POST', '', user.token, body(c))).body.request;
@@ -120,9 +121,16 @@ test('E2E UC03 → UC09: nhận (ETA) → bắt đầu → cập nhật ETA → 
   assert.deepEqual(list.body.items.map((x: any) => x.id), [id]);
   assert.equal((await call('GET', `/${id}`, c.token)).body.request.contactPhone, '0912345678');
 
-  assert.equal((await call('POST', `/${id}/accept`, c.token, { etaMinutes: 0 })).body.error.details.field, 'etaMinutes', 'UC09-4.2');
+  assert.equal((await call('POST', `/${id}/quote`, c.token, { etaMinutes: 0 })).body.error.details.field, 'etaMinutes', 'UC09-4.2');
   assert.equal((await call('POST', `/${id}/complete`, c.token, {})).status, 409, 'UC09-5.1 Pending → Completed bị chặn');
-  const accepted = await call('POST', `/${id}/accept`, c.token, { etaMinutes: 25 });
+  const quote = await call('POST', `/${id}/quote`, c.token, { price: 180000, etaMinutes: 25 });
+  assert.equal(quote.body.request.status, 'Pending');
+  assert.ok(quote.body.request.quotedAt);
+  assert.equal(quote.body.request.acceptedAt, null);
+  assert.equal((await call('POST', `/${id}/start`, c.token)).status, 409);
+  const accepted = await call('POST', `/${id}/approve-quote`, user.token, { price: 180000 });
+  assert.equal(accepted.body.request.approvedBy, user.id);
+  getDb().prepare('UPDATE rescue_services SET base_price = 220000 WHERE id = ?').run(c.serviceId);
   assert.deepEqual([accepted.body.request.status, accepted.body.request.etaMinutes], ['Accepted', 25]);
 
   const cancel = await call('POST', `/${id}/cancel`, user.token, { reason: 'Đã tự sửa được' });
@@ -132,18 +140,22 @@ test('E2E UC03 → UC09: nhận (ETA) → bắt đầu → cập nhật ETA → 
 
   assert.equal((await call('POST', `/${id}/start`, c.token)).body.request.status, 'InProgress');
   assert.equal((await call('PATCH', `/${id}/eta`, c.token, { etaMinutes: 10 })).body.request.etaMinutes, 10);
-  assert.equal((await call('POST', `/${id}/complete`, c.token, { payment: { amount: -1, method: 'CASH' } })).body.error.details.field, 'amount');
-  assert.equal((await call('PUT', `/${id}/payment`, c.token, { amount: 1, method: 'CASH' })).status, 409, 'chưa Completed thì chưa ghi thanh toán');
-
-  const done = await call('POST', `/${id}/complete`, c.token, { payment: { amount: 180000, method: 'CASH', note: ' thêm phí đêm ' } });
-  assert.equal(done.body.request.status, 'Completed');
-  assert.deepEqual([done.body.request.payment.amount, done.body.request.payment.note], [180000, 'thêm phí đêm']);
-  const paid = await call('PUT', `/${id}/payment`, c.token, { amount: 200000, method: 'BANK_TRANSFER' });
-  assert.deepEqual([paid.body.request.payment.amount, paid.body.request.payment.method], [200000, 'BANK_TRANSFER']);
+  for (const invalid of [{ payment: { amount: 180000, method: 'CASH' } }, { amount: 0 }, { note: '' }, { method: 'CASH' }]) {
+    assert.equal((await call('POST', `/${id}/complete`, c.token, invalid)).status, 400);
+    assert.equal((await call('PUT', `/${id}/payment`, c.token, invalid)).status, 400);
+  }
+  assert.equal((await call('PUT', `/${id}/payment`, c.token)).status, 409);
+  const done = await call('POST', `/${id}/complete`, c.token, {});
+  assert.equal(done.body.request.paymentStatus, 'Unconfirmed');
+  assert.equal(done.body.request.serviceReceived, false);
+  assert.equal((await call('PUT', `/${id}/payment`, user.token)).body.request.paymentStatus, 'Reported');
+  const paid = await call('PUT', `/${id}/payment`, c.token);
+  assert.equal(paid.body.request.paymentStatus, 'Paid');
+  assert.equal((await call('PUT', `/${id}/payment`, c.token, {amount: 1})).status, 400);
 
   const seen = (await call('GET', `/${id}`, user.token)).body.request;
   assert.ok(seen.acceptedAt && seen.startedAt && seen.completedAt);
-  assert.deepEqual([seen.status, seen.payment.amount], ['Completed', 200000]);
+  assert.deepEqual([seen.status, seen.paymentStatus, seen.quotedPrice, seen.estimatedPrice], ['Completed', 'Paid', 180000, 150000]);
   assert.equal((await call('PATCH', `/${id}/eta`, c.token, { etaMinutes: 5 })).status, 409);
 });
 
@@ -156,7 +168,7 @@ test('UC05 hủy khi Pending; UC09-3a từ chối; UC09-4.1 công ty thao tác t
   assert.equal((await call('POST', `/${a}/cancel`, user.token, { reason: ' ' })).body.error.details.field, 'reason');
   const cancelled = (await call('POST', `/${a}/cancel`, user.token, { reason: 'Đã tự sửa được' })).body.request;
   assert.deepEqual([cancelled.status, cancelled.cancelReason], ['Cancelled', 'Đã tự sửa được']);
-  const late = await call('POST', `/${a}/accept`, c.token, { etaMinutes: 15 });
+  const late = await call('POST', `/${a}/quote`, c.token, { price: 150000, etaMinutes: 15 });
   assert.equal(late.status, 409);
   assert.match(late.body.error.message, /Đã hủy/);
 
@@ -175,12 +187,123 @@ test('Phân quyền: người khác / công ty khác → 404; công ty chưa duy
   assert.equal((await call('GET', `/${id}`, stranger.token)).status, 404);
   assert.equal((await call('POST', `/${id}/cancel`, stranger.token, { reason: 'x' })).status, 404);
   assert.equal((await call('GET', `/${id}`, otherCompany.token)).status, 404);
-  assert.equal((await call('POST', `/${id}/accept`, otherCompany.token, { etaMinutes: 10 })).status, 404);
+  assert.equal((await call('POST', `/${id}/quote`, otherCompany.token, { price: 150000, etaMinutes: 10 })).status, 404);
   assert.deepEqual((await call('GET', '', otherCompany.token)).body.items, []);
-  assert.equal((await call('POST', `/${id}/accept`, user.token, { etaMinutes: 10 })).status, 403, 'USER không nhận đơn');
+  assert.equal((await call('POST', `/${id}/quote`, user.token, { etaMinutes: 10 })).status, 403, 'USER không nhận đơn');
   assert.equal((await call('POST', `/${id}/cancel`, c.token, { reason: 'x' })).status, 403, 'COMPANY không hủy thay khách');
   assert.equal((await call('GET', '', makeCompany('Pending').token)).body.error.code, 'COMPANY_NOT_APPROVED');
   assert.equal((await call('GET', '', makeUser('ADMIN').token)).status, 403);
   assert.equal((await call('GET', '?status=Done', user.token)).body.error.details.field, 'status');
   assert.equal((await call('GET', '/abc', user.token)).status, 404);
+});
+
+async function pendingQuote() {
+  const user = makeUser('USER'), c = makeCompany();
+  const { id } = (await call('POST', '', user.token, body(c))).body.request;
+  const post = (path: string, data?: unknown, token = user.token) => call('POST', `/${id}/${path}`, token, data);
+  const read = async () => (await call('GET', `/${id}`, user.token)).body.request;
+  const quote = async () => {
+    const r = await post('quote', { price: 150000, etaMinutes: 15 }, c.token);
+    assert.equal(r.status, 200);
+    return r.body.request;
+  };
+  const approve = () => post('approve-quote', { price: 150000 });
+  const complete = async () => {
+    await quote();
+    assert.equal((await approve()).status, 200);
+    assert.equal((await post('start', {}, c.token)).status, 200);
+    assert.equal((await post('complete', {}, c.token)).status, 200);
+  };
+  return { user, c, id, post, read, quote, approve, complete };
+}
+
+test('UC09: bắt buộc duyệt đúng báo giá kể cả bằng giá gói, không tự nhận hoặc tự hết hạn', async () => {
+  const { user, c, id, post, read, quote, approve } = await pendingQuote();
+  assert.equal((await post('accept', { etaMinutes: 5 }, c.token)).status, 404);
+  assert.equal((await approve()).status, 409);
+  assert.equal((await post('decline-quote')).status, 409);
+  for (const price of [-1, 1.5, null, '100', 2 ** 53]) {
+    assert.equal((await post('quote', { price, etaMinutes: 15 }, c.token)).status, 400);
+  }
+  await quote();
+  getDb().prepare("UPDATE rescue_requests SET quoted_at = '2020-01-01' WHERE id = ?").run(id);
+  assert.equal((await post('quote', { price: 160000, etaMinutes: 20 }, c.token)).status, 409);
+  assert.equal((await call('PATCH', `/${id}/eta`, c.token, { etaMinutes: 1 })).status, 409);
+  assert.equal((await post('approve-quote', { price: 150000 }, c.token)).status, 403);
+  assert.equal((await post('approve-quote', { price: 150000 }, makeUser('USER').token)).status, 404);
+  assert.equal((await post('approve-quote', { price: 160000 })).status, 409);
+  assert.equal((await post('reject', { reason: ' ' }, c.token)).status, 400);
+  const waiting = await read();
+  assert.deepEqual([waiting.status, waiting.quotedPrice, waiting.approvedBy], ['Pending', 150000, null]);
+  assert.equal((await call('PUT', `/${id}/service-received`, user.token)).status, 409);
+  assert.equal((await approve()).status, 200);
+  assert.equal((await approve()).status, 409);
+});
+
+test('UC05/09: từ chối giá và rút có lý do làm hết hiệu lực báo giá', async () => {
+  for (const withdraw of [false, true]) {
+    const { c, post, read, quote, approve } = await pendingQuote();
+    await quote();
+    const result = withdraw ? await post('reject', { reason: 'Hết xe' }, c.token) : await post('decline-quote');
+    assert.equal(result.status, 200);
+    const r = await read();
+    assert.deepEqual([r.status, r.rejectReason ?? r.cancelReason], withdraw ? ['Rejected', 'Hết xe'] : ['Cancelled', 'Không đồng ý giá']);
+    assert.equal((await approve()).status, 409);
+    assert.equal((await post('quote', { price: 1, etaMinutes: 1 }, c.token)).status, 409);
+  }
+});
+
+test('UC09: duyệt và hủy/rút cạnh tranh chỉ một bên thắng', async () => {
+  for (const withdraw of [true, false]) {
+    const { c, post, read, quote, approve } = await pendingQuote();
+    await quote();
+    const stop = () => withdraw ? post('reject', { reason: 'Bận' }, c.token) : post('cancel', { reason: 'Đổi ý' });
+    const results = await Promise.all(withdraw ? [approve(), stop()] : [stop(), approve()]);
+    assert.deepEqual(results.map(x => x.status).sort(), [200, 409]);
+    assert.deepEqual(await read(), results.find(x => x.status === 200)!.body.request);
+  }
+});
+
+test('UC15/04: công ty xác nhận trước hoặc đồng thời, không lùi khi gửi lặp, đúng quyền và độc lập phản hồi', async () => {
+  for (const concurrent of [false, true]) {
+    const { c, id, user, complete, read } = await pendingQuote();
+    await complete();
+    const pay = (token: string) => call('PUT', `/${id}/payment`, token);
+    const receive = (token: string) => call('PUT', `/${id}/service-received`, token);
+    assert.equal((await pay(makeCompany().token)).status, 404);
+    assert.equal((await pay(makeUser('USER').token)).status, 404);
+    assert.equal((await pay(makeUser('ADMIN').token)).status, 403);
+    assert.equal((await receive(c.token)).status, 403);
+    assert.equal((await receive(makeUser('USER').token)).status, 404);
+    if (concurrent) await Promise.all([pay(user.token), pay(c.token), pay(user.token)]);
+    else assert.equal((await pay(c.token)).body.request.paymentStatus, 'Paid');
+    const paid = await read();
+    assert.deepEqual([paid.status, paid.paymentStatus, paid.serviceReceived, paid.reviewed], ['Completed', 'Paid', false, false]);
+    for (const token of [user.token, c.token]) assert.deepEqual((await pay(token)).body.request, paid);
+    const received = (await receive(user.token)).body.request;
+    assert.equal(received.serviceReceived, true);
+    assert.equal(received.paymentStatus, 'Paid');
+    assert.equal(received.reviewed, false);
+    assert.deepEqual((await receive(user.token)).body.request, received);
+  }
+});
+
+test('Chỉ mở UC15 khi đơn đã hoàn tất, kể cả khi đã duyệt giá', async () => {
+  const { id, user, c, post, quote, approve, read } = await pendingQuote();
+  await quote();
+  await approve();
+  for (const status of ['Accepted', 'InProgress']) {
+    if (status === 'InProgress') await post('start', {}, c.token);
+    for (const token of [user.token, c.token]) assert.equal((await call('PUT', `/${id}/payment`, token)).status, 409);
+    const r = await read();
+    assert.deepEqual([r.status, r.paymentStatus, r.quotedPrice], [status, null, 150000]);
+  }
+});
+
+test('UC04 có thể phản hồi trước khi thanh toán, không thay đổi UC06 và UC15', async () => {
+  const { id, user, complete, read } = await pendingQuote();
+  await complete();
+  await call('PUT', `/${id}/service-received`, user.token);
+  const r = await read();
+  assert.deepEqual([r.status, r.serviceReceived, r.reviewed, r.paymentStatus], ['Completed', true, false, 'Unconfirmed']);
 });
