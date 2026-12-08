@@ -4,7 +4,7 @@
 
 **Phương án ban đầu cho hình tổng quan** là giữ cả 13 mục tiêu, làm rõ phạm vi UC03 và UC09, đưa thêm **Tìm dịch vụ cứu hộ phù hợp** và **Ghi nhận thanh toán cứu hộ**. Phương án này có 15 UC. Ghi nhận cẩm nang ở nhóm hỗ trợ. Xem mục 6 về các quyết định mới hơn.
 
-**Cập nhật sau rà soát.** Các ví dụ nhập, sửa tiền trong mục 1–5 mô tả mã cũ. Theo [quy tắc mới](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán), tên đã chốt là **UC15 – Xác nhận thanh toán cứu hộ**. Mục tiêu này xác định khoản tiền đã được công ty xác nhận hay còn chờ. A3 xác nhận trước thì kết thúc ngay.
+**Cập nhật sau rà soát.** Các ví dụ và phép thử trong mục 1–5 mô tả phiên bản cũ. Mục 6 ghi quyết định hiện hành. Theo [quy tắc mới](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán), tên đã chốt là **UC15 – Xác nhận thanh toán cứu hộ**. Mục tiêu này xác định khoản tiền đã được công ty xác nhận hay còn chờ. A3 xác nhận trước thì kết thúc ngay.
 
 ## 1. Cách kiểm tra
 
@@ -82,7 +82,7 @@ Nếu sau này có nghiệp vụ phân xe cho từng đơn, cần xét lại m�
 | Tra cứu hướng dẫn tự xử lý sự cố | [Cẩm nang](../../src/feedback-chat/GuidePage.tsx) có [đường dẫn công khai](../../src/main.tsx). Khách hoặc người gặp sự cố đọc hướng dẫn và có thể dừng mà không đăng nhập hay tạo đơn. Ghi nhận là UC hỗ trợ riêng. Nếu hình tổng quan cần bao quát cả hỗ trợ tự xử lý, đưa thêm mục tiêu này, thành 16 UC theo phương án đề xuất. |
 | Xem tài khoản của mình, đăng xuất | [Trang tài khoản](../../src/auth/AccountPage.tsx) phục vụ người có phiên. Ghi ở phần hỗ trợ truy cập khi cần mô tả chi tiết. Không gộp với quản trị tài khoản của A4. |
 | Tư vấn cộng đồng, §3.3 | Cẩm nang tĩnh và nhắn tin hai bên theo đơn chưa đáp ứng trao đổi với người đi đường khác. Cần quyết định phạm vi trước khi thêm vai trò và mục tiêu. |
-| Khách xác nhận dịch vụ, §4.1 bước 8 | Hệ thống cho đánh giá khi công ty đã hoàn tất. Phản hồi dịch vụ là tùy chọn trong UC04, độc lập với UC06. |
+| Khách xác nhận dịch vụ, §4.1 bước 8 | Tại `f12d6b4`, UC04 có nút xác nhận dịch vụ. Nhóm đã quyết định bỏ bước này, xem mục 6. |
 | Chọn xe và điều phối nhân viên, §4.2 bước 2–4 | [Dữ liệu đơn](../contracts/schema.sql) ghi loại xe gặp sự cố. Chưa thấy gán xe cứu hộ hoặc nhân viên cụ thể cho đơn. Cần xác định công ty tự sắp xếp bên ngoài hay ứng dụng phải lưu phân công. |
 | Quản trị, §3.4 | UC13 chưa bao phủ hết hỗ trợ đăng nhập và xác minh danh tính cá nhân. UC12 có tỷ lệ hoàn thành trên số đơn kết thúc. Chưa có định nghĩa tỷ lệ phản hồi. Cần thống nhất chỉ số trong UC12, tránh tách từng chỉ số thành một UC. |
 
@@ -95,14 +95,14 @@ Thử các router Express trên máy cục bộ, SQLite trong bộ nhớ, bản 
 | A2 tìm gói, sau đó gửi yêu cầu mức LOW | Tìm được một lựa chọn, bảng đơn có 0 dòng. Gửi thành công trả 201 và Pending. | Hai kết quả phân biệt được. Tên UC03 nên bao quát các mức khẩn cấp. |
 | A3 nhận kèm ETA 20 phút, A2 thử hủy | Đơn Accepted, hủy trả 409. | UC05 cần kiểm tra lại trạng thái tại thời điểm hủy. |
 | A3 bắt đầu, hoàn tất với `{}`, A2 đánh giá 4 sao, A3 ghi 120.000 đồng | Completed chưa có thanh toán. Đánh giá trả 201. Ghi tiền trả 200, đơn vẫn Completed và đã được đánh giá. | Hoàn tất, đánh giá và ghi tiền có kết quả riêng. Không được bắt buộc ghi tiền trước đánh giá. |
-| Với đơn khác, A4 lần lượt thử khóa rồi mở khóa A3 khi Pending, Accepted và InProgress | Cả ba lần khóa đều trả 200, trạng thái đơn giữ nguyên. Tìm kiếm trả 0 lựa chọn khi khóa, trở lại 1 khi mở khóa. | **Lệch quy tắc UC13 đã chốt** về cảnh báo và từ chối khóa khi còn đơn đang mở. Đây là lỗi cần xử lý trong UC13. |
+| Với đơn khác, A4 lần lượt thử khóa rồi mở khóa A3 khi Pending, Accepted và InProgress | Cả ba lần khóa đều trả 200, trạng thái đơn giữ nguyên. Tìm kiếm trả 0 lựa chọn khi khóa, trở lại 1 khi mở khóa. | **Lệch quy tắc UC13 đã chốt** về cảnh báo và từ chối khóa khi còn đơn đang mở. Đã sửa tại `f12d6b4`, xem [điều kiện khóa](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có). |
 
 Chạy riêng [6 kiểm thử công ty và thẩm định](../../src/company-management/company.test.ts) và [5 kiểm thử thống kê, đánh giá, kiểm duyệt và chat](../../src/feedback-chat/feedback.test.ts). Cả 11 đạt. Các phép thử liên luồng ở bảng trên dùng dữ liệu tạm, không nằm trong 11 kiểm thử đó.
 
 ## 6. Kết quả duyệt
 
 1. Đã thống nhất **UC03 – Gửi yêu cầu cứu hộ** và tách **Tìm dịch vụ cứu hộ phù hợp** của A2. Dùng mã tiếp theo UC14 để giữ mã cũ.
-2. Đã thống nhất **UC08 – Quản lý hồ sơ và năng lực cứu hộ** với ba luồng và **UC09 – Tiếp nhận và xử lý yêu cầu cứu hộ**. Đã chốt [quy tắc chốt giá, xác nhận thanh toán và xác nhận dịch vụ](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán). Thanh toán là UC15. Không tách UC16.
+2. Đã thống nhất **UC08 – Quản lý hồ sơ và năng lực cứu hộ** với ba luồng và **UC09 – Tiếp nhận và xử lý yêu cầu cứu hộ**. Đã chốt [quy tắc chốt giá và hoàn tất đơn](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán). UC09 đưa đơn sang chờ thanh toán. UC15 hoàn tất đơn khi công ty xác nhận đã nhận đủ. Bỏ bước xác nhận dịch vụ riêng. UC06 tùy chọn sau khi đơn hoàn tất. Không tách UC16.
 3. Danh mục tổng quan dừng ở UC15. Cẩm nang thuộc nhóm hỗ trợ ngoài hình tổng quan.
 
 Các yêu cầu còn thiếu ở mục 4 cần quyết định nghiệp vụ riêng. Chưa chốt quan hệ giữa các UC.

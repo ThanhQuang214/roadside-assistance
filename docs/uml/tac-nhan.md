@@ -58,15 +58,15 @@ Khi vẽ tổng quan, ưu tiên quan hệ có ý nghĩa với mục tiêu. Ở U
 | A1 | Khách thực hiện đăng ký | UC01, đăng ký cá nhân hoặc công ty. [Form](../../src/auth/RegisterPage.tsx) dòng 52–62, 81–104 và [kiểm tra loại tài khoản](../../src/auth/auth-validation.ts) dòng 14. | Không cho khách tự tạo ADMIN. Không vẽ A1 kế thừa A0 chỉ vì đăng ký có thể dẫn tới đăng nhập. |
 | A2 | Người gặp sự cố, USER | UC03–07, UC14 tìm dịch vụ, UC09 duyệt hoặc từ chối giá và UC15 báo đã trả theo đơn của mình. [Phạm vi đơn](../../src/rescue-request/rescue-store.ts), [đánh giá](../../src/feedback-chat/review.api.ts) và [chat](../../src/feedback-chat/chat.api.ts). | Chỉ hủy khi Pending, kể cả lúc chờ duyệt giá. Không đánh giá đơn của người khác hoặc đánh giá lần hai. |
 | A3 | Đại diện công ty cứu hộ, COMPANY | UC07–09 và UC15. A3 báo giá, có thể rút khi chờ duyệt và xác nhận nhận đủ sau cứu hộ. [Hồ sơ](../../src/company-management/company.api.ts) cho phép xem của mình. [Điều phối](../../src/rescue-request/rescue-dispatch.api.ts) yêu cầu đã duyệt và đúng đơn. | Chờ duyệt vẫn đăng nhập được. Trạng thái duyệt giới hạn thao tác, chưa tạo một vai trò nghiệp vụ mới. |
-| A4 | Quản trị viên, ADMIN | UC10–UC12 và [UC13 – Quản lý tài khoản người dùng](../../src/company-management/admin.api.ts) dòng 73–104. | A4 không tham gia trò chuyện theo đơn. Tài khoản bị khóa là đối tượng bị quản lý, chưa có bằng chứng về một cuộc trao đổi trực tiếp trong thao tác khóa. |
+| A4 | Quản trị viên, ADMIN | UC10–UC12 và [UC13 – Quản lý tài khoản người dùng](../../src/company-management/admin.api.ts). | A4 không tham gia trò chuyện theo đơn. Tài khoản bị khóa là đối tượng bị quản lý, chưa có bằng chứng về một cuộc trao đổi trực tiếp trong thao tác khóa. |
 
 Kiểm tra A0 chỉ có liên kết trực tiếp với UC02 và UC13 liên kết với A4. Nếu gán UC13 cho A0 thì A2 và A3 cũng thừa hưởng thao tác quản trị, trái với quyền trong API. [Form đăng ký](../../src/auth/RegisterPage.tsx) dòng 60–62 tự đăng nhập sau khi đăng ký. Đó là một lời gọi có thật, cần xem đặc tả UC01 trước khi quyết định có tái sử dụng toàn bộ hành vi UC02 bằng `include` hay không.
 
 ## 5. Phạm vi và điểm cần đồng bộ
 
-- **UC13** đã có mã và mục tiêu. Cần đồng bộ hình tổng quan và màn hình [AD-04](../../src/main.tsx) khi chỉnh sơ đồ. [Phạm vi hiện tại và yêu cầu chờ triển khai](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có) được ghi riêng.
+- **UC13** liên kết với A4. [Điều kiện khóa công ty](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có) đã được triển khai tại `f12d6b4`. [AD-04](../../src/company-management/UserManagementPage.tsx) hiển thị cảnh báo nếu còn đơn hoạt động.
 - **Cẩm nang** là [nội dung tĩnh](../../src/feedback-chat/GuidePage.tsx) có tuyến công khai `/guide`. Không đủ căn cứ cho actor tư vấn cộng đồng. UC07 chỉ kết nối hai bên cùng đơn.
-- **Xác nhận sau cứu hộ, điều phối người và xe** xuất hiện trong đề bài §4.1–4.2. Hiện trạng được kiểm tra chỉ cho thấy công ty cập nhật trạng thái, khách đánh giá và công ty quản lý danh sách phương tiện. Đã thống nhất A2 có thể xác nhận đã nhận dịch vụ ở UC04, độc lập với UC06, A3 báo tổng giá và A2 phải duyệt trước khi công ty lên đường. A2 có thể báo đã trả. Khi A3 xác nhận nhận đủ trước, hệ thống tự ghi nhận khách đã trả. Xem [nghiệp vụ đích](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán). Chưa thêm actor nhân viên hoặc lái xe.
+- **Sau cứu hộ**, A3 báo đã xử lý xong. A2 có thể báo đã trả. Khi A3 xác nhận đã nhận đủ, đơn hoàn tất và A2 có thể đánh giá. Bỏ bước xác nhận dịch vụ riêng theo [đặc tả hiện hành](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán). A3 quản lý danh sách phương tiện trong UC08. Chưa thêm actor nhân viên hoặc lái xe.
 
 ## 6. Ca thử cho S1/S2
 

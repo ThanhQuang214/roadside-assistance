@@ -1,6 +1,6 @@
 # UC09 – Tiếp nhận và xử lý yêu cầu cứu hộ · UC15 – Xác nhận thanh toán cứu hộ
 
-**Quy tắc hiện hành** nằm ở [mục 4](#4-giá-chốt-và-xác-nhận-thanh-toán) cùng hai sơ đồ [duyệt giá](duyet-gia-cuu-ho.puml) và [thanh toán](xac-nhan-thanh-toan.puml). Khách phải duyệt giá trước khi công ty lên đường. Khi công ty xác nhận đã nhận đủ, hệ thống ghi nhận khách đã trả, kể cả khi khách chưa bấm. Quy tắc này thay thế phương án nhập số thực thu, sửa khoản tiền và lưu lịch sử sửa giá.
+**Quy tắc đã chốt sau `f12d6b4`** nằm ở [mục 4](#4-giá-chốt-và-xác-nhận-thanh-toán). Tại mốc đó, công ty báo xử lý xong đã đưa đơn sang Completed. Theo [vòng đời mới](duyet-gia-cuu-ho.puml), đơn chờ [xác nhận thanh toán](xac-nhan-thanh-toan.puml) và chỉ hoàn tất khi công ty xác nhận đã nhận đủ. Bỏ bước khách xác nhận dịch vụ riêng.
 
 **Mốc đối chiếu `b271abe`.** Mục 1–3 và [sơ đồ hoạt động cũ](uc09-thanh-toan.puml) chỉ mô tả phiên bản có biểu mẫu nhập tiền. Giữ để truy vết chênh lệch khi sửa [UC09](uc09.md), [hợp đồng §2, §3.4](../contracts/api-contract.md) và các sơ đồ liên quan. [Đề bài](../topic.pdf) §4.2 bước 6 đặt hoàn tất dịch vụ và ghi nhận thông tin thanh toán trong cùng quy trình. Việc chốt giá và hai bên xác nhận là lựa chọn nghiệp vụ của nhóm.
 
@@ -15,7 +15,7 @@
 
 Trong mô hình dữ liệu, một đơn có **0 hoặc 1** bản ghi. Không có bản ghi chỉ chứng minh hệ thống chưa lưu thông tin. Không suy diễn khách còn nợ. Cũng chưa có dữ liệu để kết luận khách đã xác nhận khoản tiền. Ghi chú được trả về cả trong dữ liệu đơn của khách, dù giao diện khách chỉ hiển thị số tiền và phương thức.
 
-## 2. Đặc tả hiện trạng
+## 2. Đặc tả phiên bản nhập tiền cũ
 
 **Tác nhân chính** là A3, đại diện công ty đã được duyệt, tài khoản hoạt động và có phiên hợp lệ. Đơn thuộc công ty. A2 đọc kết quả trên trang theo dõi của mình. A2 không tham gia thao tác lưu. Chưa có actor cổng thanh toán.
 
@@ -68,14 +68,14 @@ Dùng router Express thật, SQLite trong bộ nhớ, bản đồ ngoại tuyế
 
 1. **Khách phải duyệt giá trên ứng dụng trước khi công ty lên đường.** Công ty A3 báo trước mọi phụ phí và một tổng giá. Chính chủ đơn A2 phải đồng ý với tổng giá đó, kể cả khi giá bằng giá niêm yết. Trao đổi qua chat, đã xem thông báo hoặc im lặng đều chưa phải đồng ý.
 2. **Giá khách duyệt là giá cuối cùng.** Giữ nguyên trong lúc di chuyển, cứu hộ và thanh toán, kể cả khi giá gói ở UC08 thay đổi. Phụ phí chưa thỏa thuận là vi phạm. Không quản lý tiền bo, chênh lệch, công nợ hay sửa giá sau khi chốt.
-3. **Sau khi hoàn tất cứu hộ**, chỉ hiện một số tiền, chỉ đọc. Khách có thể báo đã trả. Công ty có thể xác nhận đã nhận đủ ngay cả khi khách chưa bấm. Tiền giao nhận ngoài ứng dụng. Không nhập số tiền hoặc phương thức, không giữ tiền hộ.
-4. **Khi A3 xác nhận đã nhận đủ, thanh toán hoàn tất.** Nếu A2 chưa bấm thì tự ghi nhận khách đã trả theo xác nhận của công ty. Khách không phải thao tác thêm. Chiều ngược lại vẫn cần A3 xác nhận. Việc này không thay cho khách duyệt giá, xác nhận đã nhận dịch vụ hay đánh giá.
+3. **Khi A3 báo đã xử lý xong**, đơn chuyển sang Chờ thanh toán (AwaitingPayment). Hai bên xem một tổng giá chỉ đọc. Tiền giao nhận ngoài ứng dụng. Không nhập số tiền hoặc phương thức, không giữ tiền hộ.
+4. **Chỉ khi A3 xác nhận đã nhận đủ tiền**, hệ thống ghi nhận Đã thanh toán (Paid) và Hoàn tất (Completed) trong cùng lần cập nhật. Nếu A2 chưa bấm, hệ thống tự ghi nhận khách đã trả. Nếu chỉ A2 báo đã trả, đơn vẫn chờ A3. Đánh giá hoàn toàn tùy chọn.
 
 Ví dụ gói niêm yết 150.000 đồng và phụ phí đêm 30.000 đồng. Nếu A2 duyệt 180.000 đồng thì hai màn hình thanh toán chỉ hiện 180.000 đồng. Nếu A2 đã duyệt 150.000 đồng, công ty không được cộng thêm 30.000 đồng sau đó.
 
 ### Duyệt giá trong UC09
 
-[Sơ đồ tiếp nhận UC09](duyet-gia-cuu-ho.puml) tận dụng [vòng đời đơn](../../src/shared/state/rescue-request-state.ts) hiện có. Tại `b271abe`, A3 nhận đơn là đơn chuyển thẳng sang Accepted và có thể bắt đầu ngay. UC05 chỉ cho phép khách hủy khi Pending. Quy tắc mới giữ hai tình huống chờ dưới cùng trạng thái Pending để khách còn quyền từ chối.
+[Sơ đồ UC09](duyet-gia-cuu-ho.puml) mô tả [vòng đời của một đơn](../../src/shared/state/rescue-request-state.ts). Hai bước chờ cùng thuộc Pending. A2 có thể hủy yêu cầu ở cả hai bước theo UC05. Khi đã có báo giá, A2 còn có thể từ chối giá với lý do “Không đồng ý giá”.
 
 | Tình huống | Hành động | Kết quả |
 |---|---|---|
@@ -86,25 +86,29 @@ Ví dụ gói niêm yết 150.000 đồng và phụ phí đêm 30.000 đồng. N
 | Chờ khách duyệt | A3 rút đề nghị và nêu lý do | Rejected. Báo giá hết hiệu lực. A2 có thể tìm công ty khác. |
 | Pending, chưa báo giá | A3 từ chối kèm lý do hoặc A2 hủy | Rejected nếu A3 từ chối, Cancelled nếu A2 hủy. Không được gửi hoặc duyệt giá cho đơn đã kết thúc. |
 | Accepted | A3 bắt đầu di chuyển | InProgress. Kiểm tra lại đơn đã được chính A2 duyệt giá. |
-| InProgress | A3 hoàn tất cứu hộ | Completed. Không tự ghi đã thu tiền. |
+| InProgress | A3 chọn “Đã xử lý xong” | AwaitingPayment. Mở UC15 ở Unconfirmed. Chưa có thời điểm hoàn tất đơn. |
 
-**Không báo giá lại trên cùng đơn.** Sau khi từ chối giá hoặc rút đề nghị, khách dùng UC14 để tìm và UC03 để gửi yêu cầu mới. Nếu khách đồng ý cùng lúc với yêu cầu hủy hoặc rút, chỉ thao tác hợp lệ đầu tiên được ghi. Trạng thái còn lại phải được tải lại. Không cho duyệt lại báo giá đã hết hiệu lực.
+**Mỗi đơn chỉ có một báo giá.** Nếu khách đồng ý cùng lúc với yêu cầu hủy hoặc rút, chỉ thao tác hợp lệ đầu tiên được ghi. Bên còn lại tải lại trạng thái. Không cho duyệt lại báo giá đã hết hiệu lực.
+
+**Tìm công ty khác sau Cancelled hoặc Rejected.** Từ [S04](../../src/rescue-request/TrackRequestPage.tsx), chủ đơn có thể đến thẳng [S03](../../src/rescue-request/CreateRequestPage.tsx). Hệ thống giữ thông tin sự cố và loại dịch vụ, tải lại các lựa chọn hiện hành (UC14). Khách có thể sửa thông tin hoặc dừng tại đây. Chỉ khi khách chọn lại công ty, gói dịch vụ và xác nhận gửi (UC03) mới có mã đơn Pending mới. Đơn cũ giữ nguyên. Báo giá, ETA và xác nhận của đơn cũ không chuyển sang đơn mới.
 
 ### UC15 – Xác nhận thanh toán cứu hộ
 
-[Sơ đồ thanh toán](xac-nhan-thanh-toan.puml) áp dụng cho đơn Completed đã có giá duyệt. Chỉ chủ đơn A2 và đúng công ty A3 được thao tác trong vai trò của mình. Trạng thái thanh toán tách khỏi trạng thái đơn.
+[Sơ đồ thanh toán](xac-nhan-thanh-toan.puml) bắt đầu khi đơn vào AwaitingPayment. Trước đó chưa có trạng thái thanh toán. Chỉ chủ đơn A2 được báo đã trả và đúng công ty A3 được xác nhận đã nhận đủ. Giữ nguyên giá đã duyệt.
 
-| Trạng thái hiện tại | Sự kiện | Trạng thái tiếp theo |
+| Thanh toán hiện tại | Sự kiện | Kết quả trên cùng đơn |
 |---|---|---|
-| Chưa có xác nhận | A2 báo đã trả | Chờ công ty xác nhận |
-| Chưa có xác nhận | A3 xác nhận đã nhận đủ | Đã thanh toán |
-| Chờ công ty xác nhận | A3 xác nhận đã nhận đủ | Đã thanh toán |
+| Unconfirmed | A2 báo đã trả | Reported · Chờ công ty xác nhận. Đơn vẫn AwaitingPayment. |
+| Unconfirmed | A3 xác nhận đã nhận đủ trước | Paid và Completed. A2 không cần bấm thêm. |
+| Reported | A3 xác nhận đã nhận đủ | Paid và Completed. |
 
 Chọn “Chưa” hoặc im lặng giữ nguyên trạng thái. Chỉ cần ba trạng thái trên. Khi đã thanh toán, hai bên cùng thấy kết quả và không cần bấm thêm. Không cần lưu nguồn xác nhận hoặc lịch sử thao tác thanh toán. Khi gửi lặp, đồng thời hoặc phản hồi cũ đến muộn, trạng thái đã thanh toán không được lùi về chờ. Hệ thống không xác minh giao dịch ngân hàng.
 
-### UC04 – Phản hồi sau cứu hộ
+### UC04 và UC06 sau khi xử lý xong
 
-Theo [đề bài](../topic.pdf) §4.1 bước 8, A2 có thể chọn “Đã nhận dịch vụ” trong chi tiết đơn Completed của UC04. Đây là phản hồi tùy chọn, không tách UC16. Giữ phản hồi độc lập với thanh toán UC15 và đánh giá UC06. Khi khách chưa phản hồi, đơn vẫn Completed và khách vẫn được đánh giá hoặc xác nhận thanh toán. Không có bước chờ nghiệm thu hoặc giải ngân.
+[Đề bài](../topic.pdf) §4.1 bước 8 đề cập xác nhận dịch vụ và đánh giá. Nhóm chọn kết thúc đơn qua UC15, bỏ thao tác “Đã nhận dịch vụ” ở UC04. Không suy diễn khách đã trực tiếp xác nhận dịch vụ từ việc công ty nhận tiền. Không có UC16.
+
+S04 hiển thị “Chờ thanh toán” hoặc “Chờ công ty xác nhận” theo tiến độ UC15. Khi đơn Completed, chủ đơn có thể gửi một đánh giá (UC06) hoặc bỏ qua. Không có bước xác nhận kèm đánh giá. UC12 chỉ tính hoàn tất từ lúc A3 xác nhận nhận đủ. UC13 chặn khóa công ty trong cả hai tình huống chờ thanh toán.
 
 ## 5. Truy vết và ca kiểm tra mô hình đích
 
@@ -113,8 +117,8 @@ Theo [đề bài](../topic.pdf) §4.1 bước 8, A2 có thể chọn “Đã nh�
 | [UC03 và UC14](use-case.md) → UC09 | Giá đề xuất, giá khách duyệt cùng mã đơn. Giá đã duyệt giữ nguyên dù công ty sửa giá gói | Lấy giá gói mới nhất khi thanh toán |
 | [Sequence UC09](../report/diagrams/seq-uc09-dieu-phoi.puml) và [thiết kế M3](../design/M3-tuan2-dieu-phoi.md) | Chỉ A2 duyệt giá. Chặn bắt đầu trước khi duyệt, kể cả khi gọi API trực tiếp | A3 tự duyệt, chấp nhận mặc định hoặc bắt đầu sau khi khách từ chối |
 | [UC05](use-case.md), UC12 và UC13 | Trong lúc Pending chờ giá, vẫn cho khách hủy và chặn khóa công ty còn đơn mở. Xác định riêng thời điểm A3 phản hồi và A2 duyệt giá | Tính thời gian khách chờ duyệt là thời gian công ty chưa phản hồi |
-| [C-02](../report/diagrams/screen-a3.puml) và [S04](../../src/rescue-request/TrackRequestPage.tsx) | A3 xác nhận trước thì cả hai thấy đã thanh toán. A2 báo trước thì còn chờ A3 | Đòi A2 bấm lại, tự suy ra A3 đã thu khi chỉ có A2 báo hoặc dừng cập nhật tiền khi Completed |
-| [Máy trạng thái đơn](../report/diagrams/state-rescue-request.puml) và [lớp phân tích](../report/diagrams/class-analysis-tong-the.puml) | Giữ nguyên giá của đơn và trạng thái thanh toán cuối cùng. Hai thứ tự và thao tác đồng thời đều cho kết quả đúng | Thay đổi Completed theo thanh toán, lùi trạng thái hoặc ghi trùng |
-| UC04 và UC06 | Phản hồi đã nhận dịch vụ tách khỏi tiền và đánh giá | Tự ghi khách đã nhận dịch vụ hoặc đã đánh giá khi công ty xác nhận tiền |
+| [C-02](../report/diagrams/screen-a3.puml) và [S04](../../src/rescue-request/TrackRequestPage.tsx) | A3 xác nhận trước thì cả hai thấy đơn hoàn tất. A2 báo trước thì tiếp tục chờ A3 | Hiện Hoàn tất ngay khi A3 xử lý xong hoặc A2 báo đã trả |
+| [Máy trạng thái đơn](../report/diagrams/state-rescue-request.puml) và [lớp phân tích](../report/diagrams/class-analysis-tong-the.puml) | Paid và Completed luôn đi cùng nhau. Ghi thời điểm hoàn tất đúng một lần | Đơn Completed chưa Paid, mất giá đã duyệt hoặc ghi lùi trạng thái |
+| UC04 và UC06 | Chỉ mở đánh giá sau Completed. Không đánh giá vẫn hoàn tất | Cần thêm bước xác nhận dịch vụ, bắt khách đánh giá hoặc cho đánh giá lúc đang chờ tiền |
 
-Hội thoại 02 phụ trách thay đổi ứng dụng, hợp đồng và kiểm thử. Hội thoại 01 cập nhật sơ đồ báo cáo sau khi có hành vi đã kiểm chứng và mốc Git. Khi chuyển dữ liệu cũ, không tự suy diễn rằng khách từng duyệt giá.
+Đối chiếu [TC37 và TC38](../../scripts/system-test.ts) tại `f12d6b4` cho hai tình huống đổi công ty và chặn khóa khi chờ duyệt giá. Các hình trong `docs/report` ở bảng trên là đối tượng cần rà soát.

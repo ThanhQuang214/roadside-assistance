@@ -9,7 +9,7 @@ Hai bài trong thư mục cục bộ `docs/mau-bao-cao/` cho thấy cách các n
 |---|---|---|---|
 | Actor, Use Case tổng quan, đặc tả | 2.2–2.3 | 3.2.1–3.2.2, 3.3 | Hình 1 tuần 4 có 12 UC. Sau rà soát đã thêm UC13 cho A4, UC14 cho A2 và UC15 cho A2, A3. [Biên ứng dụng web và S1/S2 đã chốt](tac-nhan.md). Đã có [nguồn tổng quan 15 UC](tong-quan-use-case.puml) dựng mới, chưa thay thế ảnh tuần 4. |
 | Phân rã Use Case | Không thấy mục riêng ở 2.2 | 3.2.3 | Kế hoạch nhóm có danh mục theo actor. Chỉ tách khi giúp đọc được mục tiêu và quan hệ. Tránh sao chép cách chia CRUD từ B. |
-| Activity và quy trình | 2.4, có nhiều hình theo UC | 3.2.4, có hình quy trình phân làn | Chưa nhận diện được nguồn Activity UML chuyên biệt trong hai kho sơ đồ. Ưu tiên thảo luận luồng khách gửi → công ty nhận hoặc từ chối → xử lý → hoàn tất, cùng nhánh khách hủy trước khi nhận. |
+| Activity và quy trình | 2.4, có nhiều hình theo UC | 3.2.4, có hình quy trình phân làn | Chưa nhận diện được nguồn Activity UML chuyên biệt trong hai kho sơ đồ. Ưu tiên thảo luận luồng khách gửi → công ty nhận hoặc từ chối → xử lý → chờ thanh toán → hoàn tất, cùng nhánh khách hủy trước khi nhận. |
 | BCE, Sequence, lớp phân tích | 3.1–3.3, có tổng hợp và hình theo UC | 4.1–4.6, độ chi tiết thay đổi theo UC | Có lớp phân tích tổng thể và các nguồn trình tự bên dưới. Rà xem vai trò, trách nhiệm và nhánh của sáu UC trọng tâm đã được thể hiện ở đúng mức chưa. |
 | Communication | Chưa thấy mục riêng | Có ở 4.1, 4.2 và 4.6 | Chưa thấy nguồn riêng. Có thể thử cùng một kịch bản UC09 sau khi thống nhất sequence. Chưa có căn cứ nhân ra 12 bộ. |
 | Kiến trúc, lớp thiết kế | 3.3, 4.1 | Chương 4 triển khai theo UC, 5.2 chia lớp theo nhóm chức năng | Có kiến trúc, gói, lớp tổng thể, hai subsystem và hai mẫu thiết kế. Kiểm tra ánh xạ lớp phân tích sang module thực tế. |
@@ -35,4 +35,4 @@ Hai bài trong thư mục cục bộ `docs/mau-bao-cao/` cho thấy cách các n
 | 14 | [Ghép nối và tính tuyến](../report/diagrams/seq-matching-maps.puml) | Đối chiếu phần tìm kiếm với UC14, tách khỏi thao tác tạo đơn trong UC03. |
 | 15 | [Trạng thái thanh toán](xac-nhan-thanh-toan.puml) | Thay luồng nhập tiền cũ của UC09 bằng xác nhận trên giá đã duyệt. Kiểm tra C-02 và S04. |
 
-Chữ đậm đánh dấu sáu UC tô màu trong Hình 1 của bản tiến độ tuần 4. [Kế hoạch nhóm](../../kehoach.md) cũng nêu sáu UC cốt lõi. Phản hồi đã nhận dịch vụ thuộc UC04. Tư vấn cộng đồng và điều phối cụ thể cần đối chiếu [đề bài](../topic.pdf) §3.3–4.2 với phạm vi đã thống nhất. Không tự bổ sung actor, chức năng hay đánh số UC mới.
+Chữ đậm đánh dấu sáu UC tô màu trong Hình 1 của bản tiến độ tuần 4. [Kế hoạch nhóm](../../kehoach.md) cũng nêu sáu UC cốt lõi. UC15 kết thúc đơn khi A3 xác nhận đã nhận đủ. UC06 tùy chọn sau đó. Tư vấn cộng đồng và điều phối cụ thể cần đối chiếu [đề bài](../topic.pdf) §3.3–4.2 với phạm vi đã thống nhất. Không tự bổ sung actor, chức năng hay đánh số UC mới.

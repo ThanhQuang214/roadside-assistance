@@ -1,10 +1,10 @@
 # Nền kiểm tra sơ đồ IT4490
 
-**Mốc đối chiếu `d49139a`.** Bộ hình hiện tại dựng lại được. Chưa có kết luận duyệt nội dung hay đủ số lượng để nộp. Ưu tiên bài 02 bản `-new`. Đã chốt biên ứng dụng web React và Node.js, S1 là dịch vụ AI ngoài biên do nhóm xây dựng, S2 gộp bản đồ và định vị ở mức tổng quan. Các quan hệ giữa các Use Case, đặc tả chi tiết và quy tắc của những loại sơ đồ khác vẫn đang được thảo luận.
+**Quyết định sau `f12d6b4`.** UC09 đưa đơn sang Chờ thanh toán sau khi xử lý xong. Chỉ khi A3 xác nhận đã nhận đủ tiền ở UC15 thì đơn mới hoàn tất. Mốc `f12d6b4` còn dùng luồng hoàn tất trước thanh toán. Chưa có kết luận duyệt nội dung hay đủ số lượng để nộp. Ưu tiên bài 02 bản `-new`. Đã chốt biên ứng dụng web React và Node.js, S1 là dịch vụ AI ngoài biên do nhóm xây dựng, S2 gộp bản đồ và định vị ở mức tổng quan. Các quan hệ giữa các Use Case, đặc tả chi tiết và quy tắc của những loại sơ đồ khác vẫn đang được thảo luận.
 
-**[Danh mục 15 UC đã chốt](use-case.md)** gồm UC13 quản lý tài khoản người dùng, UC14 tìm dịch vụ cứu hộ phù hợp và UC15 xác nhận thanh toán cứu hộ bên cạnh 12 mã tuần 4. UC08 giữ ba luồng. A3 báo giá và A2 duyệt trong UC09. Phản hồi “Đã nhận dịch vụ” là tùy chọn của UC04. A0 là actor cha trừu tượng của A2, A3 và A4, dùng chung UC02. A1 độc lập ở UC01.
+**[Danh mục 15 UC đã chốt](use-case.md)** gồm UC13 quản lý tài khoản người dùng, UC14 tìm dịch vụ cứu hộ phù hợp và UC15 xác nhận thanh toán cứu hộ bên cạnh 12 mã tuần 4. UC08 giữ ba luồng. A3 báo giá và A2 duyệt trong UC09. Bỏ nút “Đã nhận dịch vụ”. UC06 tự chọn sau khi đơn hoàn tất. A0 là actor cha trừu tượng của A2, A3 và A4, dùng chung UC02. A1 độc lập ở UC01.
 
-**Khi có khác biệt**, áp dụng [quy tắc đích UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán). Tài liệu tuần 4, hình trong docs/report và mã tại `b271abe` là bằng chứng lịch sử. Không dùng luồng nhận trực tiếp, nhập và sửa tiền của mốc cũ để triển khai tính năng mới.
+**Phạm vi bản làm việc** gồm hình tổng quan, vòng đời một đơn và trạng thái thanh toán. Khi có khác biệt, dùng [đặc tả UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán) và [điều kiện khóa trong UC13](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có). Hình báo cáo cũ vẫn có luồng nhận đơn trực tiếp và nhập tiền, cần rà trước khi dùng.
 
 - [Phạm vi theo hai mẫu và hiện trạng từng nhóm hình](pham-vi.md)
 - [Danh mục nguồn và các quy tắc cần chốt](quy-tac.md)
@@ -13,7 +13,7 @@
 - [Mục tiêu từng UC, nhóm CRUD và cách kiểm tra các quan hệ](use-case.md)
 - [Rà soát 13 mục tiêu ban đầu và các quyết định sau rà soát](ra-soat-use-case.md)
 - [Bộ tình huống thử UC09](uc09.md)
-- [Đặc tả thanh toán](uc09-thanh-toan.md) và [luồng duyệt giá UC09](duyet-gia-cuu-ho.puml) cùng [ba trạng thái UC15](xac-nhan-thanh-toan.puml). [Sơ đồ cũ tại b271abe](uc09-thanh-toan.puml) dùng để đối chiếu.
+- [Đặc tả thanh toán](uc09-thanh-toan.md) và [vòng đời đơn UC09 và UC15](duyet-gia-cuu-ho.puml) cùng [ba trạng thái UC15](xac-nhan-thanh-toan.puml). [Sơ đồ cũ tại b271abe](uc09-thanh-toan.puml) dùng để đối chiếu.
 - [Kiểm kê và thử dựng bằng Node.js](../../scripts/uml-check.mjs)
 
 ## Chạy tại gốc dự án
@@ -37,7 +37,7 @@ if (!(Test-Path -LiteralPath $jar)) {
 node scripts/uml-check.mjs --render
 ```
 
-**Đọc kết quả.** Tại mốc trên, cả 22 PNG giống từng byte. Mã thoát khác 0 khi thiếu cặp, sai cấu hình, dựng lỗi hoặc có ảnh khác. Nếu ảnh khác, đối chiếu nguồn, include, JAR, Java, font và môi trường trước khi kết luận. Thay đổi có chủ đích cũng làm ảnh khác. Lệnh không thay ảnh, kiểm tra nhánh nghiệp vụ, dựng Mermaid hay kiểm tra cỡ chữ khi in.
+**Đọc kết quả.** Tại mốc `d49139a`, cả 22 PNG giống từng byte. Mã thoát khác 0 khi thiếu cặp, sai cấu hình, dựng lỗi hoặc có ảnh khác. Nếu ảnh khác, đối chiếu nguồn, include, JAR, Java, font và môi trường trước khi kết luận. Thay đổi có chủ đích cũng làm ảnh khác. Lệnh không thay ảnh, kiểm tra nhánh nghiệp vụ, dựng Mermaid hay kiểm tra cỡ chữ khi in.
 
 ## Cách duyệt một hình
 

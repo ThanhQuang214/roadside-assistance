@@ -10,20 +10,20 @@ skinparam StateBackgroundColor #EDF5FA
 skinparam StateFontColor #132E43
 skinparam StateFontSize 15
 skinparam ArrowFontSize 13
-title UC15 · Xác nhận thanh toán cứu hộ\n<size:12>Sau khi hoàn tất dịch vụ, với giá đã được khách duyệt</size>
+title UC15 · Xác nhận thanh toán cứu hộ\n<size:12>Đơn đang chờ thanh toán theo giá đã duyệt</size>
 state "Chưa có xác nhận" as None
 state "Chờ công ty xác nhận" as WaitCompany
 state "Đã thanh toán" as Paid #DBF4E8
 [*] --> None
 None --> WaitCompany : Khách báo đã trả
 WaitCompany --> Paid : Công ty xác nhận đã nhận đủ
-None --> Paid : Công ty xác nhận trước\n/ Tự ghi nhận khách đã trả
+None --> Paid : Công ty xác nhận\nđã nhận đủ trước
 Paid --> [*]
 skinparam LegendBackgroundColor #FAFBFC
 skinparam LegendBorderColor #B9CEDD
 skinparam LegendFontSize 12
 legend bottom
-  “Chưa” hoặc im lặng giữ nguyên trạng thái.
-  Khách không cần bấm lại khi công ty đã xác nhận.
+  Hai trạng thái đầu đều thuộc đơn đang chờ thanh toán.
+  Khi thanh toán được xác nhận, đơn hoàn tất ngay.
 endlegend
 @enduml
