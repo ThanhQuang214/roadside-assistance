@@ -10,6 +10,9 @@ import { matchingAiRouter } from './matching-ai/matching.api.ts';
 import { reviewRouter } from './feedback-chat/review.api.ts';
 import { chatRouter } from './feedback-chat/chat.api.ts';
 
+// Nếu migration lỗi, dừng trước khi mở cổng để /api/health không báo sẵn sàng.
+getDb();
+
 const app = express();
 app.use(express.json());
 
@@ -17,7 +20,7 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
 
-// Danh mục cố định (seed trong schema.sql) – dùng chung cho mọi module.
+// Danh mục cố định (khởi tạo ở V1) – dùng chung cho mọi module.
 app.get('/api/catalog/service-types', (_req, res) => {
   res.json({ items: getDb().prepare('SELECT id, code, name FROM service_types ORDER BY id').all() });
 });

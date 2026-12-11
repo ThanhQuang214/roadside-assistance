@@ -1,20 +1,26 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { migrate } from './migrations.ts';
 
-const schema = readFileSync(new URL('../../docs/contracts/schema.sql', import.meta.url), 'utf8');
-
-/** Mở CSDL SQLite và áp schema (idempotent). Dùng ':memory:' cho test. */
+/** Mở SQLite và áp dụng các migration còn thiếu. Dùng ':memory:' cho test. */
 export function openDb(path: string): DatabaseSync {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
-  db.exec(schema);
-  return db;
+  try {
+    db.exec('PRAGMA busy_timeout = 5000');
+    migrate(db);
+    return db;
+  } catch (error) {
+    db.close();
+    throw error;
+  }
 }
 
 /** Chạy `fn` trong một transaction: lỗi → ROLLBACK rồi ném lại. */
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
-  db.exec('BEGIN');
+  // Các giao dịch nghiệp vụ đều ghi. Lấy quyền ghi trước khi đọc trạng thái đơn.
+  db.exec('BEGIN IMMEDIATE');
   try {
     const result = fn();
     db.exec('COMMIT');

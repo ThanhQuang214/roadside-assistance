@@ -20,18 +20,20 @@ BTL IT4490 – Thiết kế và Xây dựng Phần mềm.
   - [M4-tuan3-chat-cam-nang.md](docs/design/M4-tuan3-chat-cam-nang.md) – UC07 chat theo mã đơn, cẩm nang S05, sơ đồ chuyển màn hình bổ sung
 
 **Hợp đồng giao tiếp** (Single Source of Truth – không tự sửa, báo M1):
-- [docs/contracts/schema.sql](docs/contracts/schema.sql) – cấu trúc CSDL SQLite + danh mục seed
+- [docs/contracts/schema.sql](docs/contracts/schema.sql) – cấu trúc SQLite và danh mục hiện hành. [Các migration](db/migrations/) là nguồn SQL backend chạy theo thứ tự
 - [docs/contracts/api-contract.md](docs/contracts/api-contract.md) – endpoint, định dạng lỗi, validation, vòng đời đơn
 - [docs/contracts/design-tokens.css](docs/contracts/design-tokens.css) – màu, chữ, kích thước UI (Tailwind `@theme`)
 
 ## Chạy dự án
 Cần Node.js ≥ 22.18 (không cần cài DB – SQLite có sẵn trong Node, file `data/app.db` tự tạo).
 
+**Lần đầu** dùng SQLite trống. Chạy `npm run seed:demo` nếu cần tài khoản và đơn mẫu. **Những lần sau** giữ nguyên database và khởi động lại backend sau khi pull. Backend tự áp dụng các [migration còn thiếu](docs/design/sqlite-migrations.md) trước khi nhận yêu cầu. Không cần chạy lại seed. Mốc V1 tương ứng với nghiệp vụ chờ thanh toán của API 2.2.
+
 ```bash
 npm install
 npm run dev        # API http://localhost:3000  +  UI http://localhost:5173
 npm test           # unit test (node --test)
-npm run test:system   # kiểm thử hệ thống 32 ca trên bản chạy thật (cách chuẩn bị: đầu scripts/system-test.ts)
+npm run test:system   # 38 ca có ghi dữ liệu, chỉ chạy với DB demo riêng (xem đầu scripts/system-test.ts)
 npm run typecheck
 npm run create-admin -- admin@example.com matkhau123   # tạo tài khoản ADMIN
 ```
@@ -42,17 +44,17 @@ Chạy `npm run seed:demo` để thêm dữ liệu vào `data/app.db` (hoặc c�
 
 | Tài khoản | Vai trò / mục đích |
 |---|---|
-| `demo.user@roadside.test` | Người dùng: các đơn mẫu, gồm đơn hoàn tất chưa đánh giá |
-| `demo.customer@roadside.test` | Người dùng thứ hai, có đánh giá mẫu |
-| `demo.company1@roadside.test` | Công ty đã duyệt, có đơn mẫu để điều phối và chat |
-| `demo.company2@roadside.test` | Công ty đã duyệt thứ hai để so sánh gợi ý |
-| `demo.pending@roadside.test` | Công ty chờ duyệt |
-| `demo.rejected@roadside.test` | Công ty bị từ chối |
-| `demo.admin@roadside.test` | Quản trị: thẩm định, thống kê, kiểm duyệt |
+| `user@roadside.test` | Người dùng có đơn chờ thanh toán, chưa báo trả |
+| `customer@roadside.test` | Người dùng thứ hai có đơn đã báo trả, chờ công ty xác nhận |
+| `company1@roadside.test` | Công ty đã duyệt, có đơn mẫu để điều phối và chat |
+| `company2@roadside.test` | Công ty đã duyệt thứ hai để so sánh gợi ý |
+| `pending@roadside.test` | Công ty chờ duyệt |
+| `rejected@roadside.test` | Công ty bị từ chối |
+| `admin@roadside.test` | Quản trị: thẩm định, thống kê, kiểm duyệt |
 
-Hai công ty đã duyệt có đủ sáu loại dịch vụ gần Hồ Hoàn Kiếm, Hà Nội (21.0285, 105.8542), bán kính 30 km. Chọn vị trí gần đó khi tạo đơn mới; tài khoản user đã có của bạn cũng tìm được các công ty này. Bộ mẫu có đơn ở cả sáu trạng thái, đánh giá hiển thị/đã ẩn, tin nhắn và thanh toán mẫu. Giấy phép là ảnh minh họa, không phải tài liệu thật.
+Hai công ty đã duyệt có đủ sáu loại dịch vụ gần Hồ Hoàn Kiếm, Hà Nội (21.0285, 105.8542), bán kính 30 km. Chọn vị trí gần đó khi tạo đơn mới; tài khoản user đã có của bạn cũng tìm được các công ty này. Bộ mẫu có đơn ở cả bảy trạng thái, đánh giá hiển thị/đã ẩn, tin nhắn và thanh toán mẫu. Giấy phép là ảnh minh họa, không phải tài liệu thật.
 
-Để thử toàn bộ luồng: đăng nhập user, tạo đơn chọn công ty demo thứ nhất; đăng nhập công ty tương ứng để nhận, nhắn tin, bắt đầu và hoàn tất; quay lại user để đánh giá. Đăng nhập admin để xem thống kê và kiểm duyệt. Có thể dùng hai trình duyệt hoặc cửa sổ riêng để giữ hai phiên. Dịch vụ AI vẫn cần khởi động riêng như hướng dẫn bên dưới; nếu không chạy, chọn dịch vụ thủ công.
+Để thử toàn bộ luồng, đăng nhập user và tạo đơn chọn công ty demo thứ nhất. Công ty báo giá kèm ETA, khách duyệt rồi công ty bắt đầu. “Đã xử lý xong” đưa đơn sang Chờ thanh toán. Khách có thể báo “Đã trả tiền”. Chỉ khi công ty xác nhận “Đã nhận đủ tiền” thì đơn hoàn tất và khách có thể đánh giá nếu muốn. Dùng hai trình duyệt hoặc cửa sổ riêng để giữ hai phiên. Dịch vụ AI khởi động riêng như hướng dẫn bên dưới.
 
 **Dịch vụ AI phân loại sự cố (S1, tùy chọn – không chạy thì UI tự chuyển sang chọn dịch vụ thủ công).** Cần Python ≥ 3.10:
 
