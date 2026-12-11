@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../auth/session.tsx';
 import { RESCUE_STATUSES, type RescueStatus } from '../shared/state/rescue-request-state.ts';
+import { ACTIVE_STATUSES } from '../rescue-request/rescue-validation.ts';
 import { Alert, RESCUE_STATUS_UI } from '../shared/ui/feedback.tsx';
 import { Button, CARD } from '../shared/ui/form.tsx';
 import { INCIDENT_LABEL, type IncidentType } from '../matching-ai/incident-types.ts';
@@ -38,7 +39,7 @@ export default function AdminStatsPage() {
   useEffect(() => { load(); }, []);
 
   const s = stats;
-  const active = s ? s.requests.byStatus.Pending + s.requests.byStatus.Accepted + s.requests.byStatus.InProgress : 0;
+  const active = s ? ACTIVE_STATUSES.reduce((sum, status) => sum + s.requests.byStatus[status], 0) : 0;
   return (
     <AdminShell>
       <main className="flex min-w-0 flex-1 flex-col gap-6 p-8">
@@ -53,7 +54,7 @@ export default function AdminStatsPage() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <Tile label="Tổng số yêu cầu" value={String(s.requests.total)} note={`${s.requests.byStatus.Completed} đã hoàn tất`} />
               <Tile label="Tỷ lệ hoàn thành" value={percent(s.requests.completionRate)} note="Hoàn tất / số đơn đã kết thúc" />
-              <Tile label="Đang xử lý" value={String(active)} note={`${s.requests.byStatus.Pending} đang chờ tiếp nhận`} />
+              <Tile label="Đơn đang mở" value={String(active)} note={`${s.requests.byStatus.AwaitingPayment} chờ thanh toán`} />
               <Tile label="Điểm đánh giá trung bình" value={s.reviews.averageStars == null ? '–' : `${s.reviews.averageStars.toFixed(1)} ★`}
                 note={`${s.reviews.total - s.reviews.hidden} đánh giá hiển thị · ${s.reviews.hidden} bị ẩn`} />
             </div>

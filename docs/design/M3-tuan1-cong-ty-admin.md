@@ -334,6 +334,6 @@ classDiagram
 
 [AD-04](../../src/company-management/UserManagementPage.tsx) gửi mã tài khoản đến [PATCH /admin/users/:id](../../src/company-management/admin.api.ts). Khi khóa COMPANY, lệnh UPDATE kiểm tra `NOT EXISTS` qua `users.id → rescue_companies.user_id` và `rescue_companies.id → rescue_requests.company_id`. Dùng chung `ACTIVE_STATUSES` với S01 và S04.
 
-- Nếu có đơn Pending (kể cả đang chờ khách duyệt giá), Accepted hoặc InProgress, trả 409 và giữ lý do trong hộp xác nhận. Admin có thể đóng hoặc thử lại sau khi xử lý đơn. Kiểm tra cả đơn phát sinh sau khi mở hộp thoại.
+- Nếu có đơn Pending (kể cả đang chờ khách duyệt giá), Accepted, InProgress hoặc AwaitingPayment, trả 409 và giữ lý do trong hộp xác nhận. Admin có thể đóng hoặc thử lại sau khi xử lý đơn. Kiểm tra cả đơn phát sinh sau khi mở hộp thoại.
 - Nếu khóa trước khi UC03 ghi đơn, lần kiểm tra lại dịch vụ trong UC03 chặn tạo đơn. Mở khóa luôn được phép với COMPANY và USER. Tài khoản ADMIN vẫn được bảo vệ.
-- Đơn đã kết thúc không cản trở khóa. Với Completed còn chờ xác nhận tiền, công ty cần được mở khóa để tiếp tục UC15. Xem [hợp đồng API §3.6](../contracts/api-contract.md) và [test AD-04](../../src/company-management/UserManagementPage.ui.test.tsx).
+- Cả Unconfirmed và Reported đều chặn khóa. Sau khi công ty xác nhận đủ tiền, đơn chuyển Completed và không còn cản trở khóa. Xem [hợp đồng API §3.6](../contracts/api-contract.md) và [test AD-04](../../src/company-management/UserManagementPage.ui.test.tsx).

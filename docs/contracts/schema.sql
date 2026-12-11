@@ -1,7 +1,7 @@
 -- =====================================================================
 -- CONTRACT 1/3 – schema.sql  (Single Source of Truth – do M1 quản lý)
 -- Hệ thống hỗ trợ sự cố xe trên đường – SQLite 3 (node:sqlite)
--- Phiên bản 2.0 – UC09, UC15 và phản hồi UC04.
+-- Phiên bản 2.2 – Hoàn tất đơn khi công ty xác nhận đã nhận đủ tiền.
 --
 -- Quy ước:
 --   * Bảng/cột snake_case; JSON API dùng camelCase tương ứng.
@@ -114,14 +114,13 @@ CREATE TABLE IF NOT EXISTS rescue_requests (
   distance_km      REAL,                           -- lúc gửi đơn, từ Matching
   estimated_price  INTEGER,                        -- giá niêm yết lúc gửi đơn (VND)
   status           TEXT NOT NULL DEFAULT 'Pending'
-                   CHECK (status IN ('Pending', 'Accepted', 'InProgress', 'Completed', 'Cancelled', 'Rejected')),
+                   CHECK (status IN ('Pending', 'Accepted', 'InProgress', 'AwaitingPayment', 'Completed', 'Cancelled', 'Rejected')),
   eta_minutes      INTEGER CHECK (eta_minutes BETWEEN 1 AND 600),  -- ETA công ty phản hồi (UC09)
-  -- UC09: một giá duy nhất, accepted_at là lúc chủ đơn duyệt. UC15 và UC04 độc lập.
+  -- UC09: một giá duy nhất, accepted_at là lúc chủ đơn duyệt.
   quoted_price     INTEGER CHECK (quoted_price IS NULL OR (typeof(quoted_price) = 'integer' AND quoted_price >= 0)),
   quoted_at        TEXT,
   approved_by      INTEGER REFERENCES users(id) CHECK (approved_by = user_id),
   payment_status   TEXT CHECK (payment_status IN ('Unconfirmed', 'Reported', 'Paid')),
-  service_received INTEGER NOT NULL DEFAULT 0 CHECK (service_received IN (0, 1)),
   revision         INTEGER NOT NULL DEFAULT 0,
   cancel_reason    TEXT,
   reject_reason    TEXT,
@@ -138,9 +137,10 @@ CREATE TABLE IF NOT EXISTS rescue_requests (
   CHECK ((quoted_price IS NOT NULL) = (eta_minutes IS NOT NULL)),
   CHECK ((approved_by IS NOT NULL) = (accepted_at IS NOT NULL)),
   CHECK (approved_by IS NULL OR quoted_price IS NOT NULL),
-  CHECK ((status IN ('Accepted', 'InProgress', 'Completed')) = (approved_by IS NOT NULL)),
-  CHECK ((status = 'Completed') = (payment_status IS NOT NULL)),
-  CHECK (service_received = 0 OR status = 'Completed')
+  CHECK ((status IN ('Accepted', 'InProgress', 'AwaitingPayment', 'Completed')) = (approved_by IS NOT NULL)),
+  CHECK ((status IN ('AwaitingPayment', 'Completed')) = (payment_status IS NOT NULL)),
+  CHECK ((status = 'Completed') = (payment_status IS 'Paid')),
+  CHECK ((status = 'Completed') = (completed_at IS NOT NULL))
 );
 
 CREATE INDEX IF NOT EXISTS idx_rescue_requests_user    ON rescue_requests (user_id, status);

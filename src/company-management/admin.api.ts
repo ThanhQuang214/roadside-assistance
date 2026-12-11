@@ -107,7 +107,7 @@ adminRouter.patch('/users/:id', (req, res) => {
         WHERE c.user_id = users.id AND r.status IN (${ACTIVE_STATUSES.map(() => '?').join(', ')})
       )`).run(id, ...ACTIVE_STATUSES);
     if (!changes) {
-      throw new HttpError(409, 'CONFLICT', 'Không thể khóa công ty vì còn đơn đang chờ, đã tiếp nhận hoặc đang cứu hộ. Hãy xử lý xong các đơn này trước khi khóa.');
+      throw new HttpError(409, 'CONFLICT', 'Không thể khóa công ty vì còn đơn đang chờ, đã tiếp nhận, đang cứu hộ hoặc chờ thanh toán. Hãy xử lý xong các đơn này trước khi khóa.');
     }
   } else {
     db.prepare('UPDATE users SET is_locked = ? WHERE id = ?').run(isLocked ? 1 : 0, id);

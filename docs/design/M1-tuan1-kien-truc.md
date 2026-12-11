@@ -72,21 +72,25 @@ Mã nguồn: [`src/shared/state/rescue-request-state.ts`](../../src/shared/state
 **Vấn đề:** cùng một thao tác (hủy, nhận, hoàn tất…) hợp lệ hay không tùy trạng thái đơn. Viết `if (status === ...)` rải rác trong controller của M2 và M3 dễ sai lệch (ví dụ M2 cho hủy đơn đã Accepted).
 **Giải pháp:** mỗi trạng thái là một lớp; controller chỉ gọi `ctx.cancel()`, `ctx.quote()`, `ctx.approve()`… Lớp trạng thái hiện tại tự quyết định chuyển sang trạng thái nào, hoặc ném `InvalidTransitionError` (HTTP 409).
 
-> Hai sơ đồ mục 2.1–2.2 lưu thiết kế tuần 1. Từ API 2.0, A3 báo giá giữ Pending và A2 duyệt mới chuyển Accepted. Xem [vòng đời hiện hành](../contracts/api-contract.md).
+> Theo [API 2.2](../contracts/api-contract.md), A3 báo giá giữ Pending và A2 duyệt mới chuyển Accepted. Đơn chờ thanh toán vẫn mở cho tới khi A3 xác nhận đủ tiền.
 
 ### 2.1 Biểu đồ trạng thái
 
 ```mermaid
 stateDiagram-v2
   [*] --> Pending : UC03 tạo đơn
-  Pending --> Accepted : accept(eta) [A3, UC09]
+  Pending --> Pending : quote(price, eta) [A3]
+  Pending --> Accepted : approve(userId, price) [A2]
+  Pending --> Cancelled : decline() [A2]
   Pending --> Rejected : reject(reason) [A3, UC09-3a]
   Pending --> Cancelled : cancel(reason) [A2, UC05]
   Accepted --> Accepted : updateEta(eta)
   Accepted --> InProgress : start() [A3]
   InProgress --> InProgress : updateEta(eta)
-  InProgress --> Completed : complete() [A3]
-  Completed --> [*] : recordPayment / review (UC09-6a, UC06)
+  InProgress --> AwaitingPayment : complete() [A3]
+  AwaitingPayment --> AwaitingPayment : reportPayment() [A2]
+  AwaitingPayment --> Completed : confirmPayment() [A3]
+  Completed --> [*]
   Cancelled --> [*]
   Rejected --> [*]
 ```
@@ -100,26 +104,32 @@ classDiagram
     +data: RescueLifecycleData
     -state: RescueState
     +status: RescueStatus
-    +accept(etaMinutes: number) void
+    +quote(price, etaMinutes) void
+    +approve(userId, price) void
+    +decline() void
     +reject(reason: string) void
     +cancel(reason: string) void
     +start() void
     +complete() void
     +updateEta(etaMinutes: number) void
-    +canRecordPayment() boolean
+    +reportPayment() void
+    +confirmPayment() void
     +canReview() boolean
     ~transitionTo(status: RescueStatus) void
   }
   class RescueState {
     <<interface>>
     +status: RescueStatus
-    +accept(ctx, etaMinutes) void
+    +quote(ctx, price, etaMinutes)
+    +approve(ctx, userId, price)
+    +decline(ctx) void
     +reject(ctx, reason) void
     +cancel(ctx, reason) void
     +start(ctx) void
     +complete(ctx) void
     +updateEta(ctx, etaMinutes) void
-    +canRecordPayment() boolean
+    +reportPayment(ctx) void
+    +confirmPayment(ctx) void
     +canReview() boolean
   }
   class BaseState {
@@ -127,7 +137,9 @@ classDiagram
     #deny(action) InvalidTransitionError
   }
   class PendingState {
-    +accept(ctx, etaMinutes)
+    +quote(ctx, price, etaMinutes)
+    +approve(ctx, userId, price)
+    +decline(ctx)
     +reject(ctx, reason)
     +cancel(ctx, reason)
   }
@@ -139,8 +151,11 @@ classDiagram
     +complete(ctx)
     +updateEta(ctx, etaMinutes)
   }
+  class AwaitingPaymentState {
+    +reportPayment(ctx)
+    +confirmPayment(ctx)
+  }
   class CompletedState {
-    +canRecordPayment() true
     +canReview() true
   }
   class CancelledState
@@ -160,6 +175,7 @@ classDiagram
   BaseState <|-- PendingState
   BaseState <|-- AcceptedState
   BaseState <|-- InProgressState
+  BaseState <|-- AwaitingPaymentState
   BaseState <|-- CompletedState
   BaseState <|-- CancelledState
   BaseState <|-- RejectedState
@@ -169,9 +185,9 @@ classDiagram
 
 ### 2.3 Quyết định thiết kế
 - `BaseState` mặc định **chặn mọi thao tác**; lớp con chỉ override thao tác được phép → thêm thao tác mới thì mặc định an toàn.
-- 6 lớp State không giữ dữ liệu riêng nên dùng chung một instance mỗi lớp (Flyweight); dữ liệu nằm ở `RescueRequestContext.data`.
+- 7 lớp State không giữ dữ liệu riêng nên dùng chung một instance mỗi lớp (Flyweight); dữ liệu nằm ở `RescueRequestContext.data`.
 - Khi hủy, rút hoặc duyệt cạnh tranh, `saveRescueRequest` kiểm tra `status` và `revision` trong UPDATE. Đổi báo giá từ trống sang có giá vẫn giữ Pending nhưng tăng phiên bản. Yêu cầu dùng phiên bản cũ nhận 409.
-- Khi Completed, `canReview()` cho phép đánh giá. `confirmCompleted` xử lý riêng phản hồi UC04 và xác nhận UC15 theo [hợp đồng API](../contracts/api-contract.md).
+- Khi Completed, `canReview()` cho phép đánh giá. `recordPayment` xử lý UC15 bằng giao dịch ghi. A3 xác nhận đủ tiền mới chuyển sang Completed theo [hợp đồng API](../contracts/api-contract.md).
 
 ---
 
@@ -345,12 +361,12 @@ classDiagram
   Message "0..*" --> "1" User : người gửi
 ```
 
-**Ánh xạ hiện hành**. Trong sơ đồ tuần 1, PaymentRecord là mô hình cũ. Từ API 2.0, RescueRequest giữ thêm `quotedPrice`, `quotedAt`, `approvedBy`, `paymentStatus`, `serviceReceived` và `revision`. `acceptedAt` là thời điểm chủ đơn duyệt giá. SQLite kiểm tra các ràng buộc của đơn khi ghi. Xem [khởi tạo SQLite](M3-tuan2-dieu-phoi.md#khởi-tạo-sqlite).
+**Ánh xạ hiện hành**. Trong sơ đồ tuần 1, PaymentRecord là mô hình cũ. Từ API 2.2, RescueRequest giữ thêm `quotedPrice`, `quotedAt`, `approvedBy`, `paymentStatus` và `revision`. `acceptedAt` là thời điểm chủ đơn duyệt giá. SQLite kiểm tra các ràng buộc của đơn khi ghi. Xem [khởi tạo SQLite](M3-tuan2-dieu-phoi.md#khởi-tạo-sqlite).
 
 ---
 
 ## 5. Việc còn mở cho họp Chủ Nhật
-1. Nhóm xác nhận stack ở mục 1 (đặc biệt SQLite thay vì PostgreSQL/MySQL – đổi sau chỉ cần sửa `schema.sql` + `db.ts`).
+1. Nhóm xác nhận stack ở mục 1 (đặc biệt SQLite thay vì PostgreSQL/MySQL).
 2. Chốt trọng số mặc định `WeightedScoreStrategy` (0.5 / 0.3 / 0.2) và tham số ETA (30 km/h, hệ số 1.3, 10 phút chuẩn bị).
 3. Danh mục `service_types`, `vehicle_types` và 7 nhãn `incidentType` (api-contract §4) – M1 dùng làm nhãn dữ liệu AI Tuần 3.
 4. Tạo remote GitHub, mời 3 thành viên, bật bảo vệ nhánh `main`.

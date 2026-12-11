@@ -50,7 +50,7 @@ function RequestDetail({ id }: { id: string }) {
       if (ticket === sequence.current) setLoadError((e as Error).message);
     }
   }
-  const watch = !req || ACTIVE_STATUSES.includes(req.status) || (req.status === 'Completed' && req.paymentStatus !== 'Paid');
+  const watch = !req || ACTIVE_STATUSES.includes(req.status);
   usePolling(load, watch ? 5000 : null, [id]);
 
   async function act(path: string, method: 'POST' | 'PUT', message: string, body?: object) {
@@ -119,12 +119,10 @@ function RequestDetail({ id }: { id: string }) {
               : act('decline-quote', 'POST', 'Đã hủy đơn vì không đồng ý giá')} />}
         </section>
       )}
-      {req.status === 'Completed' && <>
-        <PaymentPanel request={req} busy={busy} onConfirm={() => act('payment', 'PUT', 'Đã ghi nhận xác nhận của bạn')} />
-        {req.serviceReceived ? <Alert tone="success">Bạn đã nhận dịch vụ.</Alert>
-          : <Button variant="secondary" disabled={busy} onClick={() => act('service-received', 'PUT', 'Cảm ơn bạn đã phản hồi')}>Đã nhận dịch vụ</Button>}
-      </>}
-      {ACTIVE_STATUSES.includes(req.status) && (
+      {req.paymentStatus !== null && (
+        <PaymentPanel request={req} busy={busy} onConfirm={() => act('payment', 'PUT', 'Đã ghi nhận thông báo trả tiền')} />
+      )}
+      {ACTIVE_STATUSES.includes(req.status) && req.status !== 'AwaitingPayment' && (
         <Link to={`/guide${req.classification && req.classification.incidentType !== 'OTHER' ? `#${req.classification.incidentType}` : ''}`}
           className="text-body-sm font-medium text-primary">Trong lúc chờ: xem cẩm nang tự xử lý an toàn →</Link>
       )}
@@ -146,7 +144,7 @@ function RequestDetail({ id }: { id: string }) {
           <a href={`tel:${c.phone}`} className={buttonClass('secondary', 'sm')}>Gọi {c.phone}</a>
         </div>
         <dl className="mt-2 text-body-sm">
-          {req.status !== 'Completed' && <InfoRow label={req.approvedBy ? 'Tổng giá đã duyệt' : 'Giá niêm yết ước tính'}
+          {req.paymentStatus === null && <InfoRow label={req.approvedBy ? 'Tổng giá đã duyệt' : 'Giá niêm yết ước tính'}
             value={formatVnd(req.approvedBy ? req.quotedPrice : req.estimatedPrice)} />}
           <InfoRow label="Khoảng cách từ trạm" value={req.distanceKm == null ? '–' : `${req.distanceKm} km`} />
         </dl>
@@ -202,6 +200,8 @@ function StatusPanel({ req }: { req: RescueRequest }) {
           <p className="text-right text-caption text-text-sub">ETA cập nhật<br />lúc {formatTime(req.updatedAt)}</p>
         </section>
       );
+    case 'AwaitingPayment':
+      return <Alert tone="info">Công ty đã xử lý xong sự cố. Đơn sẽ hoàn tất khi công ty xác nhận đã nhận đủ tiền.</Alert>;
     case 'Completed':
       return <Alert tone="success">Yêu cầu đã hoàn tất lúc {formatDateTime(req.completedAt)}. Cảm ơn bạn đã sử dụng dịch vụ.</Alert>;
     case 'Cancelled':

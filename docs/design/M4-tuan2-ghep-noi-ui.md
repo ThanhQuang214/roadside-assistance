@@ -27,7 +27,7 @@ flowchart LR
   S04 -. "IC: khung chat (Tuần 3)" .-> CHAT["Chat theo đơn"]
 ```
 
-> Sơ đồ tuần 2 của công ty dưới đây có hộp thoại thanh toán cũ. Từ API 2.0, xác nhận hoàn tất chỉ kết thúc cứu hộ. Hai bên dùng [PaymentPanel](../../src/rescue-request/PaymentPanel.tsx) sau khi hoàn tất.
+> S04 và C-02 dùng [PaymentPanel](../../src/rescue-request/PaymentPanel.tsx) khi chờ thanh toán. Chỉ công ty xác nhận đủ tiền mới hoàn tất đơn.
 
 ### 1.2 Phân hệ Công ty cứu hộ (A3) – desktop 1440
 
@@ -38,7 +38,8 @@ flowchart LR
   C02["C-02 Điều phối đơn<br/>/company/dispatch – polling 5 s"] -- "ST: Hồ sơ & dịch vụ" --> C01
   C02 -- "DS: chọn đơn → khung chi tiết cùng màn" --> C02
   C02 -- "DC: Từ chối đơn" --> D2["Hộp thoại lý do từ chối"]
-  C02 -- "DC: Hoàn tất cứu hộ" --> D3["Hộp thoại thanh toán<br/>(lưu ngay / ghi sau)"]
+  C02 -- "DC: Đã xử lý xong" --> D3["Xác nhận chuyển sang chờ thanh toán"]
+  C02 -- "DC: Đã nhận đủ tiền" --> D5["Xác nhận thanh toán và hoàn tất đơn"]
   C01 -- "DC: Xóa gói" --> D4["Hộp thoại xác nhận xóa"]
   C01 & C02 -- "ST: Tài khoản" --> A03["A-03 Tài khoản"]
 ```
@@ -112,7 +113,7 @@ Chạy `npm run dev` với CSDL demo (1 người dùng, 2 công ty đã duyệt 
 2. S03: AI 503 → banner tự chọn; chọn "Vá / thay lốp" → 2 công ty (1,2 km ~13 phút; 9,7 km ~31 phút); đổi sang "Kích bình" → banner mở rộng bán kính; gửi → S04 banner "Đã gửi".
 3. C-02 báo 180.000 đ và ETA 15 phút. S04 hiển thị “Chờ khách duyệt giá”. A2 duyệt xong mới cho A3 bắt đầu.
 4. Thử duyệt đồng thời với hủy hoặc rút báo giá. Bên nhận 409 phải tải lại kết quả.
-5. Hoàn tất ở C-02. Chọn “Chưa” trên hộp thoại thanh toán không ghi gì. A3 xác nhận nhận đủ trước thì cả hai phía đều thấy “Đã thanh toán”.
+5. C-02 chọn “Đã xử lý xong”. Chọn “Chưa” trên hộp thoại thanh toán không ghi gì. A2 báo đã trả thì đơn vẫn mở. A3 xác nhận nhận đủ trước hoặc sau A2 thì cả hai phía đều thấy “Đã thanh toán” và “Hoàn tất”.
 6. Thử đơn khác với A2 báo đã trả trước. Cả hai hiển thị “Chờ công ty xác nhận” tới khi A3 nhận đủ. A2 vẫn có thể đánh giá và phản hồi dịch vụ.
 
 ### 5.2 Kiểm thử hồi quy UI do M4 bổ sung (27/11/2026)

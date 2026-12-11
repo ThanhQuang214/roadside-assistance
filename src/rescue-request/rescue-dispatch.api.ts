@@ -1,7 +1,7 @@
 // UC09 và UC15. Cùng một đơn chỉ có một báo giá, kể cả khi bằng giá niêm yết.
 import { Router } from 'express';
 import { getAuth, requireApprovedCompany, requireRole } from '../auth/auth-middleware.ts';
-import { check, confirmCompleted, requireRequestViewer, transition } from './rescue-store.ts';
+import { check, recordPayment, requireRequestViewer, transition } from './rescue-store.ts';
 import { validateEta, validatePrice, validateReason } from './rescue-validation.ts';
 
 export const dispatchRouter = Router();
@@ -59,11 +59,5 @@ dispatchRouter.post('/:id/complete', ...requireApprovedCompany, (req, res) => {
 // Vai trò trong phiên quyết định bên xác nhận. Client không chỉ định số tiền, nguồn hay trạng thái.
 dispatchRouter.put('/:id/payment', ...requireRequestViewer, (req, res) => {
   checkFields(req.body);
-  const action = getAuth(res).role === 'COMPANY' ? 'confirmPayment' : 'reportPayment';
-  res.json({ request: confirmCompleted(res, Number(req.params.id), action) });
-});
-
-dispatchRouter.put('/:id/service-received', ...requireRole('USER'), (req, res) => {
-  checkFields(req.body);
-  res.json({ request: confirmCompleted(res, Number(req.params.id), 'receiveService') });
+  res.json({ request: recordPayment(res, Number(req.params.id)) });
 });

@@ -57,11 +57,11 @@ transaction(db, () => {
   const reqStmt = db.prepare(`INSERT INTO rescue_requests (user_id, company_id, service_id, vehicle_type_id, lat, lng, address,
     description, contact_phone, distance_km, estimated_price, status, eta_minutes, cancel_reason, reject_reason,
     created_at, updated_at, accepted_at, started_at, completed_at, cancelled_at, rejected_at,
-    quoted_price, quoted_at, approved_by, payment_status, service_received)
+    quoted_price, quoted_at, approved_by, payment_status)
     VALUES ($user, $company, $service, (SELECT id FROM vehicle_types WHERE code = 'MOTORBIKE'), 21.0285, 105.85, 'Hồ Hoàn Kiếm, Hà Nội',
     $description, '0912345678', 2.5, $price, $status, $eta, $cancelReason, $rejectReason,
     $created, $updated, $accepted, $started, $completed, $cancelled, $rejected,
-    $quotedPrice, $quotedAt, $approvedBy, $payment, $received)`);
+    $quotedPrice, $quotedAt, $approvedBy, $payment)`);
   const classification = db.prepare(`INSERT INTO incident_classifications
     (request_id, incident_type, urgency, suggested_service_type_id, confidence, source)
     VALUES (?, ?, 'MEDIUM', (SELECT id FROM service_types WHERE code = ?), NULL, 'MANUAL')`);
@@ -69,18 +69,19 @@ transaction(db, () => {
     { user: customer, status: 'Pending' },
     { user: customer, status: 'Accepted' },
     { user: customer, status: 'InProgress' },
-    { user: customer, status: 'Completed', surcharge: 30000, payment: 'Unconfirmed' },
+    { user: customer, status: 'AwaitingPayment', surcharge: 30000, payment: 'Unconfirmed' },
     { user: customer, status: 'Cancelled' },
     { user: customer, status: 'Rejected' },
-    { user: customer, status: 'Completed', payment: 'Reported' },
-    { user: customer2, status: 'Completed', payment: 'Paid', received: true },
+    { user: customer, status: 'Completed', payment: 'Paid' },
+    { user: customer2, status: 'Completed', payment: 'Paid' },
     { user: customer2, status: 'Completed', payment: 'Paid' },
     { user: customer2, status: 'Pending', surcharge: 30000, awaitingApproval: true },
+    { user: customer2, status: 'AwaitingPayment', payment: 'Reported' },
   ];
-  const ids = examples.map(({ user, status, surcharge = 0, payment, received, awaitingApproval }, i) => {
+  const ids = examples.map(({ user, status, surcharge = 0, payment, awaitingApproval }, i) => {
     const svc = i % services.length;
     const [code, name, price, incident] = services[svc];
-    const accepted = ['Accepted', 'InProgress', 'Completed'].includes(status);
+    const accepted = ['Accepted', 'InProgress', 'AwaitingPayment', 'Completed'].includes(status);
     const quoted = accepted || awaitingApproval;
     const created = -1500 + i * 60;
     const id = Number(reqStmt.run({
@@ -89,11 +90,11 @@ transaction(db, () => {
       created: at(created), updated: at(created + 100),
       quotedPrice: quoted ? price + surcharge : null, quotedAt: quoted ? at(created + 5) : null, eta: quoted ? 20 : null,
       approvedBy: accepted ? user : null, accepted: accepted ? at(created + 10) : null,
-      started: status === 'InProgress' || status === 'Completed' ? at(created + 30) : null,
+      started: status === 'InProgress' || payment ? at(created + 30) : null,
       completed: status === 'Completed' ? at(created + 60) : null,
       cancelled: status === 'Cancelled' ? at(created + 10) : null, cancelReason: status === 'Cancelled' ? 'Đã tự xử lý' : null,
       rejected: status === 'Rejected' ? at(created + 10) : null, rejectReason: status === 'Rejected' ? 'Đội cứu hộ đang bận' : null,
-      payment: payment ?? null, received: received ? 1 : 0,
+      payment: payment ?? null,
     }).lastInsertRowid);
     classification.run(id, incident, code);
     return id;
@@ -106,6 +107,6 @@ transaction(db, () => {
   const message = db.prepare('INSERT INTO messages (request_id, sender_user_id, content, created_at) VALUES (?, ?, ?, ?)');
   message.run(ids[1], customer, 'Tôi đang đứng cạnh hồ, xin liên hệ trước khi đến.', at(-20));
   message.run(ids[1], a.owner, 'Đội cứu hộ chuẩn bị đi, dự kiến khoảng 20 phút.', at(-19));
-  console.log(`Đã tạo dữ liệu demo. Đơn chờ #${ids[0]}, chờ duyệt giá #${ids[9]}, đơn đang trao đổi #${ids[1]}, đơn hoàn tất chưa đánh giá #${ids[3]}.`);
+  console.log(`Đã tạo dữ liệu demo. Đơn chờ #${ids[0]}, chờ duyệt giá #${ids[9]}, đơn đang trao đổi #${ids[1]}, chờ thanh toán #${ids[3]}, chờ công ty xác nhận #${ids[10]}.`);
 });
 console.log(`Mật khẩu chung: ${password}\nTài khoản: ${emails.join(', ')}\nVị trí tìm cứu hộ gợi ý: Hồ Hoàn Kiếm, Hà Nội (21.0285, 105.8542).`);

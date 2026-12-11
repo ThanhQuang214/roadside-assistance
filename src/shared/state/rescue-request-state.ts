@@ -1,23 +1,23 @@
 /**
  * State Pattern – vòng đời RescueRequest (báo cáo mục 3.4.2).
- *   Pending ─quote→ Pending ─approve→ Accepted ─start→ InProgress ─complete→ Completed
+ *   Pending ─quote→ Pending ─approve→ Accepted ─start→ InProgress ─complete→ AwaitingPayment ─confirmPayment→ Completed
  *   Pending ─cancel→ Cancelled      Pending ─reject→ Rejected
  * Mỗi lớp State chỉ override thao tác được phép; mọi thao tác khác ném InvalidTransitionError (→ HTTP 409).
  * Kiểm tra dữ liệu đầu vào (ETA > 0, lý do không rỗng) do controller làm trước khi gọi (api-contract §1.4).
  */
 
-export const RESCUE_STATUSES = ['Pending', 'Accepted', 'InProgress', 'Completed', 'Cancelled', 'Rejected'] as const;
+export const RESCUE_STATUSES = ['Pending', 'Accepted', 'InProgress', 'AwaitingPayment', 'Completed', 'Cancelled', 'Rejected'] as const;
 export type RescueStatus = (typeof RESCUE_STATUSES)[number];
-export type RescueAction = 'quote' | 'approve' | 'decline' | 'reject' | 'cancel' | 'start' | 'complete' | 'updateEta' | 'reportPayment' | 'confirmPayment' | 'receiveService' | 'review';
+export type RescueAction = 'quote' | 'approve' | 'decline' | 'reject' | 'cancel' | 'start' | 'complete' | 'updateEta' | 'reportPayment' | 'confirmPayment' | 'review';
 
 /** Nhãn tiếng Việt – dùng cho thông báo lỗi 409 và chip trạng thái (shared/ui/feedback.tsx). */
 export const RESCUE_STATUS_LABEL: Record<RescueStatus, string> = {
   Pending: 'Chờ tiếp nhận', Accepted: 'Đã tiếp nhận', InProgress: 'Đang xử lý',
-  Completed: 'Hoàn tất', Cancelled: 'Đã hủy', Rejected: 'Bị từ chối',
+  AwaitingPayment: 'Chờ thanh toán', Completed: 'Hoàn tất', Cancelled: 'Đã hủy', Rejected: 'Bị từ chối',
 };
 const ACTION_LABEL: Record<RescueAction, string> = {
-  quote: 'báo giá', approve: 'duyệt giá', decline: 'từ chối giá', reject: 'từ chối đơn', cancel: 'hủy yêu cầu', start: 'bắt đầu xử lý', complete: 'hoàn tất đơn',
-  updateEta: 'cập nhật ETA', reportPayment: 'báo đã trả tiền', confirmPayment: 'xác nhận thanh toán', receiveService: 'xác nhận dịch vụ', review: 'đánh giá',
+  quote: 'báo giá', approve: 'duyệt giá', decline: 'từ chối giá', reject: 'từ chối đơn', cancel: 'hủy yêu cầu', start: 'bắt đầu xử lý', complete: 'báo đã xử lý xong',
+  updateEta: 'cập nhật ETA', reportPayment: 'báo đã trả tiền', confirmPayment: 'xác nhận thanh toán', review: 'đánh giá',
 };
 
 export class InvalidTransitionError extends Error {
@@ -39,6 +39,7 @@ export interface RescueLifecycleData {
   status: RescueStatus;
   userId: number;
   revision: number;
+  paymentStatus: 'Unconfirmed' | 'Reported' | 'Paid' | null;
   quotedPrice: number | null;
   quotedAt: string | null;
   approvedBy: number | null;
@@ -61,6 +62,8 @@ export interface RescueState {
   cancel(ctx: RescueRequestContext, reason: string): void;
   start(ctx: RescueRequestContext): void;
   complete(ctx: RescueRequestContext): void;
+  reportPayment(ctx: RescueRequestContext): void;
+  confirmPayment(ctx: RescueRequestContext): void;
   updateEta(ctx: RescueRequestContext, etaMinutes: number): void;
   canReview(): boolean;
 }
@@ -76,6 +79,8 @@ abstract class BaseState implements RescueState {
   cancel(_ctx: RescueRequestContext, _reason: string): void { throw this.deny('cancel'); }
   start(_ctx: RescueRequestContext): void { throw this.deny('start'); }
   complete(_ctx: RescueRequestContext): void { throw this.deny('complete'); }
+  reportPayment(_ctx: RescueRequestContext): void { throw this.deny('reportPayment'); }
+  confirmPayment(_ctx: RescueRequestContext): void { throw this.deny('confirmPayment'); }
   updateEta(_ctx: RescueRequestContext, _etaMinutes: number): void { throw this.deny('updateEta'); }
   canReview(): boolean { return false; }
   protected deny(action: RescueAction): InvalidTransitionError {
@@ -129,11 +134,23 @@ export class AcceptedState extends BaseState {
 export class InProgressState extends BaseState {
   readonly status = 'InProgress';
   override complete(ctx: RescueRequestContext): void {
-    ctx.data.completedAt = now();
-    ctx.transitionTo('Completed');
+    ctx.data.paymentStatus = 'Unconfirmed';
+    ctx.transitionTo('AwaitingPayment');
   }
   override updateEta(ctx: RescueRequestContext, etaMinutes: number): void {
     ctx.data.etaMinutes = etaMinutes;
+  }
+}
+
+export class AwaitingPaymentState extends BaseState {
+  readonly status = 'AwaitingPayment';
+  override reportPayment(ctx: RescueRequestContext): void {
+    ctx.data.paymentStatus = 'Reported';
+  }
+  override confirmPayment(ctx: RescueRequestContext): void {
+    ctx.data.paymentStatus = 'Paid';
+    ctx.data.completedAt = now();
+    ctx.transitionTo('Completed');
   }
 }
 
@@ -155,6 +172,7 @@ const STATES: Record<RescueStatus, RescueState> = {
   Pending: new PendingState(),
   Accepted: new AcceptedState(),
   InProgress: new InProgressState(),
+  AwaitingPayment: new AwaitingPaymentState(),
   Completed: new CompletedState(),
   Cancelled: new CancelledState(),
   Rejected: new RejectedState(),
@@ -186,6 +204,8 @@ export class RescueRequestContext {
   cancel(reason: string): void { this.state.cancel(this, reason); }
   start(): void { this.state.start(this); }
   complete(): void { this.state.complete(this); }
+  reportPayment(): void { this.state.reportPayment(this); }
+  confirmPayment(): void { this.state.confirmPayment(this); }
   updateEta(etaMinutes: number): void { this.state.updateEta(this, etaMinutes); }
   canReview(): boolean { return this.state.canReview(); }
 }

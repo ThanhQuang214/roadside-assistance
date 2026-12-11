@@ -2,7 +2,7 @@
 
 Hệ thống hỗ trợ sự cố xe trên đường · Người phụ trách: M3 · Use Case: **UC09 Tiếp nhận và điều phối cứu hộ**, **UC15 Xác nhận thanh toán cứu hộ**.
 Hợp đồng: [api-contract.md §2, §3.4](../contracts/api-contract.md) · Bảng `rescue_requests` trong [schema.sql](../contracts/schema.sql).
-Quy tắc hiện hành nằm ở mục 1 và [hợp đồng API 2.0](../contracts/api-contract.md). Hai sơ đồ Mermaid tại mục 2–3 dưới đây lưu thiết kế tuần 2 để đối chiếu với mốc `b271abe`.
+Quy tắc hiện hành nằm ở mục 1 và [hợp đồng API 2.2](../contracts/api-contract.md). Hai sơ đồ Mermaid tại mục 2–3 dưới đây lưu thiết kế tuần 2 để đối chiếu với mốc `b271abe`.
 
 ---
 
@@ -10,11 +10,11 @@ Quy tắc hiện hành nằm ở mục 1 và [hợp đồng API 2.0](../contract
 
 | File | Lớp thiết kế | Nội dung |
 |---|---|---|
-| [`src/rescue-request/rescue-dispatch.api.ts`](../../src/rescue-request/rescue-dispatch.api.ts) | `RescueDispatchController` | `POST …/:id/quote`, `…/approve-quote`, `…/decline-quote`, `…/reject`, `…/start`, `PATCH …/:id/eta`, `POST …/:id/complete`, `PUT …/:id/payment`, `PUT …/:id/service-received` |
-| [`src/rescue-request/rescue-store.ts`](../../src/rescue-request/rescue-store.ts) | `RescueRequestStore` (chung với M2) | `findRequest`, `listRequests` (COMPANY chỉ thấy đơn giao cho mình), `transition()`, `confirmCompleted()` |
+| [`src/rescue-request/rescue-dispatch.api.ts`](../../src/rescue-request/rescue-dispatch.api.ts) | `RescueDispatchController` | `POST …/:id/quote`, `…/approve-quote`, `…/decline-quote`, `…/reject`, `…/start`, `PATCH …/:id/eta`, `POST …/:id/complete`, `PUT …/:id/payment` |
+| [`src/rescue-request/rescue-store.ts`](../../src/rescue-request/rescue-store.ts) | `RescueRequestStore` (chung với M2) | `findRequest`, `listRequests` (COMPANY chỉ thấy đơn giao cho mình), `transition()`, `recordPayment()` |
 | [`src/rescue-request/rescue-validation.ts`](../../src/rescue-request/rescue-validation.ts) | `RescueRequestValidator` | `validateEta` (1–600), `validateReason`, `validatePrice` |
 | [`src/rescue-request/DispatchPage.tsx`](../../src/rescue-request/DispatchPage.tsx) | `RescueDispatchView` | Màn hình C-02, route `/company/dispatch` |
-| [`src/rescue-request/rescue.test.ts`](../../src/rescue-request/rescue.test.ts) | Test | Báo giá, duyệt, hủy, rút, xử lý, xác nhận sau hoàn tất, tranh chấp ghi và phân quyền |
+| [`src/rescue-request/rescue.test.ts`](../../src/rescue-request/rescue.test.ts) | Test | Báo giá, duyệt, hủy, rút, xử lý, xác nhận thanh toán và hoàn tất, tranh chấp ghi và phân quyền |
 
 Danh sách/chi tiết đơn dùng chung `GET /rescue-requests` và `GET /rescue-requests/:id` (trong `rescue-request.api.ts`) với middleware `requireRequestViewer` = USER hoặc COMPANY **đã duyệt**. Các đường dành riêng cho A3 dùng `requireApprovedCompany`. Cả hai bên dùng `requireRequestViewer` khi xác nhận thanh toán.
 
@@ -22,23 +22,12 @@ Danh sách/chi tiết đơn dùng chung `GET /rescue-requests` và `GET /rescue-
 
 1. C-02 gửi tổng giá đã bao gồm phụ phí và ETA. S04 hiển thị báo giá trong Pending, giữ quyền hủy. Không có thời hạn tự động. Từ chối giá là Cancelled với lý do “Không đồng ý giá”. A3 từ chối hoặc rút có lý do là Rejected. Sau đó A2 có thể tìm đơn vị khác.
 2. Chỉ một báo giá trên mỗi mã đơn. A2 gửi đúng giá đang xem. Máy chủ so khớp và lưu người duyệt cùng thời điểm chuyển Accepted. Khi ghi, kiểm tra cả trạng thái và phiên bản dòng. Bản ghi cạnh tranh đến sau nhận 409. Khi bắt đầu, kiểm tra lại bằng chứng duyệt. ETA được chỉnh ở Accepted và InProgress.
-3. A3 hoàn tất dịch vụ trước khi xác nhận thanh toán. [PaymentPanel](../../src/rescue-request/PaymentPanel.tsx) dùng chung ở C-02 và S04 chỉ hiển thị tổng giá đã duyệt. A2 báo đã trả chuyển sang chờ, A3 nhận đủ chuyển thẳng sang Paid từ cả hai trạng thái trước. Hai lệnh UPDATE chỉ ghi khi điều kiện còn đúng. Gửi lại không tạo lịch sử hoặc làm lùi trạng thái.
-4. Hai trang kiểm tra phiên bản đơn khi nhận kết quả. Nếu mất phản hồi, đọc lại dữ liệu máy chủ. Phản hồi dịch vụ UC04, xác nhận tiền UC15 và đánh giá UC06 độc lập. Trạng thái đơn vẫn Completed.
+3. “Đã xử lý xong” gọi `POST …/complete` từ InProgress sang AwaitingPayment với Unconfirmed. [PaymentPanel](../../src/rescue-request/PaymentPanel.tsx) ở C-02 và S04 chỉ hiển thị giá đã duyệt. A2 báo trả thì hiện Reported và đơn vẫn mở. A3 xác nhận nhận đủ ở một trong hai bước chờ thì một lần ghi chuyển Paid, Completed và đặt thời điểm hoàn tất. Không tự kết thúc theo thời gian.
+4. UC15 đọc và ghi trong cùng một giao dịch SQLite. PUT lặp trả kết quả hiện hành. Hai trang bỏ qua kết quả cũ theo revision và tải lại khi mất phản hồi. UC06 chỉ mở sau Completed và hoàn toàn tùy chọn.
 
 ### Khởi tạo SQLite
 
-Dùng một tệp SQLite mới nếu máy đang dùng dữ liệu từ phiên bản trước thay đổi duyệt giá. [openDb](../../src/shared/db.ts) khởi tạo theo [schema.sql](../contracts/schema.sql). Ứng dụng không tự chuyển đổi bảng cũ. Cập nhật cả frontend và backend cùng lúc.
-
-Để thử riêng trên Windows, mở PowerShell tại gốc dự án và chạy các lệnh sau trong cùng cửa sổ. Mỗi lần chạy tạo một tệp riêng trong thư mục data. Có thể dùng lại đường dẫn đã tạo cho những lần chạy sau.
-
-```powershell
-$env:DB_PATH = "data/demo-$([guid]::NewGuid()).db"
-Write-Output $env:DB_PATH
-npm run seed:demo
-npm run dev
-```
-
-SQLite yêu cầu báo giá có tổng tiền, thời điểm và ETA. Accepted, InProgress và Completed phải có giá đã được chính chủ đơn duyệt. Chỉ Completed có trạng thái thanh toán và nhận được phản hồi dịch vụ. Seed tạo trực tiếp từng mẫu hợp lệ, bao gồm hai tình huống Pending và ba trạng thái thanh toán.
+Nhóm thống nhất bắt đầu từ SQLite mới theo [schema 2.2](../contracts/schema.sql). Dùng `npm run seed:demo` một lần nếu cần tài khoản mẫu. S01 có đơn chờ thanh toán ở cả hai tình huống. Dùng `user@roadside.test` để thử báo trả, `customer@roadside.test` để xem đơn đã báo trả và `company1@roadside.test` để xác nhận nhận đủ. Đơn đã hoàn tất luôn có Paid và thời điểm hoàn tất.
 
 ---
 
@@ -160,7 +149,7 @@ classDiagram
   RescueRequest "1" *-- "0..1" PaymentRecord
 ```
 
-Các lớp PaymentForm và PaymentRecord trong sơ đồ lịch sử đã ngừng sử dụng. QuoteForm thu tổng giá một lần, PaymentPanel chỉ xác nhận và RescueRequestStore cập nhật trực tiếp dòng đơn theo [hợp đồng 2.0](../contracts/api-contract.md).
+Các lớp PaymentForm và PaymentRecord trong sơ đồ lịch sử đã ngừng sử dụng. QuoteForm thu tổng giá một lần, PaymentPanel chỉ xác nhận và RescueRequestStore cập nhật trực tiếp dòng đơn theo [hợp đồng 2.2](../contracts/api-contract.md).
 
 ---
 
@@ -169,11 +158,11 @@ Các lớp PaymentForm và PaymentRecord trong sơ đồ lịch sử đã ngừn
 | Vùng | Control & dữ liệu | Sự kiện → xử lý |
 |---|---|---|
 | Thanh trên | "Điều phối đơn" (đang chọn), "Hồ sơ & dịch vụ" → C-01, "Tài khoản" | Điều hướng (C-01 có link ngược "Điều phối đơn cứu hộ" khi đã duyệt) |
-| Bộ lọc | `SelectField` Trạng thái (Tất cả + 6 trạng thái); banner vàng "N yêu cầu đang chờ tiếp nhận" | Đổi lọc → tải lại ngay |
+| Bộ lọc | `SelectField` Trạng thái (Tất cả + 7 trạng thái); banner vàng "N yêu cầu đang chờ tiếp nhận" | Đổi lọc → tải lại ngay |
 | Bảng đơn | Mã, Gửi lúc, Dịch vụ, Phương tiện, Khoảng cách, chip trạng thái; dòng đang chọn tô xanh | Polling 5 s; đơn Pending mới → toast; chạm mã → mở chi tiết |
 | Chi tiết | Khách, SĐT (bấm gọi), loại xe, dịch vụ + giá, phân loại sự cố (AI / khách tự chọn), khoảng cách, địa chỉ, tọa độ, mô tả, ảnh (mở tab mới), ETA, lý do hủy/từ chối, thanh toán; `MarkersMap` sự cố + trạm | Tự làm mới cùng polling |
 | Thao tác | Tổng giá và ETA 1–600 phút khi báo giá. Chỉ cho rút và nêu lý do khi chờ khách. Mở thao tác bắt đầu sau duyệt. | Lỗi theo ô hiện dưới ô; 409 / lỗi mạng → banner đỏ + nút "Tải lại"; thành công → toast |
-| Hộp thoại | Từ chối hoặc rút kèm lý do. Xác nhận hoàn tất tách khỏi xác nhận đã nhận đủ tiền. “Chưa” giữ nguyên dữ liệu. | Esc / Quay lại để đóng |
+| Hộp thoại | Từ chối hoặc rút kèm lý do. “Đã xử lý xong” mở UC15. “Đã nhận đủ tiền” hoàn tất đơn. “Chưa” giữ nguyên dữ liệu. | Esc / Quay lại để đóng |
 
 ## 5. Việc còn mở
 1. Gán phương tiện (`rescue_vehicles`) cho đơn khi nhận chưa có trong contract – đề xuất bàn ở họp Chủ Nhật nếu cần cho demo.

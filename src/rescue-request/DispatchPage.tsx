@@ -168,9 +168,9 @@ export default function DispatchPage() {
           onClose={() => setDialog(null)} />
       )}
       {dialog === 'complete' && detail?.status === 'InProgress' && (
-        <ConfirmDialog title={`Hoàn tất yêu cầu #${detail.id}?`} confirmLabel="Xác nhận hoàn tất"
-          message="Sau khi hoàn tất cứu hộ, hai bên có thể xác nhận thanh toán riêng."
-          onConfirm={async () => { await act('complete', 'POST', {}, 'Đã hoàn tất cứu hộ'); setDialog(null); }}
+        <ConfirmDialog title={`Đã xử lý xong yêu cầu #${detail.id}?`} confirmLabel="Chuyển sang chờ thanh toán"
+          message="Đơn vẫn mở cho đến khi công ty xác nhận đã nhận đủ tiền."
+          onConfirm={async () => { await act('complete', 'POST', {}, 'Đã chuyển sang chờ thanh toán'); setDialog(null); }}
           onClose={() => setDialog(null)} />
       )}
       {toast}
@@ -187,7 +187,7 @@ function RequestInfo({ r }: { r: RescueRequest }) {
         <InfoRow label="Điện thoại liên hệ" value={<a href={`tel:${r.contactPhone}`} className="font-medium text-primary">{r.contactPhone}</a>} />
         <InfoRow label="Phương tiện" value={r.vehicleType.name} />
         <InfoRow label="Dịch vụ yêu cầu" value={r.service.name} />
-        {r.status !== 'Completed' && <InfoRow label={r.approvedBy ? 'Tổng giá đã duyệt' : r.quotedPrice != null ? 'Tổng giá đã báo' : 'Giá niêm yết'}
+        {r.paymentStatus === null && <InfoRow label={r.approvedBy ? 'Tổng giá đã duyệt' : r.quotedPrice != null ? 'Tổng giá đã báo' : 'Giá niêm yết'}
           value={formatVnd(r.quotedPrice ?? r.estimatedPrice)} />}
         {r.classification && (
           <InfoRow label="Phân loại sự cố" value={`${INCIDENT_LABEL[r.classification.incidentType]} · khẩn cấp ${URGENCY_LABEL[r.classification.urgency]}${r.classification.source === 'MANUAL' ? ' (khách tự chọn)' : ' (AI)'}`} />
@@ -196,10 +196,10 @@ function RequestInfo({ r }: { r: RescueRequest }) {
         {r.address && <InfoRow label="Địa chỉ" value={r.address} />}
         <InfoRow label="Tọa độ" value={`${r.lat}, ${r.lng}`} />
         <InfoRow label="Gửi lúc" value={formatDateTime(r.createdAt)} />
-        {r.etaMinutes != null && <InfoRow label="ETA đã phản hồi" value={`${r.etaMinutes} phút`} />}
+        {r.paymentStatus === null && r.etaMinutes != null && <InfoRow label="ETA đã phản hồi" value={`${r.etaMinutes} phút`} />}
         {r.cancelReason && <InfoRow label="Lý do khách hủy" value={r.cancelReason} />}
         {r.rejectReason && <InfoRow label={r.quotedAt ? 'Lý do rút báo giá' : 'Lý do từ chối'} value={r.rejectReason} />}
-        {r.status === 'Completed' && r.serviceReceived && <InfoRow label="Dịch vụ" value="Khách đã nhận dịch vụ" />}
+        {r.completedAt && <InfoRow label="Hoàn tất lúc" value={formatDateTime(r.completedAt)} />}
       </dl>
       <p className="whitespace-pre-line rounded-control bg-background p-3 text-body-sm">{r.description}</p>
       {r.photoUrl && (
@@ -237,12 +237,13 @@ function Actions({ r, busy, act, onReject, onComplete }: { r: RescueRequest; bus
             onSubmit={(etaMinutes) => act('eta', 'PATCH', { etaMinutes }, 'Đã cập nhật ETA', true)} />
           {r.status === 'Accepted'
             ? <Button size="sm" className="self-start" loading={busy} onClick={() => act('start', 'POST', undefined, 'Đã chuyển sang Đang xử lý')}>Bắt đầu xử lý</Button>
-            : <Button size="sm" className="self-start" disabled={busy} onClick={onComplete}>Hoàn tất cứu hộ</Button>}
+            : <Button size="sm" className="self-start" disabled={busy} onClick={onComplete}>Đã xử lý xong</Button>}
         </div>
       );
+    case 'AwaitingPayment':
     case 'Completed':
       return <PaymentPanel request={r} company busy={busy}
-        onConfirm={() => act('payment', 'PUT', undefined, 'Đã nhận đủ tiền cứu hộ')} />;
+        onConfirm={() => act('payment', 'PUT', undefined, 'Đã nhận đủ tiền và hoàn tất đơn')} />;
     default:
       return null;
   }

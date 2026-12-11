@@ -69,7 +69,8 @@ function RequestCard({ r, highlight }: { r: RescueRequest; highlight?: boolean }
         <RescueStatusChip status={r.status} quoted={r.quotedPrice != null} />
       </div>
       <span className="text-body-sm text-text-sub">{r.company.name} · {formatDateTime(r.createdAt)}</span>
-      {highlight && r.status !== 'Pending' && r.etaMinutes != null && <span className="text-body-sm font-medium text-primary">Dự kiến đến trong ~{r.etaMinutes} phút</span>}
+      {r.paymentStatus === 'Reported' && <span className="text-body-sm text-text-sub">Chờ công ty xác nhận</span>}
+      {(r.status === 'Accepted' || r.status === 'InProgress') && r.etaMinutes != null && <span className="text-body-sm font-medium text-primary">Dự kiến đến trong ~{r.etaMinutes} phút</span>}
     </Link>
   );
 }

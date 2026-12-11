@@ -1,6 +1,8 @@
 # CONTRACT 2/3 – api-contract.md (Single Source of Truth – do M1 quản lý)
 
-**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 2.1 · Tìm lại đơn vị và kiểm tra khi khóa công ty.
+**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 2.2 · Chờ thanh toán trước khi hoàn tất.
+
+**2.2** thêm `AwaitingPayment`, bỏ xác nhận nhận dịch vụ và thay đổi thời điểm hoàn tất (§2). Cập nhật cả API, UI và [khởi tạo SQLite theo nghiệp vụ mới](../design/M3-tuan2-dieu-phoi.md#khởi-tạo-sqlite).
 
 **2.1** bổ sung `409 CONFLICT` khi khóa công ty còn đơn mở (§3.6). Luồng S04 → S03 dùng lại API hiện có (§3.3–3.4). Giữ nguyên schema SQLite của 2.0.
 
@@ -70,7 +72,7 @@ Mọi lỗi trả cùng một dạng (đã cài trong `src/shared/http.ts`, modu
 
 ## 2. Vòng đời đơn cứu hộ (State Pattern – `src/shared/state/`)
 
-Trạng thái: `Pending` → `Accepted` → `InProgress` → `Completed`; nhánh kết thúc `Cancelled`, `Rejected`.
+Trạng thái: `Pending` → `Accepted` → `InProgress` → `AwaitingPayment` → `Completed`; nhánh kết thúc `Cancelled`, `Rejected`.
 
 | Trạng thái hiện tại | Thao tác | Trạng thái mới | Ai làm | Endpoint |
 |---|---|---|---|---|
@@ -81,9 +83,9 @@ Trạng thái: `Pending` → `Accepted` → `InProgress` → `Completed`; nhánh
 | Pending | `cancel(reason)` | Cancelled | USER | `POST /rescue-requests/:id/cancel` |
 | Accepted | `start()` | InProgress | COMPANY | `POST /rescue-requests/:id/start` |
 | Accepted, InProgress | `updateEta(etaMinutes)` | (giữ nguyên) | COMPANY | `PATCH /rescue-requests/:id/eta` |
-| InProgress | `complete()` | Completed | COMPANY | `POST /rescue-requests/:id/complete` |
-| Completed đã duyệt giá | xác nhận theo vai trò | Completed | USER hoặc COMPANY | `PUT /rescue-requests/:id/payment` |
-| Completed | phản hồi đã nhận dịch vụ | Completed | USER | `PUT /rescue-requests/:id/service-received` |
+| InProgress | `complete()` · Đã xử lý xong | AwaitingPayment / Unconfirmed | COMPANY | `POST /rescue-requests/:id/complete` |
+| AwaitingPayment / Unconfirmed | `reportPayment()` · Đã trả tiền | AwaitingPayment / Reported | USER | `PUT /rescue-requests/:id/payment` |
+| AwaitingPayment / Unconfirmed hoặc Reported | `confirmPayment()` · Đã nhận đủ tiền | Completed / Paid | COMPANY | `PUT /rescue-requests/:id/payment` |
 | Completed | `canReview()` = true | – | USER | `POST /rescue-requests/:id/review` |
 
 Mỗi đơn chỉ được báo giá một lần. Khi công ty gửi báo giá, `quotedAt` ghi thời điểm phản hồi. Công ty từ chối trước hoặc rút sau khi báo giá đều dùng `reject` kèm lý do. Không tự hết hạn. Chủ đơn có thể hủy khi Pending hoặc chọn từ chối báo giá để lưu lý do “Không đồng ý giá”.
@@ -92,7 +94,7 @@ Khách gửi lại đúng tổng giá đang xem, kể cả khi bằng giá niêm
 
 Sai trạng thái, giá không khớp hoặc tranh chấp ghi trả `409 INVALID_STATE_TRANSITION` kèm `details = { status, action }`. `saveRescueRequest` đối chiếu trạng thái và `revision` trong cùng UPDATE. Khi duyệt, hủy và rút đồng thời chỉ một thao tác thành công. Client đọc lại đơn sau xung đột hoặc lỗi mạng.
 
-### 2.1 Xác nhận sau Completed
+### 2.1 UC15 · Xác nhận tiền và hoàn tất đơn
 
 | Trước | A2 báo đã trả | A3 nhận đủ tiền |
 |---|---|---|
@@ -100,7 +102,9 @@ Sai trạng thái, giá không khớp hoặc tranh chấp ghi trả `409 INVALID
 | Reported · Chờ công ty xác nhận | Reported | Paid |
 | Paid · Đã thanh toán | Paid | Paid |
 
-Chọn “Chưa” không gửi yêu cầu. Gọi lặp trả 200 với trạng thái hiện có. Chỉ lưu trạng thái, không lưu nguồn hoặc lịch sử xác nhận. Lệnh UPDATE có điều kiện nên A2 không thể ghi lùi từ Paid. Trước Completed, `paymentStatus` là null và PUT thanh toán trả 409. Khi chuyển Completed, đơn luôn có tổng giá đã duyệt và bắt đầu ở Unconfirmed. Phản hồi `serviceReceived` của A2 và đánh giá UC06 độc lập với nhau và với UC15.
+Trước AwaitingPayment, `paymentStatus` là null và PUT thanh toán trả 409. “Đã xử lý xong” giữ giá đã duyệt, mở UC15 ở Unconfirmed và để `completedAt` trống. Khách báo đã trả chỉ chuyển sang Reported. Chọn “Chưa” hoặc im lặng giữ nguyên đơn. Hai bên tự giao nhận tiền ngoài ứng dụng.
+
+Chỉ công ty được giao xác nhận đủ tiền. Một UPDATE ghi Paid, Completed và `completedAt`. SQLite lấy quyền ghi trước khi đọc trạng thái. PUT lặp trả 200 với kết quả hiện có, không tăng revision hay thay giờ hoàn tất. Không lưu nguồn hay lịch sử xác nhận. UC06 tùy chọn sau Completed, độc lập với vòng đời đơn.
 
 ---
 
@@ -149,7 +153,6 @@ Chọn “Chưa” không gửi yêu cầu. Gọi lặp trả 200 với trạng 
 | PATCH | `/rescue-requests/:id/eta` | COMPANY | `{ etaMinutes }` | `200 { request }` |
 | POST | `/rescue-requests/:id/complete` | COMPANY | – | `200 { request }` |
 | PUT | `/rescue-requests/:id/payment` | USER hoặc COMPANY | – | `200 { request }` |
-| PUT | `/rescue-requests/:id/service-received` | USER | – | `200 { request }` |
 
 **Tìm đơn vị khác từ S04.** Client đọc lại đơn qua `GET /rescue-requests/:id` (khách khác nhận 404). Chỉ dùng thông tin sự cố từ đơn của chính khách đã `Cancelled` hoặc `Rejected`. S03 gọi lại `GET /matching/companies`. Sau khi chọn gói và bấm gửi, khách tạo một đơn `Pending` bằng POST như bình thường. Đơn cũ giữ nguyên. Đơn mới cần báo giá, ETA và duyệt giá riêng.
 
@@ -168,7 +171,7 @@ RescueRequest = {
   classification: { incidentType, urgency, confidence, source } | null,
   quotedPrice: number | null, quotedAt: string | null, approvedBy: number | null,
   paymentStatus: "Unconfirmed" | "Reported" | "Paid" | null,
-  serviceReceived: boolean, revision: number,
+  revision: number,
   reviewed: boolean
 }
 ```
@@ -210,7 +213,7 @@ Vehicle = { id, kind, plateNumber, status: "Available" | "Busy" | "Maintenance" 
 ```ts
 Account = { id, email, phone, fullName, role, isLocked: boolean, createdAt, companyName: string | null }
 Stats = {
-  requests: { total, byStatus: Record<RescueStatus, number>,       // đủ 6 trạng thái, thiếu = 0
+  requests: { total, byStatus: Record<RescueStatus, number>,       // đủ 7 trạng thái, thiếu = 0
               completionRate: number | null },                   // Completed / (Completed + Cancelled + Rejected); null khi chưa có đơn kết thúc
   serviceTypes: [{ code, name, count }],                         // số đơn theo loại dịch vụ, đủ 6 loại, nhiều nhất trước
   incidentTypes: [{ incidentType, count }],                      // số đơn theo nhãn sự cố (AI hoặc tự chọn)
@@ -219,9 +222,9 @@ Stats = {
 }
 ```
 
-**UC13.** Khi `isLocked = true` với COMPANY, máy chủ kiểm tra ngay trong lệnh ghi. Chỉ cần một đơn `Pending` (chưa báo giá hoặc chờ duyệt giá), `Accepted` hay `InProgress` của công ty là đủ để từ chối khóa. Tài khoản và các đơn giữ nguyên. Nếu khóa thành công trước, UC03 kiểm tra lại sau khi chờ bản đồ và trả `400 VALIDATION_ERROR` tại `serviceId`. Mở khóa không phụ thuộc đơn và không thay đổi trạng thái duyệt hồ sơ hay gói dịch vụ.
+**UC13.** Khi `isLocked = true` với COMPANY, máy chủ kiểm tra ngay trong lệnh ghi. Chỉ cần một đơn `Pending` (chưa báo giá hoặc chờ duyệt giá), `Accepted`, `InProgress` hay `AwaitingPayment` của công ty là đủ để từ chối khóa. Tài khoản và các đơn giữ nguyên. Nếu khóa thành công trước, UC03 kiểm tra lại sau khi chờ bản đồ và trả `400 VALIDATION_ERROR` tại `serviceId`. Mở khóa không phụ thuộc đơn và không thay đổi trạng thái duyệt hồ sơ hay gói dịch vụ.
 
-`Cancelled`, `Rejected` và `Completed` đều đã kết thúc. Với `Completed` chưa `Paid`, khách vẫn có thể báo đã trả. Công ty đang bị khóa cần được mở khóa để xác nhận đã nhận đủ.
+`Cancelled`, `Rejected` và `Completed` đều đã kết thúc. UC12 tính đơn chờ tiền vào số đơn mở. Cả hai bước chờ đều cho phép nhắn tin theo UC07 và chặn khóa công ty theo UC13. Không hủy, đổi ETA hay đánh giá khi đang chờ tiền.
 
 ### 3.7 Đánh giá & tin nhắn – M2 / M4 (`src/feedback-chat`) · UC06, UC07 (Tuần 3)
 | Method | Path | Quyền | Body / Response |

@@ -208,7 +208,9 @@ Quyết định thiết kế:
 | **S01** Home `/` | Nút Danger 56 px "Gọi cứu hộ ngay"; nhóm "Đang xử lý" (viền primary, ETA); "Lịch sử yêu cầu" (chip trạng thái, công ty, thời gian) | Nút → S02; chạm thẻ → S04 |
 | **S02** Tạo yêu cầu `/requests/new` | `LocationPicker` (tự lấy GPS, banner vàng khi lỗi); ô Địa chỉ/mốc (≤ 255); 3 nút chọn loại xe; Mô tả (đếm `x/500`, tối thiểu 10); SĐT liên hệ (mặc định SĐT tài khoản); Ảnh hiện trường (JPG/PNG/WebP ≤ 5 MB, xem trước, "Bỏ ảnh") | "Phân tích & Tìm cứu hộ" → validate, lỗi dưới ô và focus ô lỗi → gọi AI (loading "Đang phân tích…") → S03 |
 | **S03** Chọn đơn vị | Thẻ tóm tắt (kết quả AI hoặc banner "tự chọn dịch vụ", mô tả); chọn Loại dịch vụ; 3 nút sắp xếp Gần nhất / Đánh giá cao nhất / Cân bằng; danh sách thẻ radio (tên, gói, km, ETA, giá, ★); thanh dưới cố định "Gửi yêu cầu cứu hộ" | Đổi dịch vụ / sắp xếp / bán kính → tải lại; rỗng → "Mở rộng lên X km"; gửi → S04 (replace, không quay lại form đã gửi) |
-| **S04** Theo dõi `/requests/:id` | Hiển thị báo giá và ETA trong Pending. Duyệt giá hoặc từ chối và hủy. Khi Completed, xem tổng giá đã duyệt, báo đã trả, phản hồi đã nhận dịch vụ và đánh giá độc lập. | Polling 5 giây khi đơn đang mở hoặc UC15 chưa Paid. Cho hủy khi Pending và tìm đơn vị khác sau Rejected hoặc Cancelled. |
+| **S04** Theo dõi `/requests/:id` | Hiển thị báo giá và ETA trong Pending. Duyệt giá hoặc từ chối và hủy. Khi AwaitingPayment, xem giá đã duyệt, báo đã trả hoặc chờ công ty xác nhận. Sau Completed có thể đánh giá. | Polling 5 giây khi đơn đang mở. Cho hủy khi Pending và tìm đơn vị khác sau Rejected hoặc Cancelled. |
+
+S01 giữ đơn chờ tiền trong nhóm đang xử lý và ẩn ETA. S04 vẫn cho nhắn tin khi chờ thanh toán, ẩn gợi ý tự xử lý sự cố và chặn đánh giá cho tới khi công ty xác nhận đã nhận đủ.
 
 ## 5. Việc còn mở
 1. Lưu bản nháp S02 khi mất mạng (UI Guidelines 3.2.1-c) – hiện chỉ giữ trong bộ nhớ trang; tải lại trang sẽ mất.

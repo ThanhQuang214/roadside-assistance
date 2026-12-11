@@ -6,7 +6,7 @@ import CreateRequestPage from './CreateRequestPage.tsx';
 import DispatchPage from './DispatchPage.tsx';
 import RescueHomePage from './RescueHomePage.tsx';
 import TrackRequestPage from './TrackRequestPage.tsx';
-import type { CompletedRequest, RescueRequest } from './rescue-store.ts';
+import type { PaymentRequest, RescueRequest } from './rescue-store.ts';
 
 const mocks = vi.hoisted(() => ({ apiFetch: vi.fn() }));
 
@@ -26,7 +26,7 @@ vi.mock('../shared/ui/map.tsx', () => ({
   MarkersMap: () => <div aria-label="Bản đồ vị trí" />,
 }));
 
-const request: RescueRequest = {
+const request = {
   id: 12,
   status: 'Pending',
   createdAt: '2026-11-27T02:00:00.000Z',
@@ -52,9 +52,9 @@ const request: RescueRequest = {
   cancelReason: null,
   rejectReason: null,
   classification: null,
-  paymentStatus: null, quotedPrice: null, quotedAt: null, approvedBy: null, serviceReceived: false, revision: 0,
+  paymentStatus: null, quotedPrice: null, quotedAt: null, approvedBy: null, revision: 0,
   reviewed: false,
-};
+} satisfies RescueRequest;
 
 beforeEach(() => { mocks.apiFetch.mockReset(); });
 
@@ -196,10 +196,13 @@ describe('ghép nối UI tuần 2', () => {
 
 describe('Báo giá và xác nhận sau cứu hộ', () => {
   const quoted = { ...request, quotedAt: request.createdAt, quotedPrice: 180000, etaMinutes: 25, revision: 1 } satisfies RescueRequest;
-  const completed: CompletedRequest = {
-    ...quoted, status: 'Completed', acceptedAt: request.createdAt, completedAt: request.updatedAt,
+  const waiting = {
+    ...quoted, status: 'AwaitingPayment', acceptedAt: request.createdAt, startedAt: request.updatedAt,
     approvedBy: request.user.id, paymentStatus: 'Unconfirmed', revision: 4,
-  };
+  } satisfies PaymentRequest;
+  const completed = {
+    ...waiting, status: 'Completed', completedAt: request.updatedAt, paymentStatus: 'Paid', revision: 6,
+  } satisfies PaymentRequest;
   const button = (name: string) => screen.getByRole('button', { name });
   const track = () => render(
     <MemoryRouter initialEntries={['/requests/12']}>
@@ -209,7 +212,7 @@ describe('Báo giá và xác nhận sau cứu hộ', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('C-02 gửi tổng giá kèm ETA, chỉ được rút báo giá khi đang chờ', async () => {
-    let current = request;
+    let current: RescueRequest = request;
     mocks.apiFetch.mockImplementation(async (path, init) => {
       if (path.includes('/messages')) return { items: [] };
       if (path === '/rescue-requests') return { items: [current] };
@@ -354,9 +357,50 @@ describe('Báo giá và xác nhận sau cứu hộ', () => {
       expect(mocks.apiFetch).toHaveBeenCalledTimes(1);
     });
 
-  it.each([false, true])('Completed tự cập nhật, không lùi khi GET cũ về muộn (công ty = %s)', async company => {
+  it('S01 xếp đơn chờ tiền vào nhóm đang mở và ẩn ETA', async () => {
+    mocks.apiFetch.mockResolvedValue({ items: [{ ...waiting, paymentStatus: 'Reported' }, { ...completed, id: 13 }] });
+    render(<MemoryRouter><RescueHomePage /></MemoryRouter>);
+    const open = within(await screen.findByRole('region', { name: 'Yêu cầu đang xử lý' }));
+    expect(open.getByText('Chờ thanh toán')).toBeTruthy();
+    expect(open.getByText('Chờ công ty xác nhận')).toBeTruthy();
+    expect(screen.queryByText(/Dự kiến đến/)).toBeNull();
+    expect(within(screen.getByRole('region', { name: 'Lịch sử yêu cầu' })).getByText('Hoàn tất')).toBeTruthy();
+  });
+
+  it('C-02 xử lý xong mở thanh toán, mất phản hồi xác nhận vẫn tải lại đúng đơn hoàn tất', async () => {
+    let current: RescueRequest = { ...waiting, status: 'InProgress', paymentStatus: null, revision: 3 };
+    mocks.apiFetch.mockImplementation(async (path, init) => {
+      if (path.includes('/messages')) return { items: [] };
+      if (path === '/rescue-requests') return { items: [current] };
+      if (path.endsWith('/complete')) {
+        expect(init.method).toBe('POST');
+        current = waiting;
+      }
+      if (path.endsWith('/payment')) {
+        current = completed;
+        throw new Error('Mất phản hồi.');
+      }
+      return { request: current };
+    });
+    const u = userEvent.setup();
+    render(<MemoryRouter><DispatchPage /></MemoryRouter>);
+    await u.click(await screen.findByText('#12'));
+    await u.click(button('Đã xử lý xong'));
+    await u.click(button('Chuyển sang chờ thanh toán'));
+    const detail = within(screen.getByRole('region', { name: 'Chi tiết yêu cầu' }));
+    expect(await detail.findByText('Chờ thanh toán')).toBeTruthy();
+    expect(detail.queryByText('Hoàn tất lúc')).toBeNull();
+    expect(detail.queryByText('Cập nhật ETA')).toBeNull();
+    await u.click(button('Đã nhận đủ tiền'));
+    await u.click(button('Xác nhận'));
+    expect(await detail.findByText('Đã thanh toán')).toBeTruthy();
+    expect(detail.getByText('Hoàn tất lúc')).toBeTruthy();
+    expect(detail.queryByText('Đã nhận đủ tiền')).toBeNull();
+  });
+
+  it.each([false, true])('Chờ thanh toán tự cập nhật, không lùi khi GET cũ về muộn (công ty = %s)', async company => {
     const timers = vi.spyOn(globalThis, 'setInterval');
-    let current = completed;
+    let current: PaymentRequest = waiting;
     let delayed: ((r: { request: RescueRequest }) => void) | undefined;
     let hold = false;
     mocks.apiFetch.mockImplementation(async (path, init) => {
@@ -365,7 +409,7 @@ describe('Báo giá và xác nhận sau cứu hộ', () => {
       if (path.endsWith('/payment')) {
         expect(init.method).toBe('PUT');
         expect(init.body).toBeUndefined();
-        current = { ...current, paymentStatus: company ? 'Paid' : 'Reported', revision: 5 };
+        current = company ? completed : { ...waiting, paymentStatus: 'Reported', revision: 5 };
       } else if (hold) {
         hold = false;
         return new Promise(resolve => { delayed = resolve; });
@@ -391,20 +435,24 @@ describe('Báo giá và xác nhận sau cứu hộ', () => {
     expect(delayed).toBeDefined();
     await u.click(button(label));
     await u.click(button('Xác nhận'));
-    await act(async () => { delayed!({ request: completed }); await pending; });
+    await act(async () => { delayed!({ request: waiting }); await pending; });
     expect(screen.getByText(company ? 'Đã thanh toán' : 'Chờ công ty xác nhận')).toBeTruthy();
     if (!company) {
-      current = { ...current, revision: 6, paymentStatus: 'Paid' };
+      expect(screen.queryByText('Gửi đánh giá')).toBeNull();
+      expect(screen.queryByText('Hủy yêu cầu')).toBeNull();
+      expect(screen.queryByText(/xem cẩm nang/)).toBeNull();
+      expect(screen.queryByText('Hoàn tất lúc')).toBeNull();
+      current = completed;
       await act(async () => { await tick(); });
       expect(screen.getByText('Đã thanh toán')).toBeTruthy();
-      expect(button('Đã nhận dịch vụ')).toBeTruthy();
+      expect(button('Gửi đánh giá')).toBeTruthy();
     }
     expect(screen.queryByText(label)).toBeNull();
   });
 
-  it('C-02 tự thấy khách báo trả trên đơn đã hoàn tất, không có ô sửa tiền', async () => {
+  it('C-02 tự thấy khách báo trả trên đơn chờ thanh toán, không có ô sửa tiền', async () => {
     const timers = vi.spyOn(globalThis, 'setInterval');
-    let current = completed;
+    let current: PaymentRequest = waiting;
     mocks.apiFetch.mockImplementation(async path => {
       if (path.includes('/messages')) return { items: [] };
       return path === '/rescue-requests' ? { items: [current] } : { request: current };
@@ -413,7 +461,7 @@ describe('Báo giá và xác nhận sau cứu hộ', () => {
     render(<MemoryRouter><DispatchPage /></MemoryRouter>);
     await u.click(await screen.findByText('#12'));
     expect(await screen.findByText('Chưa có xác nhận')).toBeTruthy();
-    current = { ...completed, paymentStatus: 'Reported', revision: 5 };
+    current = { ...waiting, paymentStatus: 'Reported', revision: 5 };
     const tick = timers.mock.calls.filter(([, ms]) => ms === 5000).at(-1)![0] as () => Promise<void>;
     await act(async () => { await tick(); });
     expect(screen.getByText('Chờ công ty xác nhận')).toBeTruthy();
@@ -421,15 +469,14 @@ describe('Báo giá và xác nhận sau cứu hộ', () => {
     expect(screen.queryByRole('spinbutton')).toBeNull();
   });
 
-  it('S04 đọc lại sau mất phản hồi PUT, giữ lựa chọn phản hồi dịch vụ độc lập', async () => {
-    let current = completed;
+  it('S04 đọc lại sau mất phản hồi PUT, chỉ hiện đánh giá khi đã hoàn tất', async () => {
+    let current: PaymentRequest = waiting;
     mocks.apiFetch.mockImplementation(async path => {
       if (path.includes('/messages')) return { items: [] };
       if (path.endsWith('/payment')) {
-        current = { ...completed, paymentStatus: 'Paid', revision: 6 };
+        current = completed;
         throw new Error('Mất phản hồi.');
       }
-      if (path.endsWith('/service-received')) current = { ...current, serviceReceived: true, revision: 7 };
       return { request: current };
     });
     const u = userEvent.setup();
@@ -438,8 +485,8 @@ describe('Báo giá và xác nhận sau cứu hộ', () => {
     await u.click(button('Xác nhận'));
     expect(await screen.findByText('Đã thanh toán')).toBeTruthy();
     expect(screen.queryByText('Đã trả tiền')).toBeNull();
-    await u.click(button('Đã nhận dịch vụ'));
-    expect(await screen.findByText('Bạn đã nhận dịch vụ.')).toBeTruthy();
+    expect(screen.queryByText('Đã nhận dịch vụ')).toBeNull();
+    expect(button('Gửi đánh giá')).toBeTruthy();
     expect(screen.getByText('Đã thanh toán')).toBeTruthy();
   });
 });

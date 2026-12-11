@@ -1,21 +1,21 @@
 // Dùng chung phía Người gặp sự cố (M2) và Công ty (M3): đọc RescueRequest đúng dạng api-contract.md §3.4,
 // giới hạn theo người đang đăng nhập, và chuyển trạng thái qua State Pattern (§2).
 import type { RequestHandler, Response } from 'express';
-import { getDb } from '../shared/db.ts';
+import { getDb, transaction } from '../shared/db.ts';
 import { HttpError } from '../shared/http.ts';
 import { checkApprovedCompany, getAuth, requireRole } from '../auth/auth-middleware.ts';
 import type { FieldError } from '../auth/auth-validation.ts';
 import { InvalidTransitionError, type RescueAction, type RescueRequestContext, type RescueStatus } from '../shared/state/rescue-request-state.ts';
 import { loadRescueRequest, saveRescueRequest } from '../shared/state/rescue-request-store.ts';
 import type { Classification } from '../matching-ai/incident-types.ts';
-import type { PAYMENT_LABEL } from './rescue-validation.ts';
 
 type ApprovedQuote = { quotedPrice: number; quotedAt: string; approvedBy: number; acceptedAt: string };
 type RequestProgress =
   | { status: 'Pending' | 'Cancelled' | 'Rejected'; quotedPrice: number | null; quotedAt: string | null;
       approvedBy: null; acceptedAt: null; paymentStatus: null }
   | (ApprovedQuote & { status: 'Accepted' | 'InProgress'; paymentStatus: null })
-  | (ApprovedQuote & { status: 'Completed'; paymentStatus: keyof typeof PAYMENT_LABEL });
+  | (ApprovedQuote & { status: 'AwaitingPayment'; paymentStatus: 'Unconfirmed' | 'Reported'; completedAt: null })
+  | (ApprovedQuote & { status: 'Completed'; paymentStatus: 'Paid'; completedAt: string });
 
 export type RescueRequest = RequestProgress & {
   id: number; createdAt: string; updatedAt: string;
@@ -27,12 +27,11 @@ export type RescueRequest = RequestProgress & {
   user: { id: number; fullName: string };
   distanceKm: number | null; estimatedPrice: number | null; etaMinutes: number | null; cancelReason: string | null; rejectReason: string | null;
   classification: Classification | null;
-  serviceReceived: boolean;
   revision: number;
   reviewed: boolean;
 };
 
-export type CompletedRequest = Extract<RescueRequest, { status: 'Completed' }>;
+export type PaymentRequest = Extract<RescueRequest, { status: 'AwaitingPayment' | 'Completed' }>;
 
 /** Lỗi validation → 400 kèm details.field để UI báo đúng ô. */
 export const check = (e: FieldError | null) => {
@@ -52,7 +51,7 @@ const SELECT = `
          r.cancel_reason AS cancelReason, r.reject_reason AS rejectReason,
          ic.incident_type AS icType, ic.urgency AS icUrgency, ic.confidence AS icConfidence, ic.source AS icSource,
          r.quoted_price AS quotedPrice, r.quoted_at AS quotedAt, r.approved_by AS approvedBy, r.revision,
-         r.payment_status AS paymentStatus, r.service_received AS serviceReceived,
+         r.payment_status AS paymentStatus,
          (EXISTS (SELECT 1 FROM reviews rv WHERE rv.request_id = r.id)
           OR EXISTS (SELECT 1 FROM deleted_review_requests dr WHERE dr.request_id = r.id)) AS reviewed
   FROM rescue_requests r
@@ -65,7 +64,7 @@ const SELECT = `
 
 function toRequest(row: any): RescueRequest {
   const { vtCode, vtName, sId, sName, sType, cId, cName, cPhone, cLat, cLng, uId, uName,
-    icType, icUrgency, icConfidence, icSource, serviceReceived, reviewed, ...rest } = row;
+    icType, icUrgency, icConfidence, icSource, reviewed, ...rest } = row;
   return {
     ...rest,
     vehicleType: { code: vtCode, name: vtName },
@@ -73,7 +72,6 @@ function toRequest(row: any): RescueRequest {
     company: { id: cId, name: cName, phone: cPhone, stationLat: cLat, stationLng: cLng },
     user: { id: uId, fullName: uName },
     classification: icType ? { incidentType: icType, urgency: icUrgency, confidence: icConfidence, source: icSource } : null,
-    serviceReceived: serviceReceived === 1,
     reviewed: reviewed === 1,
   };
 }
@@ -100,7 +98,9 @@ export function listRequests(res: Response, status?: RescueStatus): RescueReques
 
 /** Kiểm tra cả revision để hai thao tác cùng đọc Pending không ghi đè báo giá của nhau. */
 export function transition(res: Response, id: number, action: RescueAction, apply: (ctx: RescueRequestContext) => void): RescueRequest {
-  findRequest(res, id);
+  const current = findRequest(res, id);
+  if (action === 'reportPayment' && current.paymentStatus === 'Reported') return current;
+  if ((action === 'reportPayment' || action === 'confirmPayment') && current.status === 'Completed') return current;
   const db = getDb();
   const ctx = loadRescueRequest(db, id)!;
   const expected = ctx.status;
@@ -109,20 +109,9 @@ export function transition(res: Response, id: number, action: RescueAction, appl
   return findRequest(res, id);
 }
 
-const CONFIRMATIONS = {
-  receiveService: { update: 'service_received = 1', when: 'service_received = 0' },
-  reportPayment: { update: "payment_status = 'Reported'", when: "payment_status = 'Unconfirmed'" },
-  confirmPayment: { update: "payment_status = 'Paid'", when: "payment_status != 'Paid'" },
-};
-
-/** Ghi một chiều theo trạng thái hiện có trong SQLite. Gửi lặp trả lại kết quả, không tạo lần ghi mới. */
-export function confirmCompleted(res: Response, id: number, action: keyof typeof CONFIRMATIONS): RescueRequest {
-  const current = findRequest(res, id);
-  if (current.status !== 'Completed') throw new InvalidTransitionError(current.status, action);
-  const { update, when } = CONFIRMATIONS[action];
-  const [where, owner] = ownerFilter(res);
-  getDb().prepare(`UPDATE rescue_requests AS r SET ${update}, revision = revision + 1,
-    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-    WHERE id = ? AND ${where} AND status = 'Completed' AND ${when}`).run(id, owner);
-  return findRequest(res, id);
+/** UC15: chỉ công ty mới có thể xác nhận đủ tiền và kết thúc đơn. */
+export function recordPayment(res: Response, id: number): RescueRequest {
+  const action = getAuth(res).role === 'COMPANY' ? 'confirmPayment' : 'reportPayment';
+  // Đọc trạng thái và ghi kết quả trong cùng giao dịch, kể cả khi hai bên xác nhận đồng thời.
+  return transaction(getDb(), () => transition(res, id, action, ctx => ctx[action]()));
 }

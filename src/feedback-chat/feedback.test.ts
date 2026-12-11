@@ -48,13 +48,14 @@ function makeCompany(status = 'Approved') {
   return { ...u, companyId, serviceId };
 }
 function makeRequest(userId: number, c: { companyId: number; serviceId: number }, status = 'Completed', incidentType = 'FLAT_TIRE') {
-  const approved = ['Accepted', 'InProgress', 'Completed'].includes(status);
+  const approved = ['Accepted', 'InProgress', 'AwaitingPayment', 'Completed'].includes(status);
   const at = approved ? new Date().toISOString() : null;
   const id = Number(getDb().prepare(`INSERT INTO rescue_requests (user_id, company_id, service_id, vehicle_type_id, lat, lng, description,
-    contact_phone, status, quoted_price, quoted_at, eta_minutes, approved_by, accepted_at, payment_status)
-    VALUES (?, ?, ?, 1, 21.03, 105.85, 'Xe máy bị thủng lốp sau', '0912345678', ?, ?, ?, ?, ?, ?, ?)`)
+    contact_phone, status, quoted_price, quoted_at, eta_minutes, approved_by, accepted_at, payment_status, completed_at)
+    VALUES (?, ?, ?, 1, 21.03, 105.85, 'Xe máy bị thủng lốp sau', '0912345678', ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(userId, c.companyId, c.serviceId, status, approved ? 150000 : null, at, approved ? 15 : null,
-      approved ? userId : null, at, status === 'Completed' ? 'Unconfirmed' : null).lastInsertRowid);
+      approved ? userId : null, at, status === 'Completed' ? 'Paid' : status === 'AwaitingPayment' ? 'Unconfirmed' : null,
+      status === 'Completed' ? at : null).lastInsertRowid);
   getDb().prepare(`INSERT INTO incident_classifications (request_id, incident_type, urgency, source) VALUES (?, ?, 'MEDIUM', 'AI')`).run(id, incidentType);
   return id;
 }
@@ -70,16 +71,16 @@ test('UC12 GET /admin/stats: đếm theo trạng thái, tỷ lệ hoàn thành, 
   const u = makeUser('USER');
   const c = makeCompany();
   makeCompany('Pending');
-  for (const s of ['Completed', 'Completed', 'Completed', 'Cancelled', 'Pending']) makeRequest(u.id, c, s);
+  for (const s of ['Completed', 'Completed', 'Completed', 'Cancelled', 'Pending', 'AwaitingPayment']) makeRequest(u.id, c, s);
   makeRequest(u.id, c, 'Rejected', 'ACCIDENT');
   const r = await call('GET', '/admin/stats', admin.token);
   assert.equal(r.status, 200);
   assert.deepEqual(r.body.requests, {
-    total: 6, completionRate: 0.6, byStatus: { Pending: 1, Accepted: 0, InProgress: 0, Completed: 3, Cancelled: 1, Rejected: 1 },
+    total: 7, completionRate: 0.6, byStatus: { Pending: 1, Accepted: 0, InProgress: 0, AwaitingPayment: 1, Completed: 3, Cancelled: 1, Rejected: 1 },
   });
-  assert.deepEqual(r.body.serviceTypes[0], { code: 'TIRE', name: 'Vá / thay lốp', count: 6 });
+  assert.deepEqual(r.body.serviceTypes[0], { code: 'TIRE', name: 'Vá / thay lốp', count: 7 });
   assert.equal(r.body.serviceTypes.length, 6, 'đủ 6 loại dịch vụ, kể cả loại chưa có đơn');
-  assert.deepEqual(r.body.incidentTypes, [{ incidentType: 'FLAT_TIRE', count: 5 }, { incidentType: 'ACCIDENT', count: 1 }]);
+  assert.deepEqual(r.body.incidentTypes, [{ incidentType: 'FLAT_TIRE', count: 6 }, { incidentType: 'ACCIDENT', count: 1 }]);
   assert.deepEqual(r.body.companies, { Pending: 1, Approved: 1, Rejected: 0 });
   assert.equal((await call('GET', '/admin/stats', u.token)).status, 403);
 });
@@ -95,6 +96,8 @@ test('UC06 đánh giá: chỉ chủ đơn, chỉ khi Hoàn tất, 1 lần/đơn;
   const notDone = await call('POST', `/rescue-requests/${pending}/review`, u.token, { stars: 5 });
   assert.deepEqual([notDone.status, notDone.body.error.code], [409, 'INVALID_STATE_TRANSITION']);
   assert.match(notDone.body.error.message, /Đang xử lý/);
+  const waiting = makeRequest(u.id, c, 'AwaitingPayment');
+  assert.equal((await call('POST', `/rescue-requests/${waiting}/review`, u.token, { stars: 5 })).status, 409);
   assert.equal((await call('POST', `/rescue-requests/${done1}/review`, other.token, { stars: 5 })).status, 404, 'đơn của người khác');
   assert.equal((await call('POST', `/rescue-requests/${done1}/review`, c.token, { stars: 5 })).status, 403, 'công ty không đánh giá');
   assert.equal((await call('POST', `/rescue-requests/${done1}/review`, u.token, { stars: 6 })).body.error.details.field, 'stars');
@@ -185,7 +188,9 @@ test('UC07 chat: hai bên của đơn gửi/nhận theo afterId, đánh dấu đ
   assert.equal((await call('POST', path, u.token, { content: '   ' })).body.error.details.field, 'content');
   assert.equal((await call('POST', path, u.token, { content: 'x'.repeat(1001) })).body.error.details.field, 'content');
 
-  getDb().prepare("UPDATE rescue_requests SET status = 'Completed', payment_status = 'Unconfirmed' WHERE id = ?").run(reqId);
+  getDb().prepare("UPDATE rescue_requests SET status = 'AwaitingPayment', payment_status = 'Reported' WHERE id = ?").run(reqId);
+  assert.equal((await call('POST', path, u.token, { content: 'Nhờ kiểm tra lại chuyển khoản' })).status, 201);
+  getDb().prepare("UPDATE rescue_requests SET status = 'Completed', payment_status = 'Paid', completed_at = created_at WHERE id = ?").run(reqId);
   assert.equal((await call('POST', path, u.token, { content: 'Cảm ơn' })).body.error.code, 'CONFLICT');
-  assert.equal((await call('GET', path, u.token)).body.items.length, 2);
+  assert.equal((await call('GET', path, u.token)).body.items.length, 3);
 });

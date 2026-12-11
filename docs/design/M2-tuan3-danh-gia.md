@@ -134,6 +134,8 @@ classDiagram
 
 ### 4.1 S04 – khối "Đánh giá" (mobile 390, hiện khi `status = Completed` và `reviewed = false`)
 
+Từ API 2.2, chỉ công ty xác nhận đã nhận đủ tiền mới đưa đơn sang Completed. Khi còn AwaitingPayment, kể cả khi khách đã báo trả, API đánh giá trả 409. Đánh giá là tùy chọn và không thay đổi trạng thái đơn.
+
 | Control | Loại | Quy tắc / Sự kiện |
 |---|---|---|
 | Nhóm 5 sao | Radio group, mỗi sao 48 × 48 px, nhãn đọc màn hình "4 sao – Tốt" | Chạm chọn; dưới nhóm hiện "4/5 – Tốt". Chưa chọn mà bấm Gửi → "Vui lòng chọn số sao từ 1 đến 5." |

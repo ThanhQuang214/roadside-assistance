@@ -59,6 +59,7 @@ Luôn gồm **nền nhạt + chữ đậm + nhãn chữ** (không chỉ dựa v�
 | Pending | Chờ tiếp nhận | `pending` (vàng/nâu) |
 | Accepted | Đã tiếp nhận | `active` (xanh dương) |
 | InProgress | Đang xử lý | `active` |
+| AwaitingPayment | Chờ thanh toán | `pending` |
 | Completed | Hoàn tất | `completed` (xanh lá) |
 | Cancelled | Đã hủy | `closed` (đỏ) |
 | Rejected | Bị từ chối | `closed` |

@@ -148,6 +148,7 @@ classDiagram
 ```
 
 **Định nghĩa chỉ số** (ghi vào báo cáo):
+- *Đơn đang mở* gồm Pending, Accepted, InProgress và AwaitingPayment. Chỉ tính Completed khi công ty xác nhận nhận đủ tiền.
 - *Tỷ lệ hoàn thành* = số đơn Hoàn tất / số đơn **đã kết thúc** (Hoàn tất + Đã hủy + Bị từ chối). Không chia cho tổng đơn để đơn đang xử lý không kéo tỷ lệ xuống; `null` (hiện "–") khi chưa có đơn kết thúc.
 - *Tần suất dịch vụ* = số đơn theo loại dịch vụ của gói được chọn, luôn đủ 6 loại (loại chưa có đơn = 0).
 - *Điểm đánh giá trung bình* toàn hệ thống chỉ tính đánh giá đang hiển thị – nhất quán với `ratingAvg` từng công ty.
@@ -161,7 +162,7 @@ classDiagram
 | Vùng | Nội dung / Quy tắc |
 |---|---|
 | Tiêu đề + "Làm mới" | Nút Secondary sm; đang tải → "Đang tải…" |
-| 4 thẻ số liệu | Tổng số yêu cầu (+ số đã hoàn tất) · Tỷ lệ hoàn thành (%) · Đang xử lý (+ số chờ tiếp nhận) · Điểm đánh giá TB "4.3 ★" (+ số hiển thị / bị ẩn) |
+| 4 thẻ số liệu | Tổng số yêu cầu (+ số đã hoàn tất) · Tỷ lệ hoàn thành (%) · Đơn đang mở (+ số chờ thanh toán) · Điểm đánh giá TB "4.3 ★" (+ số hiển thị / bị ẩn) |
 | 4 bảng thanh ngang | Theo trạng thái đơn · Tần suất dịch vụ · Loại sự cố · Công ty theo trạng thái hồ sơ. Một màu `primary` (một chuỗi số liệu → không cần chú giải), thanh mảnh 12 px bo 4 px đầu thanh; nhãn, số và % luôn hiện bằng chữ (là một `<table>` – đọc được bằng trình đọc màn hình); rê chuột hiện "nhãn: số" |
 | Lỗi | Banner đỏ, bấm "Làm mới" để thử lại |
 
@@ -181,7 +182,7 @@ classDiagram
 
 | Test | Nội dung | Kết quả |
 |---|---|---|
-| `feedback.test.ts` – UC12 | Chưa có dữ liệu → total 0, completionRate null; 6 đơn (3 Hoàn tất, 1 Hủy, 1 Từ chối, 1 Chờ) → completionRate 0.6, đủ 6 trạng thái; TIRE 6 đơn đứng đầu, đủ 6 loại dịch vụ; loại sự cố đếm đúng; công ty theo trạng thái; USER → 403 | pass |
+| `feedback.test.ts` – UC12 | Chưa có dữ liệu → total 0, completionRate null. 7 đơn (3 Hoàn tất, 1 Hủy, 1 Từ chối, 1 Pending, 1 Chờ thanh toán) → completionRate 0.6, đủ 7 trạng thái. TIRE 7 đơn đứng đầu, đủ 6 loại dịch vụ. Loại sự cố đếm đúng, công ty theo trạng thái, USER → 403 | pass |
 | `feedback.test.ts` – UC11 | 3 đánh giá (5, 1, 4★) → 3.33; ẩn 1★ → 4.5, người dùng chỉ thấy 2, Admin thấy 3; lọc `isHidden`; `isHidden` không phải boolean → 400; 404; xóa → 204 rồi 4.0; xóa lại → 404; ẩn hết → `ratingAvg null, ratingCount 0`; USER → 403 | pass |
 | `feedback.ui.test.tsx` | AD-02 hiện 75%, "4.3 ★", hàng "Vá / thay lốp 7 (70%)"; AD-03 "Ẩn" gọi PATCH + toast, "Xóa" chỉ gọi DELETE sau khi xác nhận | pass |
 

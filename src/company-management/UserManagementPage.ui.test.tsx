@@ -9,7 +9,7 @@ vi.mock('../auth/session.tsx', { spy: true });
 
 it('AD-04: đơn phát sinh sau khi mở hộp thoại, giữ lý do 409 và cho thử lại rồi mở khóa', async () => {
   const company = { id: 17, email: 'tram@test.vn', role: 'COMPANY', fullName: 'Trạm A', isLocked: false };
-  const conflict = 'Không thể khóa công ty vì còn đơn đang chờ, đã tiếp nhận hoặc đang cứu hộ.';
+  const conflict = 'Không thể khóa công ty vì còn đơn đang chờ, đã tiếp nhận, đang cứu hộ hoặc chờ thanh toán.';
   const api = vi.mocked(apiFetch);
   api.mockResolvedValueOnce({ items: [company] });
   const u = userEvent.setup();

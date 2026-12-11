@@ -27,7 +27,7 @@ chatRouter.get('/rescue-requests/:id/messages', ...requireRequestViewer, (req, r
   res.json({ items: db.prepare(`${MESSAGE_SELECT} WHERE request_id = ? AND id > ? ORDER BY id`).all(id, afterId) });
 });
 
-// Chỉ gửi khi đơn chưa kết thúc (Pending / Accepted / InProgress); xem lại lịch sử thì luôn được.
+// Còn được gửi khi chờ thanh toán. Sau khi kết thúc chỉ xem lại lịch sử.
 chatRouter.post('/rescue-requests/:id/messages', ...requireRequestViewer, (req, res) => {
   const id = Number(req.params.id);
   const request = findRequest(res, id);

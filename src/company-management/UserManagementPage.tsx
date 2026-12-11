@@ -98,7 +98,7 @@ export default function UserManagementPage() {
       {locking && (
         <ConfirmDialog title={`Khóa tài khoản #${locking.id}`} danger confirmLabel="Khóa tài khoản"
           message={<>Tài khoản <b>{locking.email}</b> ({ROLE_LABEL[locking.role]}) sẽ không đăng nhập được cho đến khi được mở khóa.
-            {locking.role === 'COMPANY' && ' Chỉ có thể khóa khi công ty đã xử lý xong tất cả đơn cứu hộ.'}</>}
+            {locking.role === 'COMPANY' && ' Chỉ có thể khóa khi công ty không còn đơn mở, kể cả đơn chờ thanh toán.'}</>}
           onConfirm={() => setLocked(locking, true)} onClose={() => setLocking(null)} />
       )}
       {toast}

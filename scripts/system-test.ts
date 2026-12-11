@@ -86,7 +86,7 @@ const e0 = await call(owner, 'POST', `/rescue-requests/${req1.id}/quote`, { pric
 const e601 = await call(owner, 'POST', `/rescue-requests/${req1.id}/quote`, { price: pick.price, etaMinutes: 601 });
 tc('TC16', 'Báo giá với ETA 0 / 601 phút (biên 1–600)', e0.status === 400 && e601.status === 400, `0→${err(e0)}, 601→${err(e601)}`);
 r = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, {});
-tc('TC17', 'Hoàn tất khi đơn còn Pending (sai vòng đời)', r.status === 409 && r.json.error.code === 'INVALID_STATE_TRANSITION', err(r));
+tc('TC17', 'Báo đã xử lý xong khi đơn còn Pending', r.status === 409 && r.json.error.code === 'INVALID_STATE_TRANSITION', err(r));
 const price = pick.price + 30000;
 const quoted = await call(owner, 'POST', `/rescue-requests/${req1.id}/quote`, { price, etaMinutes: 25 });
 const early = await call(owner, 'POST', `/rescue-requests/${req1.id}/start`);
@@ -110,9 +110,20 @@ tc('TC21', 'Chat: gửi/nhận; nội dung rỗng và 1001 ký tự', m1.status 
 
 const badPay = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, { payment: { amount: price, method: 'CASH' } });
 r = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, {});
-tc('TC22', 'Hoàn tất độc lập, cấm gửi tiền', badPay.status === 400 && r.json?.request?.status === 'Completed'
-  && r.json.request.paymentStatus === 'Unconfirmed' && !r.json.request.serviceReceived,
-  `gửi tiền → ${err(badPay)}, hoàn tất → ${r.json?.request?.paymentStatus}`);
+tc('TC22', 'Đã xử lý xong chỉ mở thanh toán, cấm nhập tiền', badPay.status === 400 && r.json?.request?.status === 'AwaitingPayment'
+  && r.json.request.paymentStatus === 'Unconfirmed' && r.json.request.completedAt === null,
+  `gửi tiền → ${err(badPay)}, xử lý xong → ${r.json?.request?.status}/${r.json?.request?.paymentStatus}`);
+
+const report = await call(user, 'PUT', `/rescue-requests/${req1.id}/payment`);
+const earlyReview = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { stars: 5 });
+const chat = await call(user, 'POST', `/rescue-requests/${req1.id}/messages`, { content: 'Nhờ kiểm tra tiền' });
+const paid = await call(owner, 'PUT', `/rescue-requests/${req1.id}/payment`);
+tc('TC34', 'A2 báo trả vẫn chờ, A3 xác nhận đủ tiền mới hoàn tất',
+  report.json?.request?.paymentStatus === 'Reported' && report.json.request.status === 'AwaitingPayment'
+  && report.json.request.completedAt === null && earlyReview.status === 409 && chat.status === 201
+  && paid.json?.request?.paymentStatus === 'Paid' && paid.json.request.quotedPrice === price
+  && paid.json.request.status === 'Completed' && paid.json.request.completedAt && !paid.json.request.reviewed,
+  `${report.json?.request?.paymentStatus}, đánh giá sớm → ${earlyReview.status}, chat → ${chat.status}, A3 → ${paid.json?.request?.status}`);
 r = await call(user, 'POST', `/rescue-requests/${req1.id}/messages`, { content: 'Cảm ơn' });
 tc('TC23', 'Gửi tin nhắn khi đơn đã Hoàn tất', r.status === 409, err(r));
 
@@ -121,14 +132,6 @@ const s6 = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { star
 const s5 = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { stars: 5, comment: 'Đến nhanh, nhiệt tình' });
 const again = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { stars: 4 });
 tc('TC24', 'Đánh giá 6 sao / 5 sao / đánh giá lần 2', s6.status === 400 && s5.status === 201 && again.status === 409, `6→${err(s6)}, 5→${s5.status}, lần 2→${err(again)}`);
-
-const report = await call(user, 'PUT', `/rescue-requests/${req1.id}/payment`);
-const paid = await call(owner, 'PUT', `/rescue-requests/${req1.id}/payment`);
-const received = await call(user, 'PUT', `/rescue-requests/${req1.id}/service-received`);
-tc('TC34', 'UC15 và UC04 độc lập với đánh giá', report.json?.request?.paymentStatus === 'Reported'
-  && paid.json?.request?.paymentStatus === 'Paid' && paid.json.request.quotedPrice === price && !paid.json.request.serviceReceived
-  && received.json?.request?.serviceReceived && received.json.request.reviewed && received.json.request.status === 'Completed',
-  `${report.json?.request?.paymentStatus} → ${paid.json?.request?.paymentStatus}, phản hồi ${received.status}`);
 
 // ---------- UC05 hủy & xung đột đồng thời ----------
 const req2 = (await call(user, 'POST', '/rescue-requests', body('Hết xăng giữa đường, cần tiếp nhiên liệu'))).json.request;
@@ -176,7 +179,7 @@ tc('TC32', 'Thống kê vận hành', r.status === 200 && sum === s.requests.tot
   `tổng ${s.requests.total} đơn, hoàn thành ${(s.requests.completionRate * 100).toFixed(1)}%, ★TB ${s.reviews.averageStars?.toFixed(2)}`);
 
 // UC15: đơn demo đã duyệt có phụ phí, khách chưa bấm và chưa đánh giá.
-const demo = (await call(user, 'GET', '/rescue-requests?status=Completed')).json.items
+const demo = (await call(user, 'GET', '/rescue-requests?status=AwaitingPayment')).json.items
   .find(x => x.paymentStatus === 'Unconfirmed' && x.quotedPrice !== x.estimatedPrice);
 const companyFirst = await call(c1, 'PUT', `/rescue-requests/${demo.id}/payment`);
 const checkPaid = await call(user, 'GET', `/rescue-requests/${demo.id}`);
@@ -184,7 +187,8 @@ const replay = await call(user, 'PUT', `/rescue-requests/${demo.id}/payment`);
 tc('TC35', 'Công ty nhận đủ trước, khách thấy ngay và gửi muộn không ghi lùi',
   companyFirst.json?.request?.paymentStatus === 'Paid' && checkPaid.json?.request?.paymentStatus === 'Paid'
   && replay.json?.request?.paymentStatus === 'Paid' && replay.json.request.quotedPrice === demo.quotedPrice
-  && !replay.json.request.serviceReceived && !replay.json.request.reviewed,
+  && replay.json.request.status === 'Completed' && replay.json.request.completedAt === companyFirst.json.request.completedAt
+  && replay.json.request.revision === companyFirst.json.request.revision && !replay.json.request.reviewed,
   `A3 → ${companyFirst.status}, A2 → ${checkPaid.json?.request?.paymentStatus}, gửi lại → ${replay.json?.request?.paymentStatus}`);
 
 const waiting = (await call(customer, 'GET', '/rescue-requests?status=Pending')).json.items.find(x => x.quotedAt);
@@ -222,6 +226,21 @@ tc('TC38', 'Chặn khóa khi chờ duyệt giá, khách vẫn duyệt và công 
   newQuote.status === 200 && lock.status === 409 && lock.json.error.code === 'CONFLICT'
   && accept.json?.request?.status === 'Accepted' && start.json?.request?.status === 'InProgress',
   `khóa → ${err(lock)}, duyệt → ${accept.status}, bắt đầu → ${start.json?.request?.status}`);
+
+// Công ty thứ hai chỉ có đơn vừa tạo nên kiểm tra được riêng tác động của UC15 lên UC13.
+const lockCompany = () => call(admin, 'PATCH', `/admin/users/${account.id}`, { isLocked: true });
+const finish = await call(c2, 'POST', path + '/complete');
+const beforeReport = await lockCompany();
+const customerReport = await call(customer, 'PUT', path + '/payment');
+const afterReport = await lockCompany();
+const confirmed = await call(c2, 'PUT', path + '/payment');
+const idle = await lockCompany();
+const unlock = await call(admin, 'PATCH', `/admin/users/${account.id}`, { isLocked: false });
+tc('TC39', 'Chặn khóa ở cả hai bước chờ thanh toán, cho khóa sau khi nhận đủ tiền',
+  finish.json?.request?.status === 'AwaitingPayment' && beforeReport.status === 409
+  && customerReport.json?.request?.paymentStatus === 'Reported' && afterReport.status === 409
+  && confirmed.json?.request?.status === 'Completed' && idle.json?.user?.isLocked && unlock.json?.user?.isLocked === false,
+  `chờ → ${beforeReport.status}, đã báo → ${afterReport.status}, hoàn tất → ${idle.status}, mở khóa → ${unlock.status}`);
 
 const passed = results.filter((x) => x.pass).length;
 console.log(`\n${passed}/${results.length} PASS`);

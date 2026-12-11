@@ -37,12 +37,13 @@ export function StatusChip({ tone, children }: { tone: ChipTone; children: React
   return <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-label ${CHIP_TONE[tone]}`}>{children}</span>;
 }
 
-/** Nhãn tiếng Việt + màu cho 6 trạng thái đơn cứu hộ (api-contract §2). */
+/** Nhãn tiếng Việt + màu cho trạng thái đơn cứu hộ (api-contract §2). */
 const L = RESCUE_STATUS_LABEL;
 export const RESCUE_STATUS_UI: Record<RescueStatus, { label: string; tone: ChipTone }> = {
   Pending: { label: L.Pending, tone: 'pending' },
   Accepted: { label: L.Accepted, tone: 'active' },
   InProgress: { label: L.InProgress, tone: 'active' },
+  AwaitingPayment: { label: L.AwaitingPayment, tone: 'pending' },
   Completed: { label: L.Completed, tone: 'completed' },
   Cancelled: { label: L.Cancelled, tone: 'closed' },
   Rejected: { label: L.Rejected, tone: 'closed' },

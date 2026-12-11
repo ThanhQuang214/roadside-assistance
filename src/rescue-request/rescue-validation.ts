@@ -1,9 +1,10 @@
 // Validation đơn cứu hộ – dùng chung cho API và form (S02, S04, C-02). Quy tắc: api-contract.md §1.4, §3.4.
+import type { RescueStatus } from '../shared/state/rescue-request-state.ts';
 import { PHONE_RE, type FieldError } from '../auth/auth-validation.ts';
 import { INCIDENT_TYPES, URGENCIES } from '../matching-ai/incident-types.ts';
 
 /** Đơn chưa kết thúc: S01 xếp vào "Đang xử lý", S04 tiếp tục polling. */
-export const ACTIVE_STATUSES: string[] = ['Pending', 'Accepted', 'InProgress'];
+export const ACTIVE_STATUSES: RescueStatus[] = ['Pending', 'Accepted', 'InProgress', 'AwaitingPayment'];
 
 export const PAYMENT_LABEL = {
   Unconfirmed: 'Chưa có xác nhận', Reported: 'Chờ công ty xác nhận', Paid: 'Đã thanh toán',

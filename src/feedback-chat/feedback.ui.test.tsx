@@ -101,7 +101,7 @@ describe('Tuần 3 – đánh giá, chat, quản trị', () => {
 
   it('UC12: trang thống kê hiện số liệu chính và bảng phân bố', async () => {
     mocks.apiFetch.mockResolvedValue({
-      requests: { total: 10, completionRate: 0.75, byStatus: { Pending: 1, Accepted: 1, InProgress: 0, Completed: 6, Cancelled: 1, Rejected: 1 } },
+      requests: { total: 10, completionRate: 0.75, byStatus: { Pending: 1, Accepted: 0, InProgress: 0, AwaitingPayment: 1, Completed: 6, Cancelled: 1, Rejected: 1 } },
       serviceTypes: [{ code: 'TIRE', name: 'Vá / thay lốp', count: 7 }, { code: 'FUEL', name: 'Tiếp nhiên liệu', count: 3 }],
       incidentTypes: [{ incidentType: 'FLAT_TIRE', count: 7 }],
       companies: { Pending: 2, Approved: 5, Rejected: 0 },
@@ -109,6 +109,8 @@ describe('Tuần 3 – đánh giá, chat, quản trị', () => {
     });
     render(<MemoryRouter><AdminStatsPage /></MemoryRouter>);
     expect(await screen.findByText('75%')).toBeTruthy();
+    expect(screen.getByText('1 chờ thanh toán').closest('section')?.textContent).toContain('Đơn đang mở2');
+    expect(screen.getByRole('row', { name: /Chờ thanh toán/ })).toBeTruthy();
     expect(screen.getByText('4.3 ★')).toBeTruthy();
     expect(screen.getByText('3 đánh giá hiển thị · 1 bị ẩn')).toBeTruthy();
     const services = screen.getByRole('table', { name: 'Tần suất sử dụng dịch vụ' });

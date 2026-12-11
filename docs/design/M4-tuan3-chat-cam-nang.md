@@ -34,7 +34,7 @@ sequenceDiagram
   participant VC as ChatPanel (C-02)
   actor A3 as Công ty cứu hộ (A3)
 
-  loop mỗi 3 giây (khi đơn còn Pending / Accepted / InProgress)
+  loop mỗi 3 giây (khi đơn còn Pending / Accepted / InProgress / AwaitingPayment)
     VU->>CC: GET /rescue-requests/:id/messages?afterId=<id tin cuối>
     CC->>CC: findRequest – không phải chủ đơn / công ty được giao → 404
     CC->>DB: UPDATE messages SET read_at WHERE người gửi ≠ tôi AND read_at IS NULL
@@ -157,7 +157,7 @@ flowchart LR
     S02 --> S03[S03 Chọn đơn vị]
     S03 -.->|★ n đánh giá| D1([Hộp thoại đánh giá công ty])
     S03 --> S04[S04 Theo dõi + Chat]
-    S04 -->|Trong lúc chờ: xem cẩm nang| S05
+    S04 -->|Trước khi xử lý xong: xem cẩm nang| S05
     S04 -.->|Hoàn tất| R1([Khối đánh giá trên S04])
     S05 -->|Gọi cứu hộ ngay| S02
   end
