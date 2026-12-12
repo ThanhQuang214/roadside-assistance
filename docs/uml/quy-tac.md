@@ -114,6 +114,7 @@ UC-01 xác định biên và cấu trúc actor, UC-02 xác định cách tách m
 2. Đọc khai báo import và export lại giữa các thư mục, gồm cả kiểu dữ liệu. Gộp theo cặp có hướng. Ghi tệp sử dụng và tệp cung cấp trong Definition của Dependency. Hai gói cùng truy cập một bảng chưa đủ để suy ra phụ thuộc.
 3. Đối chiếu client là bên sử dụng và supplier là bên cung cấp. Mũi tên nét đứt trỏ về supplier. Khi có phụ thuộc hai chiều, dùng hai mũi tên tách rời và kiểm từng chiều trên PNG. Phân biệt phụ thuộc mã nguồn với luồng gọi khi chạy.
 4. Mở lại dự án và đối chiếu từng cặp qua getClient() và getSupplier(). Với API Astah đang dùng, đầu getSource() của hình Dependency trên R11 ứng với supplier. Không suy chiều từ thứ tự tọa độ. Kiểm tra cả đường xuyên gói và mũi tên chạm đúng viền.
+5. Đánh giá riêng chất lượng thiết kế theo DE slide 13. Khi thấy hai chiều, truy đến tệp ở mỗi phía, nêu ảnh hưởng tới khả năng thay đổi độc lập và phân biệt chu trình ở mức gói với chu trình ở mức tệp. Giữ cả hai chiều trên sơ đồ hiện trạng nếu có căn cứ.
 
 ## ARCH-01 Sơ đồ thành phần
 
