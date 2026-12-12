@@ -4,7 +4,7 @@
 
 **[Danh mục 15 UC đã chốt](use-case.md)** gồm UC13 quản lý tài khoản người dùng, UC14 tìm dịch vụ cứu hộ phù hợp và UC15 xác nhận thanh toán cứu hộ bên cạnh 12 mã tuần 4. UC08 giữ ba luồng. A3 báo giá và A2 duyệt trong UC09. Bỏ nút “Đã nhận dịch vụ”. UC06 tự chọn sau khi đơn hoàn tất. A0 là actor cha trừu tượng của A2, A3 và A4, dùng chung UC02. A1 độc lập ở UC01.
 
-**Bản làm việc trong [Astah](astah/roadside-assistance.asta)** gồm [R01 tổng quan](exports/R01-tong-quan.png), [R02 quy trình ba làn](exports/R02-quy-trinh-cuu-ho.png), [R20 vòng đời đơn](exports/R20-vong-doi-don.png) và [R21 trạng thái thanh toán](exports/R21-UC15.png). Khi có khác biệt, dùng [đặc tả UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán) và [điều kiện khóa trong UC13](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có). Hình báo cáo cũ vẫn có luồng nhận đơn trực tiếp và nhập tiền, cần rà trước khi dùng.
+**Bản làm việc trong [Astah](astah/roadside-assistance.asta)** gồm [R01 tổng quan](exports/R01-tong-quan.png), [R02 quy trình ba làn](exports/R02-quy-trinh-cuu-ho.png), [R05–R07 trình tự phân tích](uc09.md#đối-chiếu-trình-tự-phân-tích), [R20 vòng đời đơn](exports/R20-vong-doi-don.png) và [R21 trạng thái thanh toán](exports/R21-UC15.png). Khi có khác biệt, dùng [đặc tả UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán) và [điều kiện khóa trong UC13](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có). Hình báo cáo cũ vẫn có luồng nhận đơn trực tiếp và nhập tiền, cần rà trước khi dùng.
 
 - [Phạm vi theo hai mẫu và hiện trạng từng nhóm hình](pham-vi.md)
 - [Danh mục nguồn và các quy tắc cần chốt](quy-tac.md)
@@ -13,6 +13,7 @@
 - [Mục tiêu từng UC, nhóm CRUD và cách kiểm tra các quan hệ](use-case.md)
 - [Rà soát 13 mục tiêu ban đầu và các quyết định sau rà soát](ra-soat-use-case.md)
 - [Đặc tả thử nghiệm UC09 và các ca kiểm tra](uc09.md)
+- [Trình tự phân tích R05, R06, R06b, R07 và các lớp cần đối chiếu khi dựng R09](uc09.md#đối-chiếu-trình-tự-phân-tích). R06b là hình phụ cho ba nhánh kết thúc sớm của UC09.
 - [Đặc tả thanh toán](uc09-thanh-toan.md) và [vòng đời đơn UC09 và UC15](duyet-gia-cuu-ho.puml) cùng [ba trạng thái UC15](xac-nhan-thanh-toan.puml). [Sơ đồ cũ tại b271abe](uc09-thanh-toan.puml) dùng để đối chiếu.
 - [Kiểm kê và thử dựng bằng Node.js](../../scripts/uml-check.mjs)
 
@@ -23,6 +24,12 @@ Khi tạo hoặc sửa sơ đồ, cập nhật [dự án Astah chung](astah/road
 1. Mở bản mới nhất, kiểm tra thay đổi bằng tay trước khi sửa. Chỉ một người ghi vào file chung tại một thời điểm. Khi tự động hóa, làm trên bản sao và giữ nguyên các hình ngoài phạm vi. Tránh tạo lại cả dự án từ đầu.
 2. Dùng các đối tượng và liên kết UML chỉnh sửa được. Nếu phiên bản Astah hoặc API hạn chế một loại hình, nêu rõ phần còn thiếu và thống nhất phương án trước khi duyệt. Ảnh dán vào khung vẽ không đáp ứng yêu cầu kéo thả.
 3. Lưu, mở lại, kiểm tra nhãn, đường nối, màu và vị trí. Xuất PNG hoặc SVG từ đúng sơ đồ trong bản đã lưu. Sau khi kéo thả hoặc sửa chữ, xuất lại ảnh. Kiểm tra ở cỡ chèn thật và cập nhật [bảng bàn giao](pham-vi.md#bàn-giao-uml-và-báo-cáo) với mã hình, nguồn, ảnh và tình trạng duyệt. Chỉ đưa file dự án và ảnh cần thiết vào Git, bỏ qua file khóa và bản sao lưu.
+
+### Tạo phản hồi trong Astah
+
+Áp dụng [SEQ-03](quy-tac.md#seq-03-thông-điệp-trả-về) cho sơ đồ trình tự phân tích. Nhấp chuột phải lên **đường gọi** rồi chọn **Create Reply Message**. Làm từ lời gọi trong cùng ra ngoài. Với bước trung gian chỉ chuyển tiếp kết quả, có thể để trống trường Name. Khi đã có đường trả về, tránh ghi lại cùng kết quả trên đường gọi.
+
+Khi dựng [R06b](exports/R06b-UC09.png) trên Astah UML 11, API `createReturnMessage` gặp lỗi trong khung `alt` đã tạo. Lệnh trên giao diện vẫn tạo được phản hồi UML gắn với lời gọi. Lưu và mở lại để kiểm tra từng nhánh. Khi rà qua API, đối chiếu cả liên kết trên hình và thanh thực thi ở hai đầu. Trong bản này, danh sách thông điệp của từng nhánh chỉ liệt kê ba lời gọi, còn danh sách của toàn tương tác chứa cả các phản hồi tạo sau. Dùng vị trí trên hình để đọc thứ tự hiển thị.
 
 ### Đặt màu khi vẽ tay trong Astah UML
 

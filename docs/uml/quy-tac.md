@@ -1,6 +1,6 @@
 # Quy tắc để thảo luận
 
-**Đã chốt UC-01, UC-02 và UC-03 cho dự án.** Các nhóm khác là dự thảo. Ưu tiên bản 02 `-new` theo lựa chọn của người dùng. Khi nguồn bất đồng, giữ lại cả hai cách diễn giải và ghi nội dung cần quyết định.
+**Đã chốt UC-01, UC-02, UC-03 và [SEQ-03](#seq-03-thông-điệp-trả-về) cho dự án.** Các quy tắc còn lại là dự thảo. Ưu tiên bản 02 `-new` theo lựa chọn của người dùng. Khi nguồn bất đồng, giữ lại cả hai cách diễn giải và ghi nội dung cần quyết định.
 
 ## Căn cứ theo loại câu hỏi
 
@@ -43,7 +43,7 @@ Có 29 prompt có mã, dòng 31 trống và hai mẫu không mã đặt ở cộ
 
 ## Trạng thái quy tắc
 
-**Đã chốt UC-01 về biên và cấu trúc actor, UC-02 về tách mục tiêu và [danh mục 15 UC](use-case.md).** Đã chốt UC-03 cho hình tổng quan. Từ UC-04 là các quy tắc đang thử nghiệm. Khi duyệt, ghi mã, phạm vi, nguồn, điều kiện, ca đạt, ca sai, cách kiểm, ngoại lệ và quyết định. Không quy lỗi ngoài phạm vi của hình.
+UC-01 xác định biên và cấu trúc actor, UC-02 xác định cách tách mục tiêu và [danh mục 15 UC](use-case.md). UC-03 áp dụng cho hình tổng quan. SEQ-03 áp dụng cho sơ đồ trình tự phân tích. Khi duyệt, ghi mã, phạm vi, nguồn, điều kiện, ca đạt, ca sai, cách kiểm, ngoại lệ và quyết định. Không quy lỗi ngoài phạm vi của hình.
 
 **Quy ước trình bày của dự án.** Ưu tiên ký pháp quen thuộc trong bài giảng. Chỉ thêm chi tiết khi cần để hiểu đúng hình. Trên [R01](exports/R01-tong-quan.png), giữ tác nhân, biên hệ thống, các UC và quan hệ cần thiết. Mỗi hình elip chỉ ghi mã và tên UC. Kiểm tra cả ảnh xuất để phát hiện ngăn phụ do công cụ tự hiện. Với UC04, giữ mũi tên `«extend»` từ UC05, ghi điểm mở rộng và điều kiện trong [đặc tả](use-case.md#6-điểm-mở-rộng-của-uc04) và phần Definition của UC04 trong Astah. UML cho phép trình bày chi tiết hơn khi cần.
 
@@ -55,9 +55,21 @@ Có 29 prompt có mã, dòng 31 trống và hai mẫu không mã đặt ở cộ
 | UC-04 · đặc tả (dự thảo) | UC+ tr. 16–20 s. 65–75, 82, W2-04 | Nêu mục tiêu, tác nhân, điều kiện, luồng thành công và kết quả. Mỗi nhánh chỉ rõ bước rẽ, điều kiện, xử lý, nơi tiếp tục hoặc kết thúc. Viết theo tương tác nghiệp vụ. | [Ca thử UC09](uc09.md#đặc-tả-thử-nghiệm). Nhánh 3a kết thúc ở Bị từ chối. Nếu sau đó vẫn đi đến bước 5, mô hình sai. |
 | BCE-01 · phân tích | AD tr. 3 s. 11–12, tr. 6 s. 21, tr. 7 s. 26, W3-01 | Xét một boundary mỗi cặp actor–UC. Kiểm tra ai giao tiếp, ai điều phối, ai giữ dữ liệu. Bỏ qua boundary để control giao tiếp thẳng với actor ngoài cần xem lại ở mức BCE. | Một control là điểm khởi đầu. UC đơn giản có thể không cần, UC phức tạp có thể cần nhiều. Xét riêng interface thiết kế. |
 | SEQ-01 · truy vết | AD tr. 7–8, tr. 12 s. 45, IF tr. 13, W3-03, D33 | Một bước báo giá có thể cần kiểm tra ETA, tổng giá và phản hồi. Chỉ chuyển sang Accepted khi A2 duyệt. Mỗi thông điệp phải giải thích được qua bước hoặc trách nhiệm. | Tách thao tác nội bộ chi tiết khỏi đặc tả của actor. Không yêu cầu số bước bằng số mũi tên. |
-| SEQ-02 · nhánh | AD tr. 10 s. 37–39, tr. 12 s. 45, IBM, W3-03/04 | Liệt kê đường đi. Nhận và từ chối cùng một đơn là hai lựa chọn loại trừ. `opt` sau nhận cho phép thực hiện cả hai. | Tách theo scenario hoặc dùng `alt` với phần tiếp theo có điều kiện đúng. So cùng phạm vi khi đối chiếu Communication. |
+| SEQ-02 · nhánh | AD tr. 10 s. 37–39, tr. 12 s. 45, IBM, W3-03/04 | Liệt kê các đường đi, kể cả khi bỏ qua toàn bộ `opt`. Dùng `alt` cho các lựa chọn loại trừ hoặc tách kịch bản. Kiểm tra cả thông điệp sau khung để tránh tiếp tục xử lý đơn đã bị từ chối. | [R06b](exports/R06b-UC09.png) tách khỏi luồng chính. [R07](exports/R07-UC15.png) luôn cần A3 xác nhận đủ tiền dù bỏ qua lượt báo của A2. Khi đối chiếu Communication, chọn cùng kịch bản. |
+| [SEQ-03 · trả về](#seq-03-thông-điệp-trả-về) | AD tr. 8 s. 32, tr. 12 s. 45, IF tr. 13–14 s. 50–54, quy ước dự án | Mặc định vẽ phản hồi nét đứt cho từng lời gọi đồng bộ giữa các đường sống. Ghép từng cặp đúng chiều, đúng lần gọi và đúng nhánh. Có thể để trống nhãn trung gian. | Có thể lược phản hồi của lời gọi nội bộ. Với thông điệp bất đồng bộ, theo đúng tương tác thực tế. |
 | CLS-01 · quan hệ | AD tr. 11 s. 41–43, CD tr. 12 s. 45, tr. 15 s. 57, tr. 22, W3-05 | Mỗi liên kết tương tác cần được giải thích ở mô hình lớp. Xét quan hệ lâu dài hay sử dụng tạm thời khi thiết kế. Nhiều lời gọi có thể dùng chung một liên kết. | Không tự gán bội số, hình thoi hoặc một association cho mỗi message. Kiểm tra vòng đời và quyền sở hữu. |
 | ACT-01 · quy trình | UC+ tr. 21 s. 84–87 | Đặt hành động vào làn của bên thực hiện. Kiểm tra điều kiện trên từng nhánh và lần theo tới đích. Trên [R02](exports/R02-quy-trinh-cuu-ho.png), hai thứ tự xác nhận cùng đi qua bước công ty xác nhận đủ tiền. | Dùng nút hợp nhất (merge) cho các nhánh loại trừ. Dùng fork/join khi có luồng đồng thời cần tách và đồng bộ. Chờ cả khách và công ty cùng bấm sẽ làm sai UC15. |
 | STM-01 · trạng thái | CD tr. 16–18 s. 61–70, [vòng đời đơn](../../src/shared/state/rescue-request-state.ts) | Theo dõi một đối tượng. Kiểm tra điểm đầu từng vùng, trạng thái nguồn, sự kiện và đích. Thêm điều kiện trong ngoặc vuông hoặc hành động sau dấu `/` khi cần. Trên [R20](exports/R20-vong-doi-don.png), hai bước chờ cùng thuộc Pending. | Khi khách báo đã trả, chỉ trạng thái thanh toán đổi trên [R21](exports/R21-UC15.png). Đơn vẫn chờ thanh toán. Chỉ công ty xác nhận đã nhận đủ mới đưa đơn sang Hoàn tất. |
 
 **Chưa bao phủ chi tiết** package, subsystem, interface, ERD, bố cục và tiêu chí in. Dùng CD, DE, IF, DM cùng hợp đồng dự án khi đến từng nhóm. Không dùng bảng này làm bộ kiểm định tự động.
+
+## SEQ-03 Thông điệp trả về
+
+**Căn cứ và phạm vi.** Lời gọi đồng bộ có thể ngầm trả quyền điều khiển khi kết thúc thực thi. Xem [UML Reference Manual, tr. 124](https://personal.utdallas.edu/~chung/Fujitsu/UML_2.0/Rumbaugh--UML_2.0_Reference_CD.pdf#page=124) và [Sparx Systems, mục Messages](https://sparxsystems.com/resources/tutorials/uml2/sequence-diagram.html). AD s. 32 vẽ đường trả về không nhãn. IF s. 50–54 có ví dụ lược đường về khi mô tả subsystem. [Mẫu A §3.2 và mẫu B §4.1–4.3, §4.6](pham-vi.md#đối-chiếu-hai-mẫu-báo-cáo) thường giữ đường trả về tới giao diện. Dự án chọn cách vẽ tường minh để người đọc theo được kết quả của mỗi lượt thao tác. Khi áp dụng cho môn hoặc dự án khác, kiểm tra lại yêu cầu trình bày ở nơi đó.
+
+**Checklist khi vẽ và sau khi mở lại mô hình**
+
+1. Xác định bên gọi, bên nhận và loại thông điệp. Với lời gọi đồng bộ giữa hai đường sống, vẽ một mũi tên trả về nét đứt từ cuối thanh thực thi của bên nhận về đúng thanh thực thi của bên gọi. Khi gọi lồng nhau, lời gọi trong cùng trả về trước.
+2. Giữ nhãn ngắn ở nơi kết quả có ý nghĩa. Entity trả trạng thái hoặc dữ liệu cho Control. Control trả kết quả về Boundary, có thể bỏ nhãn trùng. Boundary cho actor biết kết quả quan sát được. Ví dụ [R06](exports/R06-UC09.png) trả `Pending` sau báo giá và hiển thị “Chờ duyệt giá”. Thiếu đường từ Control về Boundary là lỗi theo quy ước này, dù hình vẫn ghi `Pending`.
+3. Lần theo từng nhánh `alt` và cả hai trường hợp có hoặc bỏ qua `opt`. Một phản hồi ở nhánh khác không thể bù cho lời gọi còn thiếu. Khi lời gọi và phản hồi cùng thuộc một nhánh, kiểm tra chúng nằm trọn trong nhánh ấy. Với [R06b](exports/R06b-UC09.png), mỗi nhánh có ba lời gọi và ba phản hồi. Với [R07](exports/R07-UC15.png), bỏ qua lượt A2 vẫn còn đủ cặp gọi và trả về của A3.
+4. Kiểm tra độc lập trên mô hình và PNG. Đối chiếu đầu mút, thứ tự và vị trí từng cặp. Chỉ đếm tổng có thể bỏ sót đường trả về nhầm người gọi. Không tự thêm phản hồi cho tín hiệu bất đồng bộ. Lời gọi nội bộ có thể lược mũi tên trả về nếu kết quả đã rõ. Xem [cách tạo phản hồi trong Astah](README.md#tạo-phản-hồi-trong-astah).
