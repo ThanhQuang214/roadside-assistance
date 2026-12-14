@@ -29,7 +29,22 @@
 | HINH-ERD v2 | R22 (§3.5), schema và migration | Hình đã duyệt | Đã thay Hình 3.7 bản v1, chèn tại Hình 3.7 và rà ở cỡ A4 rộng 17,4 cm cùng chú thích §3.5. R22 v2 biểu diễn mô hình quan hệ SQLite bằng Class Diagram, gồm 11 bảng, 94 cột và 17 khóa ngoại. Hai liên kết tới users phân biệt chủ đơn và người duyệt giá. Khi có giá được duyệt, approved_by bằng user_id. Phân loại có thể thiếu loại dịch vụ gợi ý. Thanh toán nằm trên đơn. Xem [đối chiếu R22](#đối-chiếu-r11-và-r22). | [Astah](astah/roadside-assistance.asta), [R22](exports/R22-ERD.png), [schema](../contracts/schema.sql), [migration](../../db/migrations/V1__initial_schema.sql), [DM-01](quy-tac.md#dm-01-mô-hình-quan-hệ-trong-astah-uml) |
 | HINH-PACKAGE v3 | R11 (§3.1), bảo vệ | Chưa dùng hình | Đã chốt giữ nguyên PNG v2 và đưa R11 vào §3.1 sau R10. 03 rà A4 và ghi vị trí sau khi chèn. Nêu hạn chế về mức độ phụ thuộc giữa các gói (coupling) theo DE slide 13. Dùng một trong [ba cặp hai chiều](#đối-chiếu-r11-và-r22) để giải thích khi bảo vệ. Mũi tên biểu diễn phụ thuộc mã nguồn, không suy ra vòng gọi khi chạy. | [Astah](astah/roadside-assistance.asta), [R11](exports/R11-package.png), [PKG-01](quy-tac.md#pkg-01-package-theo-import), [nguồn](../../src/) |
 | HINH-UI v1 | R12–R14 (§3.2) | Cần rà | Đã kiểm tra nguồn Astah và PNG. 03 rà chữ, nhãn và chiều mũi tên ở cỡ chèn A4 trước khi duyệt. S02 và S03 cùng trang, tìm lại từ S04 về S03 bằng mã đơn cũ. Ba thẻ C-01 độc lập. C-02 tách xử lý xong và nhận đủ tiền theo DON v1. AD-01 minh họa thanh điều hướng chung của bốn trang quản trị. | [Astah](astah/roadside-assistance.asta), [R12](exports/R12-A2.png), [R13](exports/R13-A3.png), [R14](exports/R14-A4.png), [đối chiếu](#chuyển-màn-hình-r12r14), [router](../../src/main.tsx) |
+| HINH-IF v1 | R15–R16 (§3.3) | Cần rà | Đã kiểm tra Astah và PNG. 03 rà A4 cùng Bảng 3.3. R15 tách kết quả S1 khỏi gợi ý dịch vụ của Node.js. R16 chỉ dùng IMapsSubsystem cho tính tuyến. Thiếu một tuyến thì ước tính cho trạm đó, lỗi cả lời gọi thì ước tính cho cả danh sách. | [Astah](astah/roadside-assistance.asta), [R15](exports/R15-AI.png), [R16](exports/R16-ban-do.png), [đối chiếu](#giao-diện-r15-và-r16) |
 | GIOI-HAN v2 | Đối chiếu đề bài, bảo vệ | Đã chốt | Nhóm giữ phạm vi hiện tại. Cẩm nang tĩnh và chat theo đơn, công ty tự bố trí xe và nhân viên, hoàn tất theo UC15, thống kê tỷ lệ hoàn thành. Tư vấn cộng đồng, gán xe và nhân viên cho đơn, xác nhận dịch vụ riêng và tỷ lệ phản hồi nằm ngoài phạm vi đã chọn. Nêu khác biệt khi đối chiếu đề, không mở thêm UC. | [Đối chiếu phạm vi](ra-soat-use-case.md#4-mục-tiêu-hỗ-trợ-và-yêu-cầu-chưa-được-chứng-minh) |
+
+### Giao diện R15 và R16
+
+Theo IF slide 40–44 và [CLS-02](quy-tac.md#cls-02-lớp-thiết-kế-và-giao-diện), tam giác rỗng trên nét đứt hướng từ lớp triển khai tới giao diện. Hai lớp mang nhãn `«subsystem»` đại diện cho phần giao tiếp ở Node.js. Các ô `«external»` nằm ngoài biên web theo BIEN v1. Các thao tác hiển thị kiểu kết quả sau khi chờ lời gọi bất đồng bộ. Kiểu trả về đầy đủ có trong Definition của thao tác.
+
+**R15 · Phân loại sự cố.** [Router Node.js](../../src/matching-ai/matching.api.ts) nhận mô tả dài 10–500 ký tự qua `POST /api/ai/classify`. [HttpAiSubsystem](../../src/matching-ai/ai-subsystem.ts) thực thi IAiSubsystem và chỉ gửi mô tả tới [S1](../../ai-service/serve.py) qua `POST /classify`. Kết quả gồm loại sự cố, mức khẩn cấp và độ tin cậy. Node.js [tra mã dịch vụ](../../src/matching-ai/incident-types.ts) theo loại sự cố. Nhãn OTHER hợp lệ nhưng không có mã gợi ý. Nếu S1 lỗi, quá hạn mặc định 5 giây hoặc trả nhãn lạ, Node.js trả 503 AI_UNAVAILABLE. [Khách](../../src/rescue-request/CreateRequestPage.tsx) có thể tự chọn dịch vụ hoặc đổi gợi ý.
+
+**R16 · Bản đồ và vị trí.** Đọc ba nhóm phụ thuộc độc lập.
+
+- [LocationPicker](../../src/shared/ui/map.tsx) dùng định vị của trình duyệt và bản đồ nền OpenStreetMap qua Leaflet. Khách có thể chọn điểm trên bản đồ khi định vị thất bại.
+- Node.js nhận tọa độ tại `GET /api/location/address`. [reverseGeocode](../../src/matching-ai/reverse-geocode.ts) tra Nominatim khi cần. Địa chỉ gần đúng có thể sửa. Khi tra cứu lỗi, API trả 503 GEOCODING_UNAVAILABLE và khách có thể nhập tay.
+- [MapsEtaEstimator](../../src/matching-ai/maps-subsystem.ts) giữ một tham chiếu công khai `maps` kiểu IMapsSubsystem. OSRM Table tính từ từng trạm đến cùng điểm sự cố. RouteResult trên hình viết gọn cho `(Route | null)[]` theo thứ tự đầu vào. Mỗi tuyến có quãng đường tính bằng km và thời gian lái tính bằng phút. Node.js tính ETA mặc định bằng cách làm tròn lên 10 + 1,5 × số phút lái. Thiếu tuyến nào thì [ước tính](../../src/shared/strategy/eta-estimator.ts) riêng cho trạm đó. Lỗi cả lời gọi hoặc quá hạn mặc định 3 giây thì ước tính cho toàn danh sách. Chế độ offline dùng trực tiếp cách ước tính này.
+
+Đối chiếu tại `81e49d7` với [kiểm thử AI và tính tuyến](../../src/matching-ai/matching.test.ts) cùng [kiểm thử địa chỉ](../../src/matching-ai/reverse-geocode.test.ts). Sáu ca đạt với SQLite trong RAM và dịch vụ mô phỏng. Chưa kiểm tra dịch vụ thật trong lượt này.
 
 ### Chuyển màn hình R12–R14
 
@@ -101,7 +116,7 @@ Trong bảng đặc tả Word, nhánh UC09 dùng số thập phân. Hình R06b g
 
 ## Thứ tự rà sơ đồ
 
-**Tiếp tục từ R15–R16.** Rà giao diện AI và bản đồ. HINH-UI v1 chờ rà A4 ở §3.2. HINH-PACKAGE v3 chờ 03 chèn và rà A4. HINH-ERD v2 đã được 03 rà ở Hình 3.7.
+**Tiếp tục từ R17.** Đối chiếu lớp thiết kế với R09 và mã nguồn. HINH-IF v1 và HINH-UI v1 chờ rà A4 ở §3.3 và §3.2. HINH-PACKAGE v3 chờ 03 chèn và rà A4. HINH-ERD v2 đã được 03 rà ở Hình 3.7.
 
 Mã R theo kế hoạch của 03. Có 14 hình ưu tiên (P1) và 8 hình rà sau (P2) trong thân bài dự kiến. Số lượng có thể thay đổi theo giá trị giải thích của từng hình. Tình trạng duyệt xem bảng trên.
 
