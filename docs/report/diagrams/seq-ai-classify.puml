@@ -1,0 +1,34 @@
+@startuml seq-ai-classify
+!include _seq.iuml
+mainframe **sd** Phân loại sự cố qua AISubsystem (UC03 bước 3–5)
+
+actor "Người gặp sự cố (A2)" as A2
+boundary "RescueRequestForm (S02/S03)" as V
+control "MatchingController" as MC
+participant "HttpAiSubsystem" as AI
+actor "S1 – ai-service" as S1
+
+A2 -> V : nhập mô tả, "Phân tích & tìm cứu hộ"
+activate V
+V -> V : validateRequestDraft (mô tả 10–500 ký tự)
+V -> MC : POST /api/ai/classify { description }
+activate MC
+MC -> MC : kiểm tra mô tả (sai → 400 field description)
+MC -> AI : classify(description)
+activate AI
+AI -> S1 : POST /classify (timeout 5 s)
+alt S1 trả đúng định dạng
+  S1 --> AI : 200 { incidentType, urgency, confidence }
+  AI --> MC : AiClassification
+  MC --> V : 200 { ..., suggestedServiceTypeCode, source: "AI" }
+  V --> A2 : hiển thị nhận định AI, chọn sẵn loại dịch vụ đề xuất
+else 4.1. S1 tắt / lỗi / quá 5 giây / nhãn không hợp lệ
+  AI --> MC : lỗi
+  MC --> V : 503 AI_UNAVAILABLE
+  V --> A2 : "Chưa phân tích tự động được" – người dùng tự chọn dịch vụ (source MANUAL)
+end
+deactivate AI
+deactivate MC
+V -> MC : GET /matching/companies?serviceTypeCode=...
+deactivate V
+@enduml

@@ -1,0 +1,138 @@
+@startuml erd
+!include _style.iuml
+!pragma layout smetana
+hide circle
+skinparam linetype ortho
+skinparam ClassAttributeIconSize 0
+
+entity users {
+  * id : INTEGER <<PK>>
+  --
+  * email : TEXT <<UNIQUE>>
+  * phone : TEXT
+  * password_hash : TEXT
+  * full_name : TEXT
+  * role : USER | COMPANY | ADMIN
+  * created_at : TEXT
+}
+entity rescue_companies {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK, UNIQUE>>
+  * name, phone, address : TEXT
+  * license_number, license_file_url : TEXT
+  * station_lat, station_lng : REAL
+  * service_radius_km : REAL (> 0)
+  * approval_status : Pending | Approved | Rejected
+  reject_reason, approved_at : TEXT
+  rating_avg : REAL
+  * rating_count : INTEGER
+}
+entity service_types {
+  * id : INTEGER <<PK>>
+  --
+  * code : TEXT <<UNIQUE>>
+  * name : TEXT
+}
+entity vehicle_types {
+  * id : INTEGER <<PK>>
+  --
+  * code : TEXT <<UNIQUE>>
+  * name : TEXT
+}
+entity rescue_services {
+  * id : INTEGER <<PK>>
+  --
+  * company_id : INTEGER <<FK>>
+  * service_type_id : INTEGER <<FK>>
+  * name : TEXT
+  description : TEXT
+  * base_price : INTEGER (> 0)
+  * is_active : 0 | 1
+}
+entity rescue_vehicles {
+  * id : INTEGER <<PK>>
+  --
+  * company_id : INTEGER <<FK>>
+  * kind : TEXT
+  * plate_number : TEXT
+  * status : Available | Busy | Maintenance
+  UNIQUE (company_id, plate_number)
+}
+entity rescue_requests {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * company_id : INTEGER <<FK>>
+  * service_id : INTEGER <<FK>>
+  * vehicle_type_id : INTEGER <<FK>>
+  * lat, lng : REAL
+  address, photo_url : TEXT
+  * description : TEXT (10–500)
+  * contact_phone : TEXT
+  distance_km : REAL
+  estimated_price : INTEGER
+  * status : Pending | Accepted | InProgress | Completed | Cancelled | Rejected
+  eta_minutes : INTEGER (> 0)
+  cancel_reason, reject_reason : TEXT
+  created_at, updated_at, accepted_at, started_at,
+  completed_at, cancelled_at, rejected_at : TEXT
+}
+entity incident_classifications {
+  * request_id : INTEGER <<PK, FK>>
+  --
+  * incident_type : TEXT
+  * urgency : LOW | MEDIUM | HIGH
+  suggested_service_type_id : INTEGER <<FK>>
+  confidence : REAL (0..1)
+  * source : AI | MANUAL
+}
+entity payment_records {
+  * request_id : INTEGER <<PK, FK>>
+  --
+  * amount : INTEGER (≥ 0)
+  * method : CASH | BANK_TRANSFER | EWALLET
+  note : TEXT
+  * recorded_at : TEXT
+}
+entity reviews {
+  * id : INTEGER <<PK>>
+  --
+  * request_id : INTEGER <<FK, UNIQUE>>
+  * user_id : INTEGER <<FK>>
+  * company_id : INTEGER <<FK>>
+  * stars : INTEGER (1..5)
+  comment : TEXT
+  * is_hidden : 0 | 1
+}
+entity deleted_review_requests {
+  * request_id : INTEGER <<PK, FK>>
+}
+entity messages {
+  * id : INTEGER <<PK>>
+  --
+  * request_id : INTEGER <<FK>>
+  * sender_user_id : INTEGER <<FK>>
+  * content : TEXT (1–1000)
+  * created_at : TEXT
+  read_at : TEXT
+}
+
+users ||--o| rescue_companies
+users ||--o{ rescue_requests
+rescue_companies ||--o{ rescue_services
+rescue_companies ||--o{ rescue_vehicles
+service_types ||--o{ rescue_services
+rescue_companies ||--o{ rescue_requests
+rescue_services ||--o{ rescue_requests
+vehicle_types ||--o{ rescue_requests
+rescue_requests ||--o| incident_classifications
+service_types |o--o{ incident_classifications
+rescue_requests ||--o| payment_records
+rescue_requests ||--o| reviews
+rescue_requests ||--o| deleted_review_requests
+rescue_requests ||--o{ messages
+users ||--o{ messages
+users ||--o{ reviews
+rescue_companies ||--o{ reviews
+@enduml

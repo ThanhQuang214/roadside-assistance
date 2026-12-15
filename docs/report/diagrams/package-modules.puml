@@ -1,0 +1,46 @@
+@startuml package-modules
+!include _style.iuml
+!pragma layout smetana
+skinparam PackageBackgroundColor #FFFFCC
+
+package "auth (M2)" as auth {
+}
+package "rescue-request (M2, M3)" as rr {
+}
+package "company-management (M3)" as cm {
+}
+package "matching-ai (M1)" as ma {
+}
+package "feedback-chat (M2, M4)" as fc {
+}
+package "shared (M1, M4)" as shared {
+  package "state – State Pattern" as st {
+  }
+  package "strategy – Strategy Pattern" as sg {
+  }
+  package "ui – UI Kit, bản đồ" as ui {
+  }
+  package "db, http" as core {
+  }
+}
+package "docs/contracts – schema.sql, api-contract.md, design-tokens.css" as contracts {
+}
+
+rr ..> auth : requireRole
+cm ..> auth : requireRole
+fc ..> auth : requireRole
+ma ..> auth : requireRole
+auth ..> cm : findCompanyByUserId
+rr ..> ma : getEtaEstimator(),\nincident-types
+ma ..> rr : validateLocation
+rr ..> fc : ChatPanel, ReviewForm
+cm ..> fc : REVIEW_SELECT,\nrefreshCompanyRating
+fc ..> rr : findRequest,\nrequireRequestViewer
+
+auth ..> shared
+rr ..> shared
+cm ..> shared
+ma ..> shared
+fc ..> shared
+shared ..> contracts
+@enduml

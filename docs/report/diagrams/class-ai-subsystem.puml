@@ -1,0 +1,45 @@
+@startuml class-ai-subsystem
+!include _style.iuml
+!pragma layout smetana
+skinparam ClassAttributeIconSize 0
+
+class MatchingController <<control>> {
+  +POST /ai/classify(description): ClassifyResponse
+}
+interface IAiSubsystem <<subsystem S1>> {
+  +classify(description: string): Promise<AiClassification>
+}
+class HttpAiSubsystem <<proxy>> {
+  +baseUrl: string = AI_URL
+  +timeoutMs: number = 5000
+  +classify(description)
+}
+class AiClassification <<value object>> {
+  +incidentType: IncidentType
+  +urgency: LOW | MEDIUM | HIGH
+  +confidence: 0..1
+}
+package "S1 – ai-service (Python)" {
+  class ClassifyHandler <<serve.py>> {
+    +POST /classify
+    +GET /health
+  }
+  class Classifier <<classifier.py>> {
+    -incident: Pipeline
+    -urgency: Pipeline
+    +classify(description): dict
+  }
+  class Pipeline <<scikit-learn>> {
+    TfidfVectorizer(word 1–2)
+    TfidfVectorizer(char_wb 2–5)
+    LogisticRegression(C = 10)
+  }
+}
+
+MatchingController --> IAiSubsystem : getAiSubsystem()
+IAiSubsystem <|.. HttpAiSubsystem
+HttpAiSubsystem ..> AiClassification
+HttpAiSubsystem ..> ClassifyHandler : HTTP JSON, timeout 5 s
+ClassifyHandler --> Classifier
+Classifier *-- "2" Pipeline
+@enduml

@@ -1,0 +1,57 @@
+@startuml class-strategy-pattern
+!include _style.iuml
+!pragma layout smetana
+skinparam ClassAttributeIconSize 0
+
+class CompanyMatcher {
+  -strategy: IMatchingStrategy
+  +strategyName: MatchingStrategyName
+  +setStrategy(s: IMatchingStrategy): void
+  +match(candidates): CompanyCandidate[]
+}
+interface IMatchingStrategy {
+  +name: MatchingStrategyName
+  +rank(candidates): CompanyCandidate[]
+}
+class NearestDistanceStrategy {
+  +rank(candidates)
+}
+class HighestRatingStrategy {
+  +rank(candidates)
+}
+class WeightedScoreStrategy {
+  +weights: MatchingWeights = 0,5 / 0,3 / 0,2
+  +score(c, all): number
+  +rank(candidates)
+}
+class CompanyCandidate <<value object>> {
+  +companyId, companyName
+  +serviceId, serviceName, price
+  +distanceKm, etaMinutes
+  +rating, ratingCount
+}
+interface IEtaEstimator {
+  +estimate(from, to): Promise<Estimate>
+  +estimateMany(from[], to): Promise<Estimate[]>
+}
+class AverageSpeedEtaEstimator {
+  +speedKmh = 30
+  +detourFactor = 1.3
+  +dispatchMinutes = 10
+}
+class MapsEtaEstimator {
+  +dispatchMinutes = 10
+  +trafficFactor = 1.5
+}
+class MatchingController <<control>>
+
+CompanyMatcher o--> "1" IMatchingStrategy
+IMatchingStrategy <|.. NearestDistanceStrategy
+IMatchingStrategy <|.. HighestRatingStrategy
+IMatchingStrategy <|.. WeightedScoreStrategy
+IMatchingStrategy ..> CompanyCandidate
+IEtaEstimator <|.. AverageSpeedEtaEstimator
+IEtaEstimator <|.. MapsEtaEstimator
+MatchingController --> CompanyMatcher
+MatchingController --> IEtaEstimator
+@enduml

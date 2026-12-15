@@ -1,0 +1,105 @@
+@startuml class-design-tong-the
+!include _style.iuml
+!pragma layout smetana
+hide empty members
+hide circle
+skinparam PackageBackgroundColor white
+title Biểu đồ lớp thiết kế tổng thể theo gói
+left to right direction
+
+package "auth" {
+  class LoginPage <<boundary>>
+  class RegisterPage <<boundary>>
+  class AuthController <<control>>
+  class AuthMiddleware <<control>>
+}
+package "rescue-request" {
+  class CreateRequestPage <<boundary>>
+  class TrackRequestPage <<boundary>>
+  class DispatchPage <<boundary>>
+  class RescueRequestController <<control>>
+  class RescueDispatchController <<control>>
+  class RescueRequestStore <<control>>
+}
+package "company-management" {
+  class CompanyManagePage <<boundary>>
+  class AdminPages <<boundary>>
+  class CompanyManagementController <<control>>
+  class AdminController <<control>>
+}
+package "feedback-chat" {
+  class ReviewForm <<boundary>>
+  class ChatPanel <<boundary>>
+  class ReviewController <<control>>
+  class ChatController <<control>>
+}
+package "matching-ai" {
+  class MatchingController <<control>>
+  interface IMapsSubsystem
+  class MapsEtaEstimator
+  interface IAiSubsystem
+  class HttpAiSubsystem
+}
+package "shared.state" {
+  class RescueRequestContext
+  interface RescueState
+}
+package "shared.strategy" {
+  class CompanyMatcher
+  interface IMatchingStrategy
+  interface IEtaEstimator
+}
+package "entity – bảng trong schema" {
+  class User <<entity>>
+  class RescueCompany <<entity>>
+  class RescueService <<entity>>
+  class RescueRequest <<entity>>
+  class Review <<entity>>
+  class Message <<entity>>
+}
+
+LoginPage ..> AuthController
+RegisterPage ..> AuthController
+CreateRequestPage ..> MatchingController
+CreateRequestPage ..> RescueRequestController
+TrackRequestPage ..> RescueRequestController
+TrackRequestPage *-- ReviewForm
+TrackRequestPage *-- ChatPanel
+DispatchPage ..> RescueDispatchController
+DispatchPage *-- ChatPanel
+CompanyManagePage ..> CompanyManagementController
+AdminPages ..> AdminController
+ReviewForm ..> ReviewController
+ChatPanel ..> ChatController
+
+RescueRequestController --> RescueRequestStore
+RescueDispatchController --> RescueRequestStore
+ReviewController --> RescueRequestStore
+ChatController --> RescueRequestStore
+RescueRequestStore --> RescueRequestContext
+RescueRequestContext o--> RescueState
+RescueRequestController --> IEtaEstimator
+MatchingController --> CompanyMatcher
+MatchingController --> IEtaEstimator
+MatchingController --> IAiSubsystem
+CompanyMatcher o--> IMatchingStrategy
+IEtaEstimator <|.. MapsEtaEstimator
+MapsEtaEstimator o--> IMapsSubsystem
+IAiSubsystem <|.. HttpAiSubsystem
+AdminController --> ReviewController : refreshCompanyRating
+AuthMiddleware <.. RescueRequestController
+AuthMiddleware <.. CompanyManagementController
+
+RescueRequestStore ..> RescueRequest
+ReviewController ..> Review
+ChatController ..> Message
+CompanyManagementController ..> RescueService
+AdminController ..> RescueCompany
+AuthController ..> User
+MatchingController ..> RescueService
+RescueCompany "1" *-- "0..*" RescueService
+RescueRequest "0..*" --> "1" RescueService
+RescueRequest "1" -- "0..1" Review
+RescueRequest "1" -- "0..*" Message
+User "1" -- "0..*" RescueRequest
+@enduml
