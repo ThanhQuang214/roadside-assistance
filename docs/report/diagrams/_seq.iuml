@@ -1,0 +1,4 @@
+' Sơ đồ trình tự: kiểu chung + đánh số thông điệp dạng "1:" như Astah.
+!include _style.iuml
+hide footbox
+autonumber "0:"

@@ -55,8 +55,8 @@ File báo cáo `.docx` (thư mục gốc BTL, sửa lần cuối 24/11; bản sa
 
 | Chương | Đã có | Còn thiếu |
 |---|---|---|
-| 1. Khảo sát, Use Case | Đủ | — |
-| 2. Phân tích | BCE + sequence UC03, UC05; BCE UC08–UC10 | Sequence UC08–UC10; mục UC06/UC07 trống; Analysis Class Diagram (2.2) |
+| 1. Khảo sát, Use Case | Đủ; B2 bổ sung đặc tả UC06, UC07, UC11, UC12 | Đặc tả UC01, UC02, UC04 (ngoài 6 UC cốt lõi, chưa bắt buộc) |
+| 2. Phân tích | B2: BCE + sequence UC03, UC05–UC12; Analysis Class Diagram (2.2). Nguồn sơ đồ: `docs/report/diagrams/` | — |
 | 3. Thiết kế | 3.2 quy chuẩn UI, sơ đồ chuyển màn hình, wireframe S01–S04 | 3.1 kiến trúc/package; 3.3 Maps/AI Subsystem; 3.4 ERD, State, Strategy, Overall Design Class Diagram; ảnh màn hình thật và bảng đặc tả cho mọi màn hình |
 | 4. Xây dựng, AI, kiểm thử | Tiêu đề | 4.1 công nghệ; 4.2 dữ liệu, mô hình, kết quả AI; 4.3 bảng test case; 4.4 kết quả và hướng phát triển |
 

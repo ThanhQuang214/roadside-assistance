@@ -1,0 +1,52 @@
+@startuml seq-uc11-kiem-duyet
+!include _seq.iuml
+mainframe **sd** Kiểm duyệt nội dung đánh giá
+
+actor "Quản trị viên (A4)" as A4
+boundary "ReviewModerationView" as V
+control "AdminReviewController" as C
+entity "Review" as RV
+entity "RescueCompany" as RC
+
+A4 -> V : openReviewModeration(filter)
+activate V
+V -> C : getReviews(isHidden?)
+activate C
+C -> RV : findAll(isHidden?)
+RV --> C : reviewList
+C --> V : reviewList
+deactivate C
+V --> A4 : displayReviewList()
+
+alt Ẩn (bước 3) / 3a. Hiện lại đánh giá
+  A4 -> V : toggleHidden(reviewId, isHidden)
+  V -> C : setHidden(reviewId, isHidden)
+  activate C
+  C -> RV : getById(reviewId)
+  RV --> C : review
+  C -> RV : update(isHidden)
+  C -> RC : refreshRating(companyId)
+  C --> V : updatedReview
+  deactivate C
+else 3b. Xóa vĩnh viễn
+  A4 -> V : deleteReview(reviewId)
+  V --> A4 : showConfirmDialog()
+  A4 -> V : confirmDelete()
+  V -> C : deleteReview(reviewId)
+  activate C
+  C -> RV : getById(reviewId)
+  RV --> C : review
+  C -> RV : delete(reviewId) – giữ dấu "đã đánh giá" của đơn
+  C -> RC : refreshRating(companyId)
+  C --> V : deleted
+  deactivate C
+end
+
+alt 4.1. Đánh giá không còn tồn tại (Admin khác vừa xóa)
+  C --> V : error NOT_FOUND
+  V --> A4 : showError() và tải lại danh sách
+else Thành công
+  V --> A4 : showSuccess() và tải lại danh sách
+end
+deactivate V
+@enduml

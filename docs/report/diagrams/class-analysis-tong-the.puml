@@ -1,0 +1,150 @@
+@startuml class-analysis-tong-the
+!include _style.iuml
+!pragma layout smetana
+hide empty members
+hide circle
+skinparam nodesep 25
+skinparam ranksep 55
+title Biểu đồ lớp phân tích tổng thể (Boundary – Control – Entity)
+
+  class RescueRequestForm <<boundary>>
+  class RescueDetailView <<boundary>>
+  class ReviewForm <<boundary>>
+  class ChatPanel <<boundary>>
+  class CompanyProfileAndServiceView <<boundary>>
+  class RescueDispatchView <<boundary>>
+  class CompanyApprovalView <<boundary>>
+  class ReviewModerationView <<boundary>>
+  class AdminStatsView <<boundary>>
+  class AIServiceBoundary <<boundary>>
+  class MapsBoundary <<boundary>>
+
+  class RescueRequestController <<control>> {
+    analyzeAndFindRescue()
+    createRescueRequest()
+    cancelRescueRequest()
+  }
+  class MatchingController <<control>> {
+    findSuitableCompanies()
+  }
+  class ReviewController <<control>> {
+    createReview()
+  }
+  class ChatController <<control>> {
+    getMessages()
+    sendMessage()
+  }
+  class CompanyManagementController <<control>> {
+    updateProfile()
+    saveService()
+    deleteService()
+    saveVehicle()
+  }
+  class RescueDispatchController <<control>> {
+    acceptRequest()
+    rejectRequest()
+    startRescue()
+    updateEta()
+    completeRescue()
+    recordPayment()
+  }
+  class AdminApprovalController <<control>> {
+    approveCompany()
+    rejectCompany()
+  }
+  class AdminReviewController <<control>> {
+    setHidden()
+    deleteReview()
+  }
+  class AdminStatsController <<control>> {
+    getStatistics()
+  }
+
+  class User <<entity>> {
+    fullName
+    phone
+    role
+  }
+  class RescueCompany <<entity>> {
+    name
+    stationLocation
+    serviceRadiusKm
+    approvalStatus
+    ratingAvg
+  }
+  class RescueService <<entity>> {
+    serviceType
+    basePrice
+    isActive
+  }
+  class RescueVehicle <<entity>> {
+    plateNumber
+    status
+  }
+  class RescueRequest <<entity>> {
+    location
+    description
+    status
+    etaMinutes
+  }
+  class IncidentClassification <<entity>> {
+    incidentType
+    urgency
+    confidence
+  }
+  class PaymentRecord <<entity>> {
+    amount
+    method
+  }
+  class Review <<entity>> {
+    stars
+    comment
+    isHidden
+  }
+  class Message <<entity>> {
+    content
+    readAt
+  }
+
+RescueRequestForm --> RescueRequestController
+RescueDetailView --> RescueRequestController
+ReviewForm --> ReviewController
+ChatPanel --> ChatController
+CompanyProfileAndServiceView --> CompanyManagementController
+RescueDispatchView --> RescueDispatchController
+CompanyApprovalView --> AdminApprovalController
+ReviewModerationView --> AdminReviewController
+AdminStatsView --> AdminStatsController
+RescueRequestController --> AIServiceBoundary
+RescueRequestController --> MatchingController
+MatchingController --> MapsBoundary
+
+RescueRequestController --> RescueRequest
+RescueRequestController --> IncidentClassification
+MatchingController --> RescueCompany
+MatchingController --> RescueService
+ReviewController --> Review
+ReviewController --> RescueCompany
+ChatController --> Message
+ChatController --> RescueRequest
+CompanyManagementController --> RescueCompany
+CompanyManagementController --> RescueService
+CompanyManagementController --> RescueVehicle
+RescueDispatchController --> RescueRequest
+RescueDispatchController --> PaymentRecord
+AdminApprovalController --> RescueCompany
+AdminReviewController --> Review
+AdminReviewController --> RescueCompany
+AdminStatsController ..> RescueRequest
+AdminStatsController ..> Review
+
+User "1" -- "0..1" RescueCompany : sở hữu
+User "1" -- "0..*" RescueRequest : gửi
+RescueCompany "1" *-- "0..*" RescueService
+RescueCompany "1" *-- "0..*" RescueVehicle
+RescueRequest "0..*" -- "1" RescueService : yêu cầu
+RescueRequest "1" -- "0..1" IncidentClassification
+RescueRequest "1" -- "0..1" PaymentRecord
+RescueRequest "1" -- "0..1" Review
+RescueRequest "1" -- "0..*" Message
+@enduml
