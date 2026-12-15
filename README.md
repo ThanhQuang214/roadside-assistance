@@ -31,6 +31,7 @@ Cần Node.js ≥ 22.18 (không cần cài DB – SQLite có sẵn trong Node, f
 npm install
 npm run dev        # API http://localhost:3000  +  UI http://localhost:5173
 npm test           # unit test (node --test)
+npm run test:system   # kiểm thử hệ thống 32 ca trên bản chạy thật (cách chuẩn bị: đầu scripts/system-test.ts)
 npm run typecheck
 npm run create-admin -- admin@example.com matkhau123   # tạo tài khoản ADMIN
 ```

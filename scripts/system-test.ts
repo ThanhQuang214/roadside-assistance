@@ -1,0 +1,165 @@
+// Kiểm thử hệ thống (hộp đen, 32 ca – báo cáo mục 4.3) trên bản chạy thật: API + dịch vụ AI S1 + OSRM công khai (cần Internet).
+// Chạy trên CSDL mới chỉ có dữ liệu demo, vì kịch bản tạo đơn, duyệt công ty pending và ẩn đánh giá:
+//   DB_PATH=data/system-test.db npm run seed:demo  →  DB_PATH=data/system-test.db npm start  +  python ai-service/serve.py
+//   npm run test:system   (API_URL mặc định http://localhost:3000/api)
+const API = process.env.API_URL ?? 'http://localhost:3000/api';
+const PW = '123123123'; // mật khẩu của scripts/seed-demo.ts
+const HK = { lat: 21.0285, lng: 105.8542 }; // Hồ Hoàn Kiếm – vùng phục vụ của công ty demo
+const results = [];
+
+async function call(token, method, path, body) {
+  const r = await fetch(API + path, {
+    method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await r.text();
+  let json = null; try { json = JSON.parse(text); } catch {}
+  return { status: r.status, json };
+}
+const login = async (who) => (await call(null, 'POST', '/auth/login', { email: `${who}@roadside.test`, password: PW })).json.token;
+function tc(id, name, ok, observed) {
+  results.push({ id, name, pass: !!ok, observed });
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${name} — ${observed}`);
+}
+const err = (r) => `${r.status}${r.json?.error ? ' ' + r.json.error.code + (r.json.error.details?.field ? ' field=' + r.json.error.details.field : '') : ''}`;
+
+// ---------- Xác thực, phân quyền ----------
+let r = await call(null, 'POST', '/auth/login', { email: 'user@roadside.test', password: PW });
+tc('TC01', 'Đăng nhập đúng tài khoản USER', r.status === 200 && r.json.token && r.json.user.role === 'USER' && !('passwordHash' in r.json.user), `${r.status}, role=${r.json?.user?.role}`);
+r = await call(null, 'POST', '/auth/login', { email: 'user@roadside.test', password: 'sai-mat-khau' });
+tc('TC02', 'Đăng nhập sai mật khẩu', r.status === 401, err(r));
+r = await call(null, 'POST', '/auth/register', { role: 'USER', fullName: 'Trùng Email', phone: '0912345678', email: 'user@roadside.test', password: '12345678' });
+tc('TC03', 'Đăng ký với email đã tồn tại', r.status === 409, err(r));
+r = await call(null, 'POST', '/auth/register', { role: 'USER', fullName: 'Ngắn', phone: '0912345678', email: 'moi@roadside.test', password: '1234567' });
+tc('TC04', 'Đăng ký mật khẩu 7 ký tự (biên dưới 8)', r.status === 400 && r.json.error.details.field === 'password', err(r));
+
+const user = await login('user'), customer = await login('customer'), admin = await login('admin');
+const c1 = await login('company1'), c2 = await login('company2'), pending = await login('pending');
+
+r = await call(user, 'GET', '/admin/stats');
+tc('TC05', 'USER gọi API quản trị', r.status === 403, err(r));
+r = await call(pending, 'GET', '/companies/me/services');
+tc('TC06', 'Công ty chưa được duyệt quản lý dịch vụ', r.status === 403 && r.json.error.code === 'COMPANY_NOT_APPROVED', err(r));
+
+// ---------- AI (S1 thật) & ghép nối (OSRM thật) ----------
+r = await call(user, 'POST', '/ai/classify', { description: 'Xe máy bị thủng lốp sau trên cao tốc, trời tối không đi tiếp được' });
+tc('TC07', 'AI phân loại mô tả thủng lốp trên cao tốc', r.status === 200 && r.json.incidentType === 'FLAT_TIRE' && r.json.suggestedServiceTypeCode === 'TIRE',
+  `${r.status} ${r.json?.incidentType}/${r.json?.urgency}, conf=${r.json?.confidence}, dịch vụ=${r.json?.suggestedServiceTypeCode}`);
+const cls = { incidentType: r.json?.incidentType ?? 'FLAT_TIRE', urgency: r.json?.urgency ?? 'HIGH', confidence: r.json?.confidence ?? null, source: 'AI' };
+r = await call(user, 'POST', '/ai/classify', { description: 'hỏng xe' });
+tc('TC08', 'AI: mô tả 7 ký tự (dưới 10)', r.status === 400 && r.json.error.details.field === 'description', err(r));
+
+r = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=30&strategy=nearest`);
+const items = r.json?.items ?? [];
+const sortedByDist = items.every((x, i) => i === 0 || items[i - 1].distanceKm <= x.distanceKm);
+tc('TC09', 'Ghép nối "Gần nhất" qua OSRM', r.status === 200 && items.length >= 2 && sortedByDist,
+  `${items.length} ứng viên: ${items.map((x) => `${x.companyName} ${x.distanceKm} km/${x.etaMinutes}'`).join('; ')}`);
+r = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=30&strategy=rating`);
+const ri = r.json?.items ?? [];
+tc('TC10', 'Ghép nối "Đánh giá cao nhất"', r.status === 200 && ri.every((x, i) => i === 0 || (ri[i - 1].rating ?? -1) >= (x.rating ?? -1)),
+  ri.map((x) => `${x.companyName} ★${x.rating ?? '–'}`).join('; '));
+const r0 = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=0`);
+const r201 = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=201`);
+const r200 = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK.lng}&serviceTypeCode=TIRE&radiusKm=200`);
+tc('TC11', 'Bán kính tìm kiếm 0 / 200 / 201 km (biên)', r0.status === 400 && r201.status === 400 && r200.status === 200, `0→${r0.status}, 200→${r200.status}, 201→${r201.status}`);
+
+// ---------- UC03 tạo đơn ----------
+const pick = items.find((x) => x.companyName.includes('1')) ?? items[0];
+const body = (desc, extra = {}) => ({ companyId: pick.companyId, serviceId: pick.serviceId, vehicleTypeCode: 'MOTORBIKE', lat: HK.lat, lng: HK.lng,
+  address: 'Hồ Hoàn Kiếm', description: desc, contactPhone: '0912345678', classification: cls, ...extra });
+const r9 = await call(user, 'POST', '/rescue-requests', body('123456789'));
+const r10 = await call(user, 'POST', '/rescue-requests', body('Thủng lốp!'));
+const r501 = await call(user, 'POST', '/rescue-requests', body('a'.repeat(501)));
+tc('TC12', 'Mô tả 9 / 10 / 501 ký tự (biên 10–500)', r9.status === 400 && r10.status === 201 && r501.status === 400, `9→${err(r9)}, 10→${r10.status}, 501→${err(r501)}`);
+r = await call(user, 'POST', '/rescue-requests', body('Xe hỏng ở TP.HCM, ngoài vùng phục vụ', { lat: 10.7769, lng: 106.7009 }));
+tc('TC13', 'Tạo đơn ngoài bán kính phục vụ của công ty', r.status === 400 && r.json.error.details.field === 'serviceId', err(r));
+r = await call(user, 'POST', '/rescue-requests', body('Xe máy thủng lốp sau trên cao tốc, trời tối', { lat: 21.0362, lng: 105.8336, estimatedPrice: 1, distanceKm: 0 })); // cách trạm ~2 km; client gửi giá/khoảng cách giả
+const req1 = r.json?.request;
+tc('TC14', 'Tạo đơn hợp lệ (server tự tính giá, khoảng cách)', r.status === 201 && req1.status === 'Pending' && req1.estimatedPrice === pick.price && req1.distanceKm > 0,
+  `${r.status} #${req1?.id} ${req1?.status}, client gửi giá 1/0 km → server lưu giá ${req1?.estimatedPrice} (niêm yết ${pick.price}), ${req1?.distanceKm} km`);
+
+// ---------- UC09 điều phối theo State Pattern ----------
+const owner = pick.companyName.includes('2') ? c2 : c1, other = owner === c1 ? c2 : c1;
+r = await call(other, 'GET', `/rescue-requests/${req1.id}`);
+tc('TC15', 'Công ty khác xem đơn không được giao (IDOR)', r.status === 404, err(r));
+const e0 = await call(owner, 'POST', `/rescue-requests/${req1.id}/accept`, { etaMinutes: 0 });
+const e601 = await call(owner, 'POST', `/rescue-requests/${req1.id}/accept`, { etaMinutes: 601 });
+tc('TC16', 'Nhận đơn với ETA 0 / 601 phút (biên 1–600)', e0.status === 400 && e601.status === 400, `0→${err(e0)}, 601→${err(e601)}`);
+r = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, {});
+tc('TC17', 'Hoàn tất khi đơn còn Pending (sai vòng đời)', r.status === 409 && r.json.error.code === 'INVALID_STATE_TRANSITION', err(r));
+r = await call(owner, 'POST', `/rescue-requests/${req1.id}/accept`, { etaMinutes: 25 });
+tc('TC18', 'Nhận đơn với ETA 25 phút', r.status === 200 && r.json.request.status === 'Accepted' && r.json.request.etaMinutes === 25, `${r.status} ${r.json?.request?.status}, ETA ${r.json?.request?.etaMinutes}`);
+r = await call(user, 'POST', `/rescue-requests/${req1.id}/cancel`, { reason: 'Tự sửa được' });
+tc('TC19', 'Người dùng hủy đơn đã Accepted', r.status === 409, err(r));
+const st = await call(owner, 'POST', `/rescue-requests/${req1.id}/start`);
+const eta = await call(owner, 'PATCH', `/rescue-requests/${req1.id}/eta`, { etaMinutes: 15 });
+tc('TC20', 'Bắt đầu xử lý rồi cập nhật ETA', st.json?.request?.status === 'InProgress' && eta.json?.request?.etaMinutes === 15, `${st.json?.request?.status}, ETA mới ${eta.json?.request?.etaMinutes}`);
+
+// ---------- UC07 chat ----------
+const m1 = await call(user, 'POST', `/rescue-requests/${req1.id}/messages`, { content: 'Tôi đứng cạnh cây xăng' });
+const seen = await call(owner, 'GET', `/rescue-requests/${req1.id}/messages?afterId=0`);
+const mEmpty = await call(user, 'POST', `/rescue-requests/${req1.id}/messages`, { content: '   ' });
+const mLong = await call(user, 'POST', `/rescue-requests/${req1.id}/messages`, { content: 'x'.repeat(1001) });
+tc('TC21', 'Chat: gửi/nhận; nội dung rỗng và 1001 ký tự', m1.status === 201 && seen.json?.items?.some((m) => m.content === 'Tôi đứng cạnh cây xăng') && mEmpty.status === 400 && mLong.status === 400,
+  `gửi ${m1.status}, công ty thấy ${seen.json?.items?.length} tin, rỗng→${mEmpty.status}, 1001→${mLong.status}`);
+
+const badPay = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, { payment: { amount: -1, method: 'CASH' } });
+r = await call(owner, 'POST', `/rescue-requests/${req1.id}/complete`, { payment: { amount: pick.price, method: 'CASH', note: 'Thu tiền mặt' } });
+tc('TC22', 'Hoàn tất + ghi thanh toán (số tiền âm bị từ chối)', badPay.status === 400 && r.status === 200 && r.json.request.status === 'Completed' && r.json.request.payment?.amount === pick.price,
+  `âm→${err(badPay)}; ${r.status} ${r.json?.request?.status}, thanh toán ${r.json?.request?.payment?.amount}`);
+r = await call(user, 'POST', `/rescue-requests/${req1.id}/messages`, { content: 'Cảm ơn' });
+tc('TC23', 'Gửi tin nhắn khi đơn đã Hoàn tất', r.status === 409, err(r));
+
+// ---------- UC06 đánh giá ----------
+const s6 = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { stars: 6 });
+const s5 = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { stars: 5, comment: 'Đến nhanh, nhiệt tình' });
+const again = await call(user, 'POST', `/rescue-requests/${req1.id}/review`, { stars: 4 });
+tc('TC24', 'Đánh giá 6 sao / 5 sao / đánh giá lần 2', s6.status === 400 && s5.status === 201 && again.status === 409, `6→${err(s6)}, 5→${s5.status}, lần 2→${err(again)}`);
+
+// ---------- UC05 hủy & xung đột đồng thời ----------
+const req2 = (await call(user, 'POST', '/rescue-requests', body('Hết xăng giữa đường, cần tiếp nhiên liệu'))).json.request;
+const cancel = await call(user, 'POST', `/rescue-requests/${req2.id}/cancel`, { reason: 'Đã tìm được cây xăng' });
+const late = await call(owner, 'POST', `/rescue-requests/${req2.id}/accept`, { etaMinutes: 20 });
+tc('TC25', 'Hủy đơn Pending, công ty nhận sau đó', cancel.json?.request?.status === 'Cancelled' && late.status === 409, `hủy→${cancel.json?.request?.status}, nhận sau→${err(late)}`);
+const req3 = (await call(user, 'POST', '/rescue-requests', body('Ắc quy yếu, đề không nổ ở bãi xe'))).json.request;
+const [a, b] = await Promise.all([
+  call(user, 'POST', `/rescue-requests/${req3.id}/cancel`, { reason: 'Đổi ý' }),
+  call(owner, 'POST', `/rescue-requests/${req3.id}/accept`, { etaMinutes: 10 }),
+]);
+const final3 = (await call(user, 'GET', `/rescue-requests/${req3.id}`)).json.request.status;
+tc('TC26', 'Hủy và nhận cùng lúc (xung đột đồng thời)', [a.status, b.status].sort().join(',') === '200,409', `hủy→${a.status}, nhận→${b.status}, trạng thái cuối ${final3}`);
+
+// ---------- UC08 quản lý dịch vụ ----------
+const p0 = await call(owner, 'POST', '/companies/me/services', { serviceTypeCode: 'TIRE', name: 'Gói thử giá 0', basePrice: 0 });
+const p1 = await call(owner, 'POST', '/companies/me/services', { serviceTypeCode: 'TIRE', name: 'Gói thử 150k', basePrice: 150000 });
+tc('TC27', 'Thêm gói dịch vụ giá 0 / 150.000', p0.status === 400 && p1.status === 201, `0→${err(p0)}, 150000→${p1.status}`);
+r = await call(owner, 'DELETE', `/companies/me/services/${pick.serviceId}`);
+tc('TC28', 'Xóa gói dịch vụ đã có đơn cứu hộ', r.status === 409, err(r));
+
+// ---------- UC10, UC11, UC12 quản trị ----------
+const pend = (await call(admin, 'GET', '/admin/companies?approvalStatus=Pending')).json.items[0];
+const noReason = await call(admin, 'POST', `/admin/companies/${pend.id}/reject`, { reason: '' });
+const appr = await call(admin, 'POST', `/admin/companies/${pend.id}/approve`);
+const twice = await call(admin, 'POST', `/admin/companies/${pend.id}/approve`);
+tc('TC29', 'Thẩm định: từ chối thiếu lý do, duyệt, duyệt lần 2', noReason.status === 400 && appr.json?.company?.approvalStatus === 'Approved' && twice.status === 409,
+  `thiếu lý do→${err(noReason)}, duyệt→${appr.json?.company?.approvalStatus}, lần 2→${err(twice)}`);
+r = await call(pending, 'GET', '/companies/me/services');
+tc('TC30', 'Công ty vừa được duyệt dùng được chức năng', r.status === 200, `${r.status}`);
+
+const review = s5.json.review;
+const before = (await call(user, 'GET', `/companies/${review.company.id}/reviews`)).json;
+const hide = await call(admin, 'PATCH', `/admin/reviews/${review.id}`, { isHidden: true });
+const after = (await call(user, 'GET', `/companies/${review.company.id}/reviews`)).json;
+const visibleAfter = after.items.some((x) => x.id === review.id);
+tc('TC31', 'Ẩn đánh giá vi phạm', hide.status === 200 && !visibleAfter, `ẩn→${hide.status}; người dùng còn thấy: ${visibleAfter ? 'có' : 'không'}; số đánh giá công khai ${before.items.length}→${after.items.length}`);
+
+r = await call(admin, 'GET', '/admin/stats');
+const s = r.json;
+const sum = Object.values(s.requests.byStatus).reduce((x, y) => x + y, 0);
+const fin = s.requests.byStatus.Completed + s.requests.byStatus.Cancelled + s.requests.byStatus.Rejected;
+tc('TC32', 'Thống kê vận hành', r.status === 200 && sum === s.requests.total && Math.abs(s.requests.completionRate - s.requests.byStatus.Completed / fin) < 1e-9,
+  `tổng ${s.requests.total} đơn, hoàn thành ${(s.requests.completionRate * 100).toFixed(1)}%, ★TB ${s.reviews.averageStars?.toFixed(2)}`);
+
+const passed = results.filter((x) => x.pass).length;
+console.log(`\n${passed}/${results.length} PASS`);
+if (passed !== results.length) process.exitCode = 1;

@@ -12,6 +12,7 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "test:ui": "vitest run",
     "test:all": "npm test && npm run test:ui",
+    "test:system": "node scripts/system-test.ts",
     "typecheck": "tsc --noEmit",
     "create-admin": "node src/auth/create-admin.ts",
     "seed:demo": "node scripts/seed-demo.ts"

@@ -46,7 +46,9 @@ Theo [metrics.md](../ai-service/metrics.md), phép đánh giá Logistic Regressi
 ## 5. Bằng chứng kiểm thử và các điểm chưa xác nhận
 
 - Chạy lại toàn bộ trên commit `e878eeb` (15/12/2026): `npm run typecheck` đạt; `npm test` đạt 37/37; `npm run test:ui` đạt 20/20 (4 file); `npm run build` đạt; `python ai-service/test_serve.py` đạt 3/3. Test tra địa chỉ và `/ai/classify` phía Node dùng dịch vụ giả lập.
-- Chưa xác nhận: tra địa chỉ với Nominatim thật và E2E thủ công đầy đủ ba vai trò trên bản chạy. Không ghi chúng là đã pass trong slide khi chưa có kết quả mới.
+- Kiểm thử hệ thống (B4, 15/12/2026): `npm run test:system` trên bản chạy thật (API + S1 thật + OSRM công khai, CSDL mới có dữ liệu demo) đạt 32/32; thêm TC33 thủ công – tắt S1 → `503 AI_UNAVAILABLE`. Bảng 33 ca ở báo cáo mục 4.3.
+- Chưa xác nhận: tra địa chỉ với Nominatim thật và thao tác giao diện trên trình duyệt thật (làm khi chụp màn hình ở B5). Không ghi chúng là đã pass trong slide khi chưa có kết quả mới.
+- README ghi tài khoản demo `demo.*@roadside.test` / `Demo12345!`, nhưng `scripts/seed-demo.ts` tạo `*@roadside.test` / `123123123` – cần thống nhất.
 - Còn lỗi đã nhận diện: AI lỗi có thể giữ dịch vụ lựa chọn từ lượt phân tích trước; phản hồi chat chồng nhau có thể làm tin hiển thị sai thứ tự. Các đánh giá đã xóa trước khi có cơ chế lưu dấu không thể khôi phục lịch sử chỉ từ dữ liệu hiện tại.
 
 ## 6. Tuần 4: tình trạng báo cáo và khoảng trống so với đề bài
@@ -58,7 +60,7 @@ File báo cáo `.docx` (thư mục gốc BTL, sửa lần cuối 24/11; bản sa
 | 1. Khảo sát, Use Case | Đủ; B2 bổ sung đặc tả UC06, UC07, UC11, UC12 | Đặc tả UC01, UC02, UC04 (ngoài 6 UC cốt lõi, chưa bắt buộc) |
 | 2. Phân tích | B2: BCE + sequence UC03, UC05–UC12; Analysis Class Diagram (2.2). Nguồn sơ đồ: `docs/report/diagrams/` | — |
 | 3. Thiết kế | 3.2 quy chuẩn UI, sơ đồ chuyển màn hình, wireframe S01–S04; B3: 3.1 kiến trúc + sơ đồ gói, 3.3 Maps/AI Subsystem, 3.4 ánh xạ lớp, ERD, State, Strategy, Overall Design Class Diagram | Ảnh màn hình thật và bảng đặc tả cho mọi màn hình (B5) |
-| 4. Xây dựng, AI, kiểm thử | B3: 4.1 công nghệ; 4.2 dữ liệu, mô hình, kết quả AI (bảng chỉ số, ma trận nhầm lẫn) | 4.3 bảng test case (B4); 4.4 kết quả và hướng phát triển (B5) |
+| 4. Xây dựng, AI, kiểm thử | B3: 4.1 công nghệ; 4.2 dữ liệu, mô hình, kết quả AI (bảng chỉ số, ma trận nhầm lẫn). B4: 4.3 chiến lược 4 mức, 33 ca kiểm thử hệ thống, bảng chuyển trạng thái, test tự động theo tệp | 4.4 kết quả và hướng phát triển (B5) |
 
 Khoảng trống so với [đề bài](topic.pdf): Admin chưa quản lý (khóa/mở) tài khoản người dùng; "tư vấn từ cộng đồng" mới là cẩm nang tĩnh; thống kê chưa có "tỷ lệ phản hồi"; chưa làm phần bonus (trợ lý LLM, ước lượng chi phí, phân loại qua ảnh).
 
