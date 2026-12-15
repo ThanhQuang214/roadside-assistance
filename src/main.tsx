@@ -10,6 +10,7 @@ import CompanyManagePage from './company-management/CompanyManagePage.tsx';
 import CompanyApprovalPage from './company-management/CompanyApprovalPage.tsx';
 import AdminStatsPage from './company-management/AdminStatsPage.tsx';
 import ReviewModerationPage from './company-management/ReviewModerationPage.tsx';
+import UserManagementPage from './company-management/UserManagementPage.tsx';
 import GuidePage from './feedback-chat/GuidePage.tsx';
 import RescueHomePage from './rescue-request/RescueHomePage.tsx';
 import CreateRequestPage from './rescue-request/CreateRequestPage.tsx';
@@ -38,6 +39,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/admin" element={<RequireRole roles={['ADMIN']}><CompanyApprovalPage /></RequireRole>} />
           <Route path="/admin/stats" element={<RequireRole roles={['ADMIN']}><AdminStatsPage /></RequireRole>} />
           <Route path="/admin/reviews" element={<RequireRole roles={['ADMIN']}><ReviewModerationPage /></RequireRole>} />
+          <Route path="/admin/users" element={<RequireRole roles={['ADMIN']}><UserManagementPage /></RequireRole>} />
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/ui-kit" element={<UiKitPage />} />
         </Routes>

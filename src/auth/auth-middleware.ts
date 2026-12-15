@@ -12,6 +12,8 @@ const JWT_SECRET = process.env.JWT_SECRET ?? 'dev-only-secret-doi-khi-deploy';
 
 export type AuthPayload = { userId: number; role: Role };
 
+export const LOCKED_MESSAGE = 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.';
+
 export function signToken(userId: number, role: Role): string {
   return jwt.sign({ sub: userId, role }, JWT_SECRET, { expiresIn: '7d' });
 }
@@ -28,7 +30,11 @@ export const requireAuth: RequestHandler = (req, res, next) => {
   } catch {
     throw new HttpError(401, 'UNAUTHENTICATED', 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
   }
-  res.locals.auth = { userId: Number(payload.sub), role: payload.role } satisfies AuthPayload;
+  const userId = Number(payload.sub);
+  // Token cũ vẫn hợp lệ về chữ ký nên phải kiểm tra khóa ở mỗi request; 401 để client xóa token và về trang đăng nhập.
+  const row = getDb().prepare('SELECT is_locked AS locked FROM users WHERE id = ?').get(userId) as { locked: number } | undefined;
+  if (row?.locked) throw new HttpError(401, 'ACCOUNT_LOCKED', LOCKED_MESSAGE);
+  res.locals.auth = { userId, role: payload.role } satisfies AuthPayload;
   next();
 };
 
