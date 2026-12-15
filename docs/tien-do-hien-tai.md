@@ -53,14 +53,14 @@ Theo [metrics.md](../ai-service/metrics.md), phép đánh giá Logistic Regressi
 
 ## 6. Tuần 4: tình trạng báo cáo và khoảng trống so với đề bài
 
-File báo cáo `.docx` (thư mục gốc BTL, sửa lần cuối 24/11; bản sao trước Tuần 4 ở `backup/`) chưa theo kịp mã nguồn:
+File báo cáo `.docx` (thư mục gốc BTL; bản sao trước Tuần 4 ở `backup/`) đã được đồng bộ với mã nguồn trong Tuần 4 (B2–B5, 15/12/2026), hiện 69 trang:
 
 | Chương | Đã có | Còn thiếu |
 |---|---|---|
 | 1. Khảo sát, Use Case | Đủ; B2 bổ sung đặc tả UC06, UC07, UC11, UC12 | Đặc tả UC01, UC02, UC04 (ngoài 6 UC cốt lõi, chưa bắt buộc) |
 | 2. Phân tích | B2: BCE + sequence UC03, UC05–UC12; Analysis Class Diagram (2.2). Nguồn sơ đồ: `docs/report/diagrams/` | — |
-| 3. Thiết kế | 3.2 quy chuẩn UI, sơ đồ chuyển màn hình, wireframe S01–S04; B3: 3.1 kiến trúc + sơ đồ gói, 3.3 Maps/AI Subsystem, 3.4 ánh xạ lớp, ERD, State, Strategy, Overall Design Class Diagram | Ảnh màn hình thật và bảng đặc tả cho mọi màn hình (B5) |
-| 4. Xây dựng, AI, kiểm thử | B3: 4.1 công nghệ; 4.2 dữ liệu, mô hình, kết quả AI (bảng chỉ số, ma trận nhầm lẫn). B4: 4.3 chiến lược 4 mức, 33 ca kiểm thử hệ thống, bảng chuyển trạng thái, test tự động theo tệp | 4.4 kết quả và hướng phát triển (B5) |
+| 3. Thiết kế | 3.2 quy chuẩn UI, sơ đồ chuyển màn hình, wireframe S01–S04; B3: 3.1 kiến trúc + sơ đồ gói, 3.3 Maps/AI Subsystem, 3.4 ánh xạ lớp, ERD, State, Strategy, Overall Design Class Diagram. B5: sơ đồ chuyển màn hình vẽ lại theo route thật (3.2.2), 3.2.4 ảnh chụp thật 13 màn hình (`docs/report/screenshots/`) + bảng đặc tả control/sự kiện | — |
+| 4. Xây dựng, AI, kiểm thử | B3: 4.1 công nghệ; 4.2 dữ liệu, mô hình, kết quả AI (bảng chỉ số, ma trận nhầm lẫn). B4: 4.3 chiến lược 4 mức, 33 ca kiểm thử hệ thống, bảng chuyển trạng thái, test tự động theo tệp. B5: 4.4 đối chiếu đề bài, hạn chế, hướng phát triển | — |
 
 Khoảng trống so với [đề bài](topic.pdf): Admin chưa quản lý (khóa/mở) tài khoản người dùng; "tư vấn từ cộng đồng" mới là cẩm nang tĩnh; thống kê chưa có "tỷ lệ phản hồi"; chưa làm phần bonus (trợ lý LLM, ước lượng chi phí, phân loại qua ảnh).
 
