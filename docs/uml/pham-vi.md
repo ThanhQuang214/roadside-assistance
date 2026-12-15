@@ -7,7 +7,7 @@ Hai bài trong thư mục cục bộ `docs/mau-bao-cao/` cho thấy cách các n
 
 | Nội dung | A | B | Dự án tại `d49139a` và việc cần xác minh |
 |---|---|---|---|
-| Actor, Use Case tổng quan, đặc tả | 2.2–2.3 | 3.2.1–3.2.2, 3.3 | Hình 1 tuần 4 có 12 UC. Phạm vi mới gồm 13 UC, bổ sung UC13 cho A4. [Biên ứng dụng web và S1/S2 đã chốt](tac-nhan.md). Cần tìm bản gốc Astah, Draw.io hoặc PlantUML của hình đó. |
+| Actor, Use Case tổng quan, đặc tả | 2.2–2.3 | 3.2.1–3.2.2, 3.3 | Hình 1 tuần 4 có 12 UC. Sau rà soát đã thêm UC13 cho A4, UC14 cho A2 và UC15 cho A2, A3. [Biên ứng dụng web và S1/S2 đã chốt](tac-nhan.md). Đã có [nguồn tổng quan 15 UC](tong-quan-use-case.puml) dựng mới, chưa thay thế ảnh tuần 4. |
 | Phân rã Use Case | Không thấy mục riêng ở 2.2 | 3.2.3 | Kế hoạch nhóm có danh mục theo actor. Chỉ tách khi giúp đọc được mục tiêu và quan hệ. Tránh sao chép cách chia CRUD từ B. |
 | Activity và quy trình | 2.4, có nhiều hình theo UC | 3.2.4, có hình quy trình phân làn | Chưa nhận diện được nguồn Activity UML chuyên biệt trong hai kho sơ đồ. Ưu tiên thảo luận luồng khách gửi → công ty nhận hoặc từ chối → xử lý → hoàn tất, cùng nhánh khách hủy trước khi nhận. |
 | BCE, Sequence, lớp phân tích | 3.1–3.3, có tổng hợp và hình theo UC | 4.1–4.6, độ chi tiết thay đổi theo UC | Có lớp phân tích tổng thể và các nguồn trình tự bên dưới. Rà xem vai trò, trách nhiệm và nhánh của sáu UC trọng tâm đã được thể hiện ở đúng mức chưa. |
@@ -32,5 +32,7 @@ Hai bài trong thư mục cục bộ `docs/mau-bao-cao/` cho thấy cách các n
 | **09** | [M3 tuần 2](../design/M3-tuan2-dieu-phoi.md) §2, `seq-uc09` | [Ca thử đầu tiên](uc09.md). Hai nguồn có khác biệt về thanh toán. |
 | 11–12 | [M3 tuần 3](../design/M3-tuan3-thong-ke-kiem-duyet.md), `seq-uc11`, `seq-uc12` | Kiểm tra nhánh lỗi kiểm duyệt và thống kê. |
 | 13 | Chưa thấy sequence riêng cho quản lý tài khoản trong hai kho hình | A4 dùng [AD-04](../../src/company-management/UserManagementPage.tsx). Khi sửa hình, bổ sung UC13 ở tổng quan và AD-04 ở [chuyển màn hình A4](../report/diagrams/screen-a4.puml). |
+| 14 | [Ghép nối và tính tuyến](../report/diagrams/seq-matching-maps.puml) | Đối chiếu phần tìm kiếm với UC14, tách khỏi thao tác tạo đơn trong UC03. |
+| 15 | [Trạng thái thanh toán](xac-nhan-thanh-toan.puml) | Thay luồng nhập tiền cũ của UC09 bằng xác nhận trên giá đã duyệt. Kiểm tra C-02 và S04. |
 
-Chữ đậm đánh dấu sáu UC tô màu trong Hình 1 của bản tiến độ tuần 4. [Kế hoạch nhóm](../../kehoach.md) cũng nêu sáu UC cốt lõi. Tư vấn cộng đồng, xác nhận sau cứu hộ và điều phối cụ thể cần đối chiếu [đề bài](../topic.pdf) §3.3–4.2 với phạm vi đã thống nhất. Không tự bổ sung actor, chức năng hay đánh số UC mới.
+Chữ đậm đánh dấu sáu UC tô màu trong Hình 1 của bản tiến độ tuần 4. [Kế hoạch nhóm](../../kehoach.md) cũng nêu sáu UC cốt lõi. Phản hồi đã nhận dịch vụ thuộc UC04. Tư vấn cộng đồng và điều phối cụ thể cần đối chiếu [đề bài](../topic.pdf) §3.3–4.2 với phạm vi đã thống nhất. Không tự bổ sung actor, chức năng hay đánh số UC mới.

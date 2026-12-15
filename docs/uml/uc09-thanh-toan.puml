@@ -1,0 +1,50 @@
+@startuml uc09-thanh-toan
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam dpi 118
+skinparam ArrowColor #34536B
+skinparam activity {
+ BackgroundColor #EFF6FC
+ BorderColor #476884
+ FontColor #15354C
+ DiamondBackgroundColor #FFF4D7
+ DiamondBorderColor #A77822
+}
+title UC09 và ghi nhận thanh toán\nHiện trạng của công ty cứu hộ tại b271abe
+start
+:A3 mở đơn thuộc công ty đã duyệt;
+if (Đơn ở InProgress hoặc Completed?) then (Có)
+else (Không)
+  :Không cho ghi thanh toán; <<#FBE9E5>>
+  stop
+endif
+if (Trạng thái đơn?) then (InProgress)
+  :A3 chọn Hoàn tất cứu hộ;
+  if (Ghi thanh toán ngay?) then (Có)
+    :A3 nhập số tiền, phương thức\nvà ghi chú nếu cần;
+    if (Dữ liệu hợp lệ?) then (Có)
+      :Hoàn tất và lưu khoản tiền\ntrong cùng giao dịch; <<#E1F4EB>>
+    else (Không)
+      :Báo lỗi, giữ đơn InProgress; <<#FBE9E5>>
+      stop
+    endif
+  else (Ghi sau)
+    :Hoàn tất, chưa ghi tiền; <<#E1F4EB>>
+    note right
+      UC09 kết thúc.
+      Ghi tiền sau là lượt khác.
+    end note
+  endif
+else (Completed)
+  :A3 nhập mới hoặc sửa thông tin\nthanh toán của đơn;
+  if (Dữ liệu hợp lệ?) then (Có)
+    :Tạo hoặc thay thế bản ghi của đơn; <<#E1F4EB>>
+  else (Không)
+    :Báo lỗi, giữ nguyên dữ liệu; <<#FBE9E5>>
+    stop
+  endif
+endif
+:Đơn ở trạng thái Completed;
+stop
+footer Giả định trạng thái không đổi trong lúc thao tác và lưu trữ thành công
+@enduml

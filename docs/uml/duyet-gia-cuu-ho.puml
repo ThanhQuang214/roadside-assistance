@@ -1,0 +1,42 @@
+@startuml duyet-gia-cuu-ho
+skinparam defaultFontName Arial
+hide empty description
+skinparam shadowing false
+skinparam dpi 128
+skinparam nodesep 75
+skinparam ranksep 40
+skinparam ArrowColor #244860
+skinparam ArrowFontColor #244860
+skinparam StateBorderColor #40617B
+skinparam StateBackgroundColor #EDF5FA
+skinparam StateFontColor #132E43
+skinparam StateFontSize 15
+skinparam ArrowFontSize 13
+title UC09 · Duyệt giá trước khi lên đường\n<size:12>Luồng tiếp nhận yêu cầu đã thống nhất</size>
+state "Chờ công ty phản hồi" as New
+state "Chờ khách duyệt giá" as Quote #FFF5D9
+state "Đã tiếp nhận" as Accepted #DBF4E8
+state "Đang xử lý" as InProgress
+state "Hoàn tất cứu hộ" as Completed
+state "Đã hủy" as Cancelled
+state "Bị từ chối" as Rejected
+[*] --> New
+New --> Quote : Công ty báo giá\nvà ETA
+New --> Cancelled : Khách hủy
+New --> Rejected : Công ty từ chối
+Quote --> Cancelled : Khách từ chối
+Quote --> Rejected : Công ty rút\nbáo giá
+Quote --> Accepted : Khách duyệt\n/ Khóa giá
+Accepted --> InProgress : Công ty lên đường
+InProgress --> Completed : Công ty hoàn tất
+Completed --> [*]
+Cancelled --> [*]
+Rejected --> [*]
+skinparam LegendBackgroundColor #FAFBFC
+skinparam LegendBorderColor #B9CEDD
+skinparam LegendFontSize 12
+legend bottom
+  Hai bước chờ thuộc Pending và không tự hết hạn.
+  Khách chưa duyệt giá thì công ty chưa được lên đường.
+endlegend
+@enduml

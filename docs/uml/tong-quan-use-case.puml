@@ -1,0 +1,81 @@
+@startuml tong-quan-use-case
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam dpi 105
+skinparam nodesep 13
+skinparam ranksep 120
+skinparam ArrowColor #37526C
+skinparam UsecaseBorderColor #3D6780
+skinparam UsecaseBackgroundColor #EEF6FB
+skinparam ActorBorderColor #203B50
+skinparam ActorFontSize 14
+skinparam defaultTextAlignment center
+skinparam ArrowThickness 1.2
+skinparam RectangleBorderColor #48687D
+skinparam RectangleFontStyle bold
+skinparam RectangleFontColor #203B50
+actor "A1\nKhách" as A1
+actor "A0\n//Người dùng đã đăng ký//" as A0
+actor "A4\nQuản trị viên" as A4
+actor "A3\nĐại diện công ty\ncứu hộ" as A3
+actor "A2\nNgười gặp sự cố" as A2
+rectangle "Ứng dụng web hỗ trợ sự cố xe trên đường" {
+  usecase "UC01 · Đăng ký tài khoản" as UC01
+  usecase "UC02 · Đăng nhập" as UC02
+  usecase "UC10 · Thẩm định đơn vị cứu hộ" as UC10
+  usecase "UC11 · Kiểm duyệt nội dung đánh giá" as UC11
+  usecase "UC12 · Xem thống kê vận hành" as UC12
+  usecase "UC13 · Quản lý tài khoản người dùng" as UC13
+  usecase "UC08 · Quản lý hồ sơ và năng lực cứu hộ" as UC08
+  usecase "UC09 · Tiếp nhận và xử lý yêu cầu cứu hộ" as UC09
+  usecase "UC15 · Xác nhận thanh toán cứu hộ" as UC15
+  usecase "UC07 · Trao đổi tin nhắn theo đơn" as UC07
+  usecase "UC04 · Theo dõi yêu cầu cứu hộ" as UC04
+  usecase "UC05 · Hủy yêu cầu cứu hộ" as UC05
+  usecase "UC06 · Đánh giá chất lượng dịch vụ" as UC06
+  usecase "UC14 · Tìm dịch vụ cứu hộ phù hợp" as UC14
+  usecase "UC03 · Gửi yêu cầu cứu hộ" as UC03
+}
+actor "S2\nDịch vụ bản đồ\nvà định vị" as S2
+actor "S1\nDịch vụ AI\nphân loại sự cố" as S1
+A0 <|-- A4
+A0 <|-- A3
+A0 <|-- A2
+A1 -- UC01
+A0 -- UC02
+A4 -- UC10
+A4 -- UC11
+A4 -- UC12
+A4 -- UC13
+A3 -- UC08
+A3 -- UC09
+A3 -- UC15
+A3 -- UC07
+A2 -- UC09
+A2 -- UC15
+A2 -- UC07
+A2 -- UC04
+A2 -- UC05
+A2 -- UC06
+A2 -- UC14
+A2 -- UC03
+UC14 -- S2
+UC03 -- S2
+UC03 -- S1
+' Các đường ẩn chỉ phục vụ bố cục.
+UC01 -[hidden]right- UC02
+UC02 -[hidden]right- UC10
+UC10 -[hidden]right- UC11
+UC11 -[hidden]right- UC12
+UC12 -[hidden]right- UC13
+UC13 -[hidden]right- UC08
+UC08 -[hidden]right- UC09
+UC09 -[hidden]right- UC15
+UC15 -[hidden]right- UC07
+UC07 -[hidden]right- UC04
+UC04 -[hidden]right- UC05
+UC05 -[hidden]right- UC06
+UC06 -[hidden]right- UC14
+UC14 -[hidden]right- UC03
+@enduml

@@ -1,8 +1,8 @@
 # Biên hệ thống và tác nhân
 
-Mốc mã nguồn `d49139a`. Giữ mã UC01–UC12 của Hình 1 tuần 4 và bổ sung UC13 cho A4. Mã quy tắc có dấu gạch ngang để phân biệt với mã ca sử dụng.
+Mốc mã nguồn `d49139a`. Giữ mã UC01–UC12 của Hình 1 tuần 4 và bổ sung UC13 cho A4, UC14 cho A2 và UC15 cho A2, A3 sau [rà soát mục tiêu](ra-soat-use-case.md). Mã quy tắc có dấu gạch ngang để phân biệt với mã ca sử dụng.
 
-**Đã chốt cho dự án, quy tắc UC-01.** Đối tượng của Use Case tổng quan là ứng dụng web hỗ trợ sự cố xe trên đường, gồm React và Node.js cùng dữ liệu SQLite do ứng dụng quản lý. Giữ S1 và S2 là hai actor hỗ trợ bên ngoài biên này. Quyết định này áp dụng cho mô hình hóa, không thay đổi kiến trúc. Cấu trúc A0–A4 đã chốt tại mục 4. Các liên kết S2 ngoài UC03 còn cần đối chiếu theo mức chi tiết.
+**Đã chốt cho dự án, quy tắc UC-01.** Đối tượng của Use Case tổng quan là ứng dụng web hỗ trợ sự cố xe trên đường, gồm React và Node.js cùng dữ liệu SQLite do ứng dụng quản lý. Giữ S1 và S2 là hai actor hỗ trợ bên ngoài biên này. Quyết định này áp dụng cho mô hình hóa, không thay đổi kiến trúc. Cấu trúc A0–A4 đã chốt tại mục 4. [Hình làm việc](tong-quan-use-case.puml) nối thêm S2 với UC14 do tra tuyến và ước tính ETA. Đây là lựa chọn trình bày để duyệt cùng các liên kết S2 ngoài UC03.
 
 ## 1. Cách xác định actor
 
@@ -40,7 +40,7 @@ Bài 02 bản ưu tiên (UC+ trong [danh mục nguồn](quy-tac.md)) tr. 3, slid
 | Dịch vụ định vị của trình duyệt hoặc thiết bị | [LocationPicker](../../src/shared/ui/map.tsx) dòng 62–108 lấy tọa độ. UC03 tự yêu cầu, UC01 nhánh công ty và UC08 khi sửa có thể dùng nút lấy vị trí. | Nếu thất bại, người dùng chọn điểm. Địa chỉ tự nhập không thay được tọa độ hợp lệ theo [validateRequestDraft](../../src/rescue-request/rescue-validation.ts). |
 | OpenStreetMap | [Bản đồ nền](../../src/shared/ui/map.tsx) dòng 14, 99, 136. UC01 công ty, UC03, UC08 có chọn điểm. UC04, UC09, UC10 hiển thị điểm đã biết. | Tải ảnh nền chưa chứng minh có theo dõi xe trực tiếp, lấy vị trí mới hay gọi tính tuyến. |
 | Nominatim | UC03, [dịch vụ tra địa chỉ](../../src/matching-ai/reverse-geocode.ts) đổi tọa độ thành địa chỉ gần đúng khi cần. | Có cache, cho sửa tay. [UI](../../src/rescue-request/CreateRequestPage.tsx) dòng 64–89 giữ địa chỉ người dùng đã nhập. |
-| OSRM | UC03, [ghép nối](../../src/matching-ai/matching.api.ts) dòng 33–68 và [tạo đơn](../../src/rescue-request/rescue-request.api.ts) dòng 19–61. Dịch vụ trả khoảng cách và thời gian lái. | [Bộ ước tính](../../src/matching-ai/maps-subsystem.ts) tính ETA. Dự phòng từng tuyến hoặc cả danh sách. Khi tạo đơn chỉ lấy khoảng cách từ kết quả. `MAPS_PROVIDER=offline` bỏ OSRM, không tắt mọi lời gọi bản đồ. |
+| OSRM | UC14 [ghép nối](../../src/matching-ai/matching.api.ts) dòng 33–68 và UC03 [tạo đơn](../../src/rescue-request/rescue-request.api.ts) dòng 19–61. Dịch vụ trả khoảng cách và thời gian lái. | [Bộ ước tính](../../src/matching-ai/maps-subsystem.ts) tính ETA. Dự phòng từng tuyến hoặc cả danh sách. Khi tạo đơn chỉ lấy khoảng cách từ kết quả. `MAPS_PROVIDER=offline` bỏ OSRM, không tắt mọi lời gọi bản đồ. |
 
 Khi vẽ tổng quan, ưu tiên quan hệ có ý nghĩa với mục tiêu. Ở UC03 có trao đổi vị trí và tìm tuyến. Với UC01 nhánh công ty và UC08 có trao đổi để chọn vị trí trạm, cần nêu trong đặc tả tương ứng. Nếu chỉ tải nền để trình bày dữ liệu, có thể ghi ở thiết kế giao diện. Không tự nhân tất cả quan hệ của một vai trò tổng hợp sang từng dịch vụ chi tiết.
 
@@ -56,17 +56,17 @@ Khi vẽ tổng quan, ưu tiên quan hệ có ý nghĩa với mục tiêu. Ở U
 |---|---|---|---|
 | A0 | Người dùng đã đăng ký, trừu tượng | UC02 dùng chung cho A2, A3, A4. [API đăng nhập](../../src/auth/auth.api.ts) dòng 50–65. | Gán UC03 cho A0 sẽ cho cả Admin và công ty thừa hưởng quyền tạo đơn. A0 không có nghĩa đã đăng nhập. |
 | A1 | Khách thực hiện đăng ký | UC01, đăng ký cá nhân hoặc công ty. [Form](../../src/auth/RegisterPage.tsx) dòng 52–62, 81–104 và [kiểm tra loại tài khoản](../../src/auth/auth-validation.ts) dòng 14. | Không cho khách tự tạo ADMIN. Không vẽ A1 kế thừa A0 chỉ vì đăng ký có thể dẫn tới đăng nhập. |
-| A2 | Người gặp sự cố, USER | UC03–06, UC07 với tư cách chủ đơn. [Phạm vi đơn](../../src/rescue-request/rescue-store.ts), [đánh giá](../../src/feedback-chat/review.api.ts) và [chat](../../src/feedback-chat/chat.api.ts). | Không hủy sau khi công ty đã nhận. Không đánh giá đơn của người khác hoặc đánh giá lần hai. |
-| A3 | Đại diện công ty cứu hộ, COMPANY | UC07–09. [Hồ sơ](../../src/company-management/company.api.ts) cho phép xem của mình. [Điều phối](../../src/rescue-request/rescue-dispatch.api.ts) yêu cầu đã duyệt và đúng đơn. | Chờ duyệt vẫn đăng nhập được. Trạng thái duyệt giới hạn thao tác, chưa tạo một vai trò nghiệp vụ mới. |
+| A2 | Người gặp sự cố, USER | UC03–07, UC14 tìm dịch vụ, UC09 duyệt hoặc từ chối giá và UC15 báo đã trả theo đơn của mình. [Phạm vi đơn](../../src/rescue-request/rescue-store.ts), [đánh giá](../../src/feedback-chat/review.api.ts) và [chat](../../src/feedback-chat/chat.api.ts). | Chỉ hủy khi Pending, kể cả lúc chờ duyệt giá. Không đánh giá đơn của người khác hoặc đánh giá lần hai. |
+| A3 | Đại diện công ty cứu hộ, COMPANY | UC07–09 và UC15. A3 báo giá, có thể rút khi chờ duyệt và xác nhận nhận đủ sau cứu hộ. [Hồ sơ](../../src/company-management/company.api.ts) cho phép xem của mình. [Điều phối](../../src/rescue-request/rescue-dispatch.api.ts) yêu cầu đã duyệt và đúng đơn. | Chờ duyệt vẫn đăng nhập được. Trạng thái duyệt giới hạn thao tác, chưa tạo một vai trò nghiệp vụ mới. |
 | A4 | Quản trị viên, ADMIN | UC10–UC12 và [UC13 – Quản lý tài khoản người dùng](../../src/company-management/admin.api.ts) dòng 73–104. | A4 không tham gia trò chuyện theo đơn. Tài khoản bị khóa là đối tượng bị quản lý, chưa có bằng chứng về một cuộc trao đổi trực tiếp trong thao tác khóa. |
 
 Kiểm tra A0 chỉ có liên kết trực tiếp với UC02 và UC13 liên kết với A4. Nếu gán UC13 cho A0 thì A2 và A3 cũng thừa hưởng thao tác quản trị, trái với quyền trong API. [Form đăng ký](../../src/auth/RegisterPage.tsx) dòng 60–62 tự đăng nhập sau khi đăng ký. Đó là một lời gọi có thật, cần xem đặc tả UC01 trước khi quyết định có tái sử dụng toàn bộ hành vi UC02 bằng `include` hay không.
 
-## 5. Mục tiêu còn mở
+## 5. Phạm vi và điểm cần đồng bộ
 
 - **UC13** đã có mã và mục tiêu. Cần đồng bộ hình tổng quan và màn hình [AD-04](../../src/main.tsx) khi chỉnh sơ đồ. [Phạm vi hiện tại và yêu cầu chờ triển khai](use-case.md#2-đối-chiếu-các-mục-tiêu-hiện-có) được ghi riêng.
 - **Cẩm nang** là [nội dung tĩnh](../../src/feedback-chat/GuidePage.tsx) có tuyến công khai `/guide`. Không đủ căn cứ cho actor tư vấn cộng đồng. UC07 chỉ kết nối hai bên cùng đơn.
-- **Xác nhận sau cứu hộ, điều phối người và xe** xuất hiện trong đề bài §4.1–4.2. Hiện trạng được kiểm tra chỉ cho thấy công ty cập nhật trạng thái, khách đánh giá và công ty quản lý danh sách phương tiện. Chưa thêm actor nhân viên, lái xe hay bước khách xác nhận riêng.
+- **Xác nhận sau cứu hộ, điều phối người và xe** xuất hiện trong đề bài §4.1–4.2. Hiện trạng được kiểm tra chỉ cho thấy công ty cập nhật trạng thái, khách đánh giá và công ty quản lý danh sách phương tiện. Đã thống nhất A2 có thể xác nhận đã nhận dịch vụ ở UC04, độc lập với UC06, A3 báo tổng giá và A2 phải duyệt trước khi công ty lên đường. A2 có thể báo đã trả. Khi A3 xác nhận nhận đủ trước, hệ thống tự ghi nhận khách đã trả. Xem [nghiệp vụ đích](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán). Chưa thêm actor nhân viên hoặc lái xe.
 
 ## 6. Ca thử cho S1/S2
 

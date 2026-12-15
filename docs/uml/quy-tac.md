@@ -41,7 +41,7 @@ Có 29 prompt có mã, dòng 31 trống và hai mẫu không mã đặt ở cộ
 
 ## Trạng thái quy tắc
 
-**Đã chốt UC-01 về biên và cấu trúc actor, UC-02 về tách mục tiêu, UC08 và UC13.** Chưa chốt UC-03 và các nhóm sau. Khi duyệt, ghi mã, phạm vi, nguồn, điều kiện, ca đạt, ca sai, cách kiểm, ngoại lệ và quyết định. Không quy lỗi ngoài phạm vi của hình.
+**Đã chốt UC-01 về biên và cấu trúc actor, UC-02 về tách mục tiêu và [danh mục 15 UC](use-case.md).** Chưa chốt UC-03 và các nhóm sau. Khi duyệt, ghi mã, phạm vi, nguồn, điều kiện, ca đạt, ca sai, cách kiểm, ngoại lệ và quyết định. Không quy lỗi ngoài phạm vi của hình.
 
 | Mã và phạm vi | Căn cứ | Kiểm tra và ví dụ | Ngoại lệ hoặc câu hỏi |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Có 29 prompt có mã, dòng 31 trống và hai mẫu không mã đặt ở cộ
 | UC-02 · mục tiêu | UC+ tr. 5–8 s. 20–31, W2-02, quyết định của người dùng | Chỉ tách UC độc lập khi actor có mục tiêu riêng và kết quả cụ thể, quan sát được, có giá trị nghiệp vụ. Để các bước trung gian trong luồng. | [UC08 có ba luồng. UC13 thuộc A4. Giữ mã UC01–UC12](use-case.md). |
 | UC-03 · quan hệ | UC+ tr. 12–14 s. 49–59, tr. 19 s. 76–79, UC tr. 8–9, W2-03 | `include` đi từ ca cơ sở tới ca được gọi. `extend` đi từ ca mở rộng về ca cơ sở. Chỉ rõ điểm gọi hoặc mở rộng, điều kiện nếu có. Generalization đòi hỏi con thay thế được cha. | [Phân biệt tiền điều kiện, điều hướng và quan hệ giữa các UC](use-case.md#5-những-mối-nối-dễ-suy-diễn-sai). |
 | BCE-01 · phân tích | AD tr. 3 s. 11–12, tr. 6 s. 21, tr. 7 s. 26, W3-01 | Xét một boundary mỗi cặp actor–UC. Kiểm tra ai giao tiếp, ai điều phối, ai giữ dữ liệu. Bỏ qua boundary để control giao tiếp thẳng với actor ngoài cần xem lại ở mức BCE. | Một control là điểm khởi đầu. UC đơn giản có thể không cần, UC phức tạp có thể cần nhiều. Xét riêng interface thiết kế. |
-| SEQ-01 · truy vết | AD tr. 7–8, tr. 12 s. 45, IF tr. 13, W3-03, D33 | Một bước nhận đơn có thể cần kiểm tra ETA, chuyển trạng thái và phản hồi. Mỗi thông điệp phải giải thích được qua bước hoặc trách nhiệm. | Tách thao tác nội bộ chi tiết khỏi đặc tả của actor. Không yêu cầu số bước bằng số mũi tên. |
+| SEQ-01 · truy vết | AD tr. 7–8, tr. 12 s. 45, IF tr. 13, W3-03, D33 | Một bước báo giá có thể cần kiểm tra ETA, tổng giá và phản hồi. Chỉ chuyển sang Accepted khi A2 duyệt. Mỗi thông điệp phải giải thích được qua bước hoặc trách nhiệm. | Tách thao tác nội bộ chi tiết khỏi đặc tả của actor. Không yêu cầu số bước bằng số mũi tên. |
 | SEQ-02 · nhánh | AD tr. 10 s. 37–39, tr. 12 s. 45, IBM, W3-03/04 | Liệt kê đường đi. Nhận và từ chối cùng một đơn là hai lựa chọn loại trừ. `opt` sau nhận cho phép thực hiện cả hai. | Tách theo scenario hoặc dùng `alt` với phần tiếp theo có điều kiện đúng. So cùng phạm vi khi đối chiếu Communication. |
 | CLS-01 · quan hệ | AD tr. 11 s. 41–43, CD tr. 12 s. 45, tr. 15 s. 57, tr. 22, W3-05 | Mỗi liên kết tương tác cần được giải thích ở mô hình lớp. Xét quan hệ lâu dài hay sử dụng tạm thời khi thiết kế. Nhiều lời gọi có thể dùng chung một liên kết. | Không tự gán bội số, hình thoi hoặc một association cho mỗi message. Kiểm tra vòng đời và quyền sở hữu. |
 | ACT-01 · quy trình | UC+ tr. 21 s. 84–87 | Làn phản ánh bên chịu trách nhiệm. Quyết định nhận hoặc từ chối cần điều kiện chọn nhánh. | Chỉ dùng fork/join khi có hành vi đồng thời và điểm đồng bộ phù hợp. Không đổi nhãn mọi flowchart thành Activity. |

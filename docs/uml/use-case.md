@@ -1,6 +1,6 @@
 # Mục tiêu và quan hệ Use Case
 
-**Phạm vi đã chốt** gồm 13 Use Case của ứng dụng web React và Node.js. Giữ mã UC01–UC12 theo Hình 1 tuần 4 và bổ sung UC13 cho A4. Mã nguồn đối chiếu tại `d49139a`. Xem [biên hệ thống và tác nhân](tac-nhan.md). Quy tắc UC-02 áp dụng cho việc tách mục tiêu trên sơ đồ tổng quan. Các quan hệ giữa Use Case ở mục 4–5 vẫn là dự thảo UC-03.
+**Danh mục đã chốt gồm 15 Use Case** của ứng dụng web React và Node.js. Giữ mã UC01–UC12 của tuần 4, bổ sung UC13–15. [Đặc tả UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán) quy định hành vi đích. Các liên kết mã tại `b271abe` minh họa hiện trạng trước khi sửa. Xem [biên và tác nhân](tac-nhan.md). Mục 4–5 về quan hệ giữa các UC vẫn là dự thảo UC-03.
 
 ## 1. UC-02 · Phân biệt mục tiêu và thao tác
 
@@ -28,19 +28,21 @@ Slide 30 giới hạn việc loại bỏ CRUD ở thao tác quản lý dữ li�
 
 | Mã | Vai trò và kết quả quan sát được | Căn cứ, giới hạn |
 |---|---|---|
-| UC01 | A1 có tài khoản cá nhân hoặc tài khoản công ty kèm hồ sơ chờ duyệt | [Đăng ký](../../src/auth/auth.api.ts) dòng 18–48. Hai biến thể, không có tự đăng ký Admin. |
-| UC02 | A0 xác thực thành công và vào đúng khu vực | A2, A3, A4 kế thừa liên kết này. [Phiên đăng nhập](../../src/auth/session.tsx) dòng 77–97. Đăng nhập được khác với được phép điều phối. |
-| UC03 | A2 chọn công ty và gói, gửi yêu cầu và nhận mã đơn Pending | [Tạo đơn](../../src/rescue-request/rescue-request.api.ts) dòng 19–61. S1 phân loại, S2 hỗ trợ vị trí và tuyến. Hiển thị danh sách gợi ý chưa hoàn thành mục tiêu. |
-| UC04 | A2 biết tình trạng hiện tại của đơn mình đã gửi | [Theo dõi](../../src/rescue-request/TrackRequestPage.tsx). Có thể xem nhiều lần. Tải lại định kỳ là chi tiết thiết kế. |
-| UC05 | A2 hủy thành công đơn của mình khi còn Pending | [Vòng đời](../../src/shared/state/rescue-request-state.ts) dòng 79–97. Khác việc A3 từ chối trong UC09. |
-| UC06 | A2 gửi một đánh giá cho đơn đã Completed | [Đánh giá](../../src/feedback-chat/review.api.ts) dòng 42–58. Chỉ chủ đơn, mỗi đơn một lượt. |
-| UC07 | A2 và A3 trao đổi theo đúng mã đơn, có thể xem lại lịch sử | [Tin nhắn](../../src/feedback-chat/chat.api.ts) dòng 19–40. Gửi mới chỉ khi đơn còn hoạt động. |
-| UC08 | A3 duy trì thông tin và năng lực cung cấp dịch vụ | [Quản lý công ty](../../src/company-management/company.api.ts). Ba nhóm thao tác độc lập, xem mục 3. |
-| UC09 | A3 quyết định tiếp nhận hoặc từ chối, theo dõi xử lý đơn đã nhận và ghi nhận thanh toán | [Ca thử chi tiết](uc09.md). Từ chối kết thúc nhánh. Có thể ghi thanh toán sau khi hoàn tất. |
-| UC10 | A4 ra quyết định duyệt hoặc từ chối hồ sơ công ty đang chờ | [Thẩm định](../../src/company-management/admin.api.ts) dòng 16–65. Hai kết quả loại trừ nhau trong cùng lượt. |
-| UC11 | A4 quyết định ẩn, hiện lại hoặc xóa đánh giá | [Kiểm duyệt](../../src/company-management/admin.api.ts) từ dòng 136. Xóa khác ẩn về khả năng khôi phục. |
-| UC12 | A4 xem số liệu vận hành | [Thống kê](../../src/company-management/admin.api.ts) dòng 105–135. Tỷ lệ hoàn thành khác tỷ lệ phản hồi nêu trong đề bài. |
-| UC13 | A4 quản lý tài khoản người dùng, tra cứu và thay đổi trạng thái khóa của tài khoản cá nhân hoặc công ty | [AD-04](../../src/company-management/UserManagementPage.tsx) và [API quản trị](../../src/company-management/admin.api.ts) dòng 69–103. Không cho khóa hoặc mở khóa tài khoản ADMIN. |
+| UC01 | **Đăng ký tài khoản**. A1 có tài khoản cá nhân hoặc tài khoản công ty kèm hồ sơ chờ duyệt | [Đăng ký](../../src/auth/auth.api.ts) dòng 18–48. Hai biến thể, không có tự đăng ký Admin. |
+| UC02 | **Đăng nhập**. A0 xác thực thành công và vào đúng khu vực | A2, A3, A4 kế thừa liên kết này. [Phiên đăng nhập](../../src/auth/session.tsx) dòng 77–97. Đăng nhập được khác với được phép điều phối. |
+| UC03 | **Gửi yêu cầu cứu hộ**. A2 chọn công ty và gói, gửi yêu cầu và nhận mã đơn Pending | [Tạo đơn](../../src/rescue-request/rescue-request.api.ts) dòng 19–61. S1 phân loại, S2 hỗ trợ vị trí và tuyến. Việc so sánh dịch vụ thuộc UC14. Kết quả UC03 cần có mã đơn. |
+| UC04 | **Theo dõi yêu cầu cứu hộ**. A2 xem trạng thái đơn của mình và có thể chọn “Đã nhận dịch vụ” sau khi hoàn tất | [Theo dõi](../../src/rescue-request/TrackRequestPage.tsx). Có thể xem nhiều lần. Tải lại định kỳ là chi tiết thiết kế. |
+| UC05 | **Hủy yêu cầu cứu hộ**. A2 hủy đơn Pending, kể cả khi từ chối báo giá. Đơn chuyển Cancelled | [Vòng đời](../../src/shared/state/rescue-request-state.ts) dòng 79–97. Khác việc A3 từ chối trong UC09. |
+| UC06 | **Đánh giá chất lượng dịch vụ**. A2 gửi một đánh giá cho đơn đã Completed | [Đánh giá](../../src/feedback-chat/review.api.ts) dòng 42–58. Chỉ chủ đơn, mỗi đơn một lượt. Không yêu cầu xác nhận dịch vụ hoặc thanh toán trước khi đánh giá. |
+| UC07 | **Trao đổi tin nhắn theo đơn**. A2 và A3 trao đổi theo đúng mã đơn, có thể xem lại lịch sử | [Tin nhắn](../../src/feedback-chat/chat.api.ts) dòng 19–40. Gửi mới chỉ khi đơn còn hoạt động. |
+| UC08 | **Quản lý hồ sơ và năng lực cứu hộ**. A3 duy trì thông tin và năng lực cung cấp dịch vụ | [Quản lý công ty](../../src/company-management/company.api.ts). Ba nhóm thao tác độc lập, xem mục 3. |
+| UC09 | **Tiếp nhận và xử lý yêu cầu cứu hộ**. A3 báo giá kèm ETA hoặc từ chối kèm lý do. A2 duyệt giá trước khi A3 lên đường và xử lý đến khi hoàn tất | [Ca thử chi tiết](uc09.md). Chờ duyệt vẫn Pending. A3 rút đề nghị kèm lý do thì Rejected. Giữ nguyên tổng giá khách đã duyệt. Có thể hoàn tất khi hai bên chưa xác nhận thanh toán. |
+| UC10 | **Thẩm định đơn vị cứu hộ**. A4 ra quyết định duyệt hoặc từ chối hồ sơ công ty đang chờ | [Thẩm định](../../src/company-management/admin.api.ts) dòng 16–65. Hai kết quả loại trừ nhau trong cùng lượt. |
+| UC11 | **Kiểm duyệt nội dung đánh giá**. A4 quyết định ẩn, hiện lại hoặc xóa đánh giá | [Kiểm duyệt](../../src/company-management/admin.api.ts) từ dòng 136. Xóa khác ẩn về khả năng khôi phục. |
+| UC12 | **Xem thống kê vận hành**. A4 xem số liệu vận hành | [Thống kê](../../src/company-management/admin.api.ts) dòng 105–135. Tỷ lệ hoàn thành khác tỷ lệ phản hồi nêu trong đề bài. |
+| UC13 | **Quản lý tài khoản người dùng**. A4 quản lý tài khoản người dùng, tra cứu và thay đổi trạng thái khóa của tài khoản cá nhân hoặc công ty | [AD-04](../../src/company-management/UserManagementPage.tsx) và [API quản trị](../../src/company-management/admin.api.ts) dòng 69–103. Không cho khóa hoặc mở khóa tài khoản ADMIN. |
+| UC14 | **Tìm dịch vụ cứu hộ phù hợp**. A2 biết các lựa chọn theo vị trí, giá, khoảng cách và đánh giá hoặc biết chưa có kết quả | [Tìm kiếm](../../src/matching-ai/matching.api.ts) và [màn hình dùng chung với UC03](../../src/rescue-request/CreateRequestPage.tsx). Không phát sinh đơn. |
+| UC15 | **Xác nhận thanh toán cứu hộ**. A2 có thể báo đã trả. A3 xác nhận nhận đủ thì hoàn tất thanh toán dù A2 chưa bấm | [Ba trạng thái thanh toán](xac-nhan-thanh-toan.puml). Dùng giá đã duyệt của đơn Completed. Không lưu nguồn xác nhận. |
 
 **UC13 – Quản lý tài khoản người dùng** đã chốt theo đề bài §3.4. UC10 quyết định tình trạng thẩm định hồ sơ công ty. UC13 thay đổi quyền truy cập tài khoản. Mở khóa không tự phê duyệt hồ sơ.
 
@@ -49,7 +51,7 @@ Slide 30 giới hạn việc loại bỏ CRUD ở thao tác quản lý dữ li�
 
 ## 3. Ca thử nhóm CRUD cho UC08
 
-**Đã chốt một UC08 – Quản lý thông tin và dịch vụ cứu hộ** trên sơ đồ tổng quan. Tách ba luồng trong đặc tả và sơ đồ chi tiết. Giữ ký hiệu nhánh như [sequence hiện có](../report/diagrams/seq-uc08-quan-ly-dich-vu.puml) để truy vết. [Hợp đồng §3.5](../contracts/api-contract.md) xác định thao tác được hỗ trợ.
+**Đã chốt một UC08 – Quản lý hồ sơ và năng lực cứu hộ** trên sơ đồ tổng quan. Tách ba luồng trong đặc tả và sơ đồ chi tiết. Giữ ký hiệu nhánh như [sequence hiện có](../report/diagrams/seq-uc08-quan-ly-dich-vu.puml) để truy vết. [Hợp đồng §3.5](../contracts/api-contract.md) xác định thao tác được hỗ trợ.
 
 | Nhánh | Mục tiêu của công ty | Điều kiện cần kiểm |
 |---|---|---|
@@ -72,14 +74,14 @@ Căn cứ bài 02 bản ưu tiên tr. 9, 12–15, 19–20, slide 36–37, 49–6
 
 ## 5. Những mối nối dễ suy diễn sai
 
-| Cặp cần xét | Đề xuất cho hình tổng quan | Lý do hoặc điều kiện để xem lại |
+| Cặp cần xét | Dự thảo cho hình tổng quan | Lý do hoặc điều kiện để xem lại |
 |---|---|---|
 | UC01 và UC02 | Hai mục tiêu riêng, ghi tự đăng nhập sau đăng ký trong luồng thành công UC01 | [RegisterPage](../../src/auth/RegisterPage.tsx) dòng 60–62 dùng lại thông tin đã nhập. [Đặc tả hiện tại](../design/M2-tuan1-xac-thuc.md) §2.2 lại bắt đầu bằng actor nhập thông tin. Chỉ xem xét `include` nếu thống nhất chính xác hành vi dùng chung. |
-| UC03–UC13 với UC02 | Ghi tiền điều kiện có phiên phù hợp | Một phiên có thể dùng cho nhiều UC. Kiểm tra phiên không đồng nghĩa lặp lại đối thoại đăng nhập. |
+| UC03–UC15 với UC02 | Ghi tiền điều kiện có phiên phù hợp | Một phiên có thể dùng cho nhiều UC. Kiểm tra phiên không đồng nghĩa lặp lại đối thoại đăng nhập. |
 | UC03 và UC04 | Ghi hậu điều kiện đã tạo đơn, UC04 có thể xem lại đơn | Chuyển trang sau khi gửi thuộc sơ đồ chuyển màn hình. Không suy ra `include` từ lệnh điều hướng. |
 | UC05 và UC04 | Giữ UC05 độc lập ở tổng quan | Nếu đặc tả UC04 xác định điểm mở rộng khi đang xem đơn Pending và A2 yêu cầu hủy, có thể cân nhắc UC05 `«extend»` UC04. Việc đặt nút hủy ở trang theo dõi chưa đủ. |
 | UC06 và UC09 | Ràng buộc bằng trạng thái Completed | A3 hoàn tất cứu hộ mà A2 chưa cần đánh giá. A2 có thể đánh giá sau. Hai lượt không phải phần bắt buộc của nhau. |
 | UC07 với UC04 hoặc UC09 | Nối A2 và A3 với UC07 | Vị trí khung chat không xác định điểm mở rộng. Hai bên có thể xem lịch sử khi không còn quyền gửi. |
-| UC09 và UC05 | Hai UC riêng với các điều kiện trạng thái | Nhận đơn và khách hủy cạnh tranh trên Pending. Ràng buộc này thuộc máy trạng thái và đặc tả nhánh. |
+| UC09 và UC05 | Hai UC riêng với các điều kiện trạng thái | Tại b271abe, nhận đơn và hủy cạnh tranh trên Pending. [Quy tắc mới](duyet-gia-cuu-ho.puml) giữ Pending khi chờ khách duyệt giá và cần kiểm tra xung đột duyệt với hủy hoặc rút báo giá. |
 
 **Cách kiểm định.** Không yêu cầu có đủ cả ba kiểu quan hệ giữa các UC. Nếu tác giả đưa ra điểm gọi, điểm mở rộng hoặc bằng chứng kế thừa phù hợp, đánh giá lại trên đặc tả đó. Khi thiếu đặc tả, ghi “chưa đủ căn cứ” và nêu phần còn thiếu. Dùng ví dụ đặt hàng ở slide 49 và 54 để thử chiều mũi tên, không mang nghiệp vụ đặt hàng vào dự án.

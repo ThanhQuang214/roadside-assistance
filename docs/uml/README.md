@@ -2,13 +2,18 @@
 
 **Mốc đối chiếu `d49139a`.** Bộ hình hiện tại dựng lại được. Chưa có kết luận duyệt nội dung hay đủ số lượng để nộp. Ưu tiên bài 02 bản `-new`. Đã chốt biên ứng dụng web React và Node.js, S1 là dịch vụ AI ngoài biên do nhóm xây dựng, S2 gộp bản đồ và định vị ở mức tổng quan. Các quan hệ giữa các Use Case, đặc tả chi tiết và quy tắc của những loại sơ đồ khác vẫn đang được thảo luận.
 
-**Phạm vi tổng quan đã chốt gồm 13 Use Case.** A0 là actor cha trừu tượng của A2, A3 và A4, dùng chung UC02. A1 độc lập ở UC01. Chỉ tách mục tiêu khi có kết quả cụ thể mang ý nghĩa với actor. UC08 giữ một mục tiêu với ba luồng chi tiết. UC13 “Quản lý tài khoản người dùng” thuộc A4 và tương ứng màn hình AD-04. Hình tuần 4 vẫn phản ánh 12 UC ban đầu.
+**[Danh mục 15 UC đã chốt](use-case.md)** gồm UC13 quản lý tài khoản người dùng, UC14 tìm dịch vụ cứu hộ phù hợp và UC15 xác nhận thanh toán cứu hộ bên cạnh 12 mã tuần 4. UC08 giữ ba luồng. A3 báo giá và A2 duyệt trong UC09. Phản hồi “Đã nhận dịch vụ” là tùy chọn của UC04. A0 là actor cha trừu tượng của A2, A3 và A4, dùng chung UC02. A1 độc lập ở UC01.
+
+**Khi có khác biệt**, áp dụng [quy tắc đích UC09 và UC15](uc09-thanh-toan.md#4-giá-chốt-và-xác-nhận-thanh-toán). Tài liệu tuần 4, hình trong docs/report và mã tại `b271abe` là bằng chứng lịch sử. Không dùng luồng nhận trực tiếp, nhập và sửa tiền của mốc cũ để triển khai tính năng mới.
 
 - [Phạm vi theo hai mẫu và hiện trạng từng nhóm hình](pham-vi.md)
 - [Danh mục nguồn và các quy tắc cần chốt](quy-tac.md)
 - [Biên hệ thống, vai trò A0–A4 và ca thử S1/S2](tac-nhan.md)
+- [Bản làm việc của sơ đồ tổng quan 15 UC](tong-quan-use-case.puml). Hình thể hiện liên kết tác nhân và kế thừa A0. Chưa duyệt quan hệ giữa các UC. S2 nối UC14 theo phần ước tính tuyến khi tìm dịch vụ. Các đường ẩn trong nguồn chỉ điều khiển bố cục.
 - [Mục tiêu từng UC, nhóm CRUD và cách kiểm tra các quan hệ](use-case.md)
+- [Rà soát 13 mục tiêu ban đầu và các quyết định sau rà soát](ra-soat-use-case.md)
 - [Bộ tình huống thử UC09](uc09.md)
+- [Đặc tả thanh toán](uc09-thanh-toan.md) và [luồng duyệt giá UC09](duyet-gia-cuu-ho.puml) cùng [ba trạng thái UC15](xac-nhan-thanh-toan.puml). [Sơ đồ cũ tại b271abe](uc09-thanh-toan.puml) dùng để đối chiếu.
 - [Kiểm kê và thử dựng bằng Node.js](../../scripts/uml-check.mjs)
 
 ## Chạy tại gốc dự án
