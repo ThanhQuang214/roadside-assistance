@@ -1,0 +1,40 @@
+@startuml seq-uc12-thong-ke
+!include _seq.iuml
+mainframe **sd** Thống kê vận hành
+
+actor "Quản trị viên (A4)" as A4
+boundary "AdminStatsView" as V
+control "AdminStatsController" as C
+entity "RescueRequest" as R
+entity "RescueService" as S
+entity "IncidentClassification" as IC
+entity "RescueCompany" as RC
+entity "Review" as RV
+
+A4 -> V : openStatistics() / refresh()
+activate V
+V -> C : getStatistics()
+activate C
+C -> R : countByStatus()
+R --> C : requestCounts
+C -> C : computeCompletionRate(requestCounts)
+C -> S : countRequestsByServiceType()
+S --> C : serviceFrequency
+C -> IC : countByIncidentType()
+IC --> C : incidentFrequency
+C -> RC : countByApprovalStatus()
+RC --> C : companyCounts
+C -> RV : summarize() – tổng, đã ẩn, số sao trung bình
+RV --> C : reviewSummary
+C --> V : statistics
+deactivate C
+alt 3.1. Chưa có dữ liệu
+  V --> A4 : hiển thị 0 và "—" cho tỷ lệ chưa xác định
+else Có dữ liệu
+  V --> A4 : displayStatistics() – thẻ số liệu và biểu đồ thanh
+end
+opt 2.1. Lỗi mạng / máy chủ
+  V --> A4 : showError() – giữ số liệu cũ, cho phép "Làm mới"
+end
+deactivate V
+@enduml

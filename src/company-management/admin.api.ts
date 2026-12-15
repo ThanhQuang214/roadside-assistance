@@ -1,4 +1,4 @@
-// UC10 Thẩm định đơn vị cứu hộ, UC11 Kiểm duyệt đánh giá, UC12 Thống kê vận hành – api-contract.md §3.6. Mount tại '/api/admin'.
+// UC10 Thẩm định đơn vị cứu hộ, UC11 Kiểm duyệt đánh giá, UC12 Thống kê vận hành, quản lý tài khoản (khóa/mở) – api-contract.md §3.6. Mount tại '/api/admin'.
 import type { DatabaseSync } from 'node:sqlite';
 import { Router } from 'express';
 import { getDb, transaction } from '../shared/db.ts';
@@ -62,6 +62,44 @@ adminRouter.post('/companies/:id/reject', (req, res) => {
     throw new HttpError(400, 'VALIDATION_ERROR', 'Vui lòng nhập lý do từ chối (tối đa 255 ký tự).', { field: 'reason' });
   }
   res.json({ company: decide(Number(req.params.id), `approval_status = 'Rejected', reject_reason = ?`, [reason]) });
+});
+
+// ---------- Quản lý tài khoản người dùng: khóa / mở khóa (AdminUserController, Tuần 4) ----------
+
+const USER_SELECT = `SELECT u.id, u.email, u.phone, u.full_name AS fullName, u.role, u.is_locked AS isLocked,
+  u.created_at AS createdAt, c.name AS companyName FROM users u LEFT JOIN rescue_companies c ON c.user_id = u.id`;
+const toUser = ({ isLocked, ...u }: any) => ({ ...u, isLocked: isLocked === 1 });
+
+adminRouter.get('/users', (req, res) => {
+  const { role, q } = req.query;
+  const where: string[] = [];
+  const params: string[] = [];
+  if (role) {
+    if (role !== 'USER' && role !== 'COMPANY' && role !== 'ADMIN') {
+      throw new HttpError(400, 'VALIDATION_ERROR', 'Vai trò lọc không hợp lệ.', { field: 'role' });
+    }
+    where.push('u.role = ?');
+    params.push(role);
+  }
+  if (typeof q === 'string' && q.trim()) {
+    where.push('(u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)');
+    params.push(...Array(3).fill(`%${q.trim()}%`));
+  }
+  const sql = `${USER_SELECT} ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY u.id DESC`;
+  res.json({ items: getDb().prepare(sql).all(...params).map(toUser) });
+});
+
+/** Khóa có hiệu lực ngay: requireAuth chặn cả token đã cấp. Không khóa tài khoản ADMIN để tránh mất quyền quản trị. */
+adminRouter.patch('/users/:id', (req, res) => {
+  const { isLocked } = req.body ?? {};
+  if (typeof isLocked !== 'boolean') throw new HttpError(400, 'VALIDATION_ERROR', 'isLocked phải là true hoặc false.', { field: 'isLocked' });
+  const db = getDb();
+  const id = Number(req.params.id);
+  const user = db.prepare('SELECT role FROM users WHERE id = ?').get(id) as { role: string } | undefined;
+  if (!user) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy tài khoản');
+  if (user.role === 'ADMIN') throw new HttpError(403, 'FORBIDDEN', 'Không thể khóa tài khoản quản trị viên.');
+  db.prepare('UPDATE users SET is_locked = ? WHERE id = ?').run(isLocked ? 1 : 0, id);
+  res.json({ user: toUser(db.prepare(`${USER_SELECT} WHERE u.id = ?`).get(id)) });
 });
 
 // ---------- UC12 Thống kê vận hành (AdminStatsController) ----------

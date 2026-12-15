@@ -2,7 +2,7 @@
 
 **Đề tài:** Hệ thống hỗ trợ sự cố xe trên đường · **Môn học:** Thiết kế và Xây dựng Phần mềm (IT4490) · **Nhóm:** 4 thành viên M1–M4.
 
-**Mốc đối chiếu:** nhánh `main`, commit `f0aeb65`, chứa `7522811` (Tuần 3), `6de5316` (dữ liệu demo) và `f1df317` (địa chỉ, quy tắc đánh giá). Đây là ảnh chụp tại thời điểm rà soát; kiểm tra lại Git và chạy kiểm thử trước khi báo cáo. Tài liệu này phục vụ chuẩn bị báo cáo lần đầu cho giảng viên, không phải bằng chứng rằng mọi tính năng đã được nghiệm thu thực tế.
+**Mốc đối chiếu:** nhánh `main`, commit `e878eeb` (mã nguồn giống `f0aeb65`), chứa `7522811` (Tuần 3), `6de5316` (dữ liệu demo) và `f1df317` (địa chỉ, quy tắc đánh giá). Tuần 4 (B1–B6) làm trên nhánh `Tuan-4` tách từ mốc này và đã merge vào `main` ở B7 (15/12/2026). Đây là ảnh chụp tại thời điểm rà soát; kiểm tra lại Git và chạy kiểm thử trước khi báo cáo. Tài liệu này phục vụ chuẩn bị báo cáo lần đầu cho giảng viên, không phải bằng chứng rằng mọi tính năng đã được nghiệm thu thực tế.
 
 Theo [kế hoạch](../kehoach.md), báo cáo lần 1 ban đầu dự kiến sau giai đoạn thiết kế khung và trước khi code. Hiện mã nguồn đã tiến tới Tuần 3, vì vậy cần nói rõ đây là **báo cáo lần đầu được chuẩn bị tại mốc sau Tuần 3**, không diễn đạt như báo cáo đúng thời điểm kết thúc giai đoạn 0.
 
@@ -45,12 +45,29 @@ Theo [metrics.md](../ai-service/metrics.md), phép đánh giá Logistic Regressi
 
 ## 5. Bằng chứng kiểm thử và các điểm chưa xác nhận
 
-- Lần kiểm tra trước các thay đổi địa chỉ/đánh giá: `npm test` đạt 35/35, `npm run test:ui` đạt 18/18 và `npm run typecheck` đạt. Đây là **kết quả lịch sử**, không coi là kết quả mới nhất của commit hiện tại.
-- Sau sửa quy tắc xóa đánh giá: bộ test API liên quan đạt 5/5 và typecheck đạt. Sau thêm tra địa chỉ: test API tra địa chỉ đạt 1/1, bộ test UI luồng liên quan đạt 6/6 và typecheck đạt; các test tra địa chỉ dùng dịch vụ giả lập.
-- Chưa xác nhận trong lượt rà soát này: chạy lại toàn bộ test/build trên commit hiện tại, AI Python thật, tra địa chỉ với dịch vụ thật và E2E thủ công đầy đủ. Không ghi chúng là đã pass trong slide khi chưa có kết quả mới.
+- Chạy lại toàn bộ trên commit `e878eeb` (15/12/2026): `npm run typecheck` đạt; `npm test` đạt 37/37; `npm run test:ui` đạt 20/20 (4 file); `npm run build` đạt; `python ai-service/test_serve.py` đạt 3/3. Test tra địa chỉ và `/ai/classify` phía Node dùng dịch vụ giả lập.
+- Chốt Tuần 4 (B7, commit `1476cf2`, 15/12/2026): `npm run typecheck` đạt; `npm test` 38/38; `npm run test:ui` 20/20; `npm run build` đạt; test AI 3/3 (chạy bằng `ai-service/.venv`, Python hệ thống không có scikit-learn).
+- Kiểm thử hệ thống (B4, 15/12/2026): `npm run test:system` trên bản chạy thật (API + S1 thật + OSRM công khai, CSDL mới có dữ liệu demo) đạt 32/32; thêm TC33 thủ công – tắt S1 → `503 AI_UNAVAILABLE`. Bảng 33 ca ở báo cáo mục 4.3.
+- Giao diện đã chạy trên trình duyệt thật khi chụp màn hình (B5) và khi thử khóa/mở tài khoản (B6). Chưa xác nhận: tra địa chỉ với Nominatim thật – không ghi là đã pass trong slide khi chưa có kết quả mới.
+- README ghi tài khoản demo `demo.*@roadside.test` / `Demo12345!`, nhưng `scripts/seed-demo.ts` tạo `*@roadside.test` / `123123123` – cần thống nhất.
 - Còn lỗi đã nhận diện: AI lỗi có thể giữ dịch vụ lựa chọn từ lượt phân tích trước; phản hồi chat chồng nhau có thể làm tin hiển thị sai thứ tự. Các đánh giá đã xóa trước khi có cơ chế lưu dấu không thể khôi phục lịch sử chỉ từ dữ liệu hiện tại.
 
-## 6. Nguồn cho người chuẩn bị slide
+## 6. Tuần 4: tình trạng báo cáo và khoảng trống so với đề bài
+
+File báo cáo `.docx` (thư mục gốc BTL; bản sao trước Tuần 4 ở `backup/`) đã được đồng bộ với mã nguồn trong Tuần 4 (B2–B5, 15/12/2026), hiện 70 trang:
+
+| Chương | Đã có | Còn thiếu |
+|---|---|---|
+| 1. Khảo sát, Use Case | Đủ; B2 bổ sung đặc tả UC06, UC07, UC11, UC12 | Đặc tả UC01, UC02, UC04 (ngoài 6 UC cốt lõi, chưa bắt buộc) |
+| 2. Phân tích | B2: BCE + sequence UC03, UC05–UC12; Analysis Class Diagram (2.2). Nguồn sơ đồ: `docs/report/diagrams/` | — |
+| 3. Thiết kế | 3.2 quy chuẩn UI, sơ đồ chuyển màn hình, wireframe S01–S04; B3: 3.1 kiến trúc + sơ đồ gói, 3.3 Maps/AI Subsystem, 3.4 ánh xạ lớp, ERD, State, Strategy, Overall Design Class Diagram. B5: sơ đồ chuyển màn hình vẽ lại theo route thật (3.2.2), 3.2.4 ảnh chụp thật 14 màn hình (B6 thêm AD-04) (`docs/report/screenshots/`) + bảng đặc tả control/sự kiện | — |
+| 4. Xây dựng, AI, kiểm thử | B3: 4.1 công nghệ; 4.2 dữ liệu, mô hình, kết quả AI (bảng chỉ số, ma trận nhầm lẫn). B4: 4.3 chiến lược 4 mức, 33 ca kiểm thử hệ thống, bảng chuyển trạng thái, test tự động theo tệp. B5: 4.4 đối chiếu đề bài, hạn chế, hướng phát triển | — |
+
+B6 (15/12/2026): Admin khóa/mở tài khoản – cột `users.is_locked` (db.ts tự thêm cho CSDL cũ), `GET/PATCH /admin/users`, chặn đăng nhập (403) và token đang dùng (401 `ACCOUNT_LOCKED`), màn hình AD-04 `/admin/users`; `npm test` 38/38.
+
+Khoảng trống còn lại so với [đề bài](topic.pdf): chưa có đổi/khôi phục mật khẩu; quản lý tài khoản chưa có đặc tả Use Case riêng trong chương 1–2 báo cáo; "tư vấn từ cộng đồng" mới là cẩm nang tĩnh; thống kê chưa có "tỷ lệ phản hồi"; chưa làm phần bonus (trợ lý LLM, ước lượng chi phí, phân loại qua ảnh).
+
+## 7. Nguồn cho người chuẩn bị slide
 
 - Đề tài: [topic.pdf](topic.pdf); phân công và mốc: [kehoach.md](../kehoach.md); hướng trình bày: [kế hoạch slide](review-slide-bao-cao-lan-1.md).
 - Kiến trúc, State/Strategy: [M1 Tuần 1](design/M1-tuan1-kien-truc.md); Maps/ghép nối: [M1 Tuần 2](design/M1-tuan2-ghep-noi-maps.md); AI: [M1 Tuần 3](design/M1-tuan3-ai-phan-loai.md).

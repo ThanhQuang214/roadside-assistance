@@ -1,0 +1,26 @@
+@startuml state-rescue-request
+!include _style.iuml
+skinparam StateBackgroundColor #FFFFCC
+skinparam StateBorderColor black
+hide empty description
+
+[*] --> Pending : UC03 tạo đơn
+Pending --> Accepted : accept(eta) [A3, UC09]
+Pending --> Rejected : reject(reason) [A3, UC09-3a]
+Pending --> Cancelled : cancel(reason) [A2, UC05]
+Accepted --> Accepted : updateEta(eta)
+Accepted --> InProgress : start() [A3]
+InProgress --> InProgress : updateEta(eta)
+InProgress --> Completed : complete() [A3]
+Completed --> [*]
+Cancelled --> [*]
+Rejected --> [*]
+note right of Completed
+  canRecordPayment() = true (UC09-6a)
+  canReview() = true (UC06)
+end note
+note bottom of Pending
+  Mọi thao tác khác ở mọi trạng thái
+  → InvalidTransitionError (HTTP 409)
+end note
+@enduml

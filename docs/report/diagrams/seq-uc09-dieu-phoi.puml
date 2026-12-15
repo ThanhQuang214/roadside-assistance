@@ -1,0 +1,91 @@
+@startuml seq-uc09-dieu-phoi
+!include _seq.iuml
+mainframe **sd** Tiếp nhận và điều phối cứu hộ
+
+actor "Công ty cứu hộ (A3)" as A3
+boundary "RescueDispatchView" as V
+control "RescueDispatchController" as C
+entity "RescueRequest" as R
+entity "PaymentRecord" as P
+
+loop Cập nhật định kỳ (polling)
+  V -> C : getCompanyRequests(companyId, status)
+  activate C
+  C -> R : getByCompany(companyId, status)
+  R --> C : requestList
+  C --> V : requestList
+  deactivate C
+end
+A3 -> V : selectRequest(requestId)
+activate V
+V -> C : getRequestDetail(requestId)
+C -> R : getById(requestId)
+R --> C : rescueRequest
+C --> V : rescueRequest
+V --> A3 : displayRequestDetail()
+
+A3 -> V : acceptRequest(requestId, etaMinutes)
+alt 4.2. ETA trống hoặc ≤ 0
+  V --> A3 : showFieldError(eta)
+else ETA hợp lệ
+  V -> C : acceptRequest(requestId, etaMinutes)
+  activate C
+  C -> R : accept(etaMinutes) – kiểm tra qua State Pattern
+  alt 4.1. Đơn không còn Pending (người dùng vừa hủy)
+    R --> C : InvalidTransition
+    C --> V : error INVALID_STATE_TRANSITION
+    V --> A3 : showError() và làm mới chi tiết đơn
+  else Pending → Accepted
+    R --> C : updatedRequest
+    C --> V : updatedRequest
+    V --> A3 : showSuccess("Đã nhận đơn")
+  end
+  deactivate C
+end
+
+opt 3a. Từ chối đơn
+  A3 -> V : rejectRequest(requestId, reason)
+  V -> C : rejectRequest(requestId, reason)
+  C -> R : reject(reason) – Pending → Rejected
+  R --> C : updatedRequest
+  C --> V : updatedRequest
+end
+
+A3 -> V : startRescue(requestId)
+V -> C : startRescue(requestId)
+C -> R : start() – Accepted → InProgress
+R --> C : updatedRequest
+C --> V : updatedRequest
+
+opt 5a. Cập nhật lại ETA (Accepted / InProgress)
+  A3 -> V : updateEta(requestId, etaMinutes)
+  V -> C : updateEta(requestId, etaMinutes)
+  C -> R : updateEta(etaMinutes)
+end
+
+A3 -> V : completeRescue(requestId, amount, method)
+V -> C : completeRescue(requestId, paymentData)
+activate C
+C -> C : validatePayment(paymentData)
+alt 7.1. Thiếu thông tin thanh toán / lỗi lưu
+  C --> V : error VALIDATION_ERROR
+  V --> A3 : showFieldError() – giữ dữ liệu đã nhập
+else Hợp lệ
+  C -> R : complete() – InProgress → Completed
+  R --> C : updatedRequest
+  C -> P : create(requestId, amount, method)
+  P --> C : paymentRecord
+  C --> V : updatedRequest, paymentRecord
+  V --> A3 : showSuccess("Đã hoàn tất cứu hộ")
+end
+deactivate C
+
+opt 6a. Ghi nhận thanh toán sau khi đã hoàn tất
+  A3 -> V : recordPayment(requestId, amount, method)
+  V -> C : recordPayment(requestId, paymentData)
+  C -> R : canRecordPayment() – chỉ khi Completed
+  C -> P : createOrUpdate(paymentData)
+end
+note over V, R : 5.1. Thao tác sai vòng đời (vd. Pending → Completed) bị State Pattern chặn, hệ thống báo lỗi nghiệp vụ.
+deactivate V
+@enduml

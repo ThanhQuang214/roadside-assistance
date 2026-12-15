@@ -1,0 +1,80 @@
+@startuml seq-uc08-quan-ly-dich-vu
+!include _seq.iuml
+mainframe **sd** Quản lý thông tin & dịch vụ cứu hộ
+
+actor "Công ty cứu hộ (A3)" as A3
+boundary "CompanyProfileAndServiceView" as V
+control "CompanyManagementController" as C
+entity "RescueCompany" as RC
+entity "RescueService" as RS
+entity "RescueVehicle" as RV
+
+A3 -> V : openCompanyManagement()
+activate V
+V -> C : loadCompanyData(companyId)
+activate C
+C -> RC : getById(companyId)
+RC --> C : company
+C -> RS : getByCompany(companyId)
+RS --> C : serviceList
+C -> RV : getByCompany(companyId)
+RV --> C : vehicleList
+C --> V : company, serviceList, vehicleList
+deactivate C
+V --> A3 : displayCompanyData()
+
+alt 3a. Thêm / sửa gói dịch vụ & giá
+  A3 -> V : saveService(serviceType, name, basePrice)
+  V -> C : saveService(companyId, serviceData)
+  activate C
+  C -> C : validateService(serviceData)
+  C -> RS : create / update(serviceData)
+  RS --> C : savedService
+  C --> V : savedService
+  deactivate C
+else 3a. Xóa gói dịch vụ
+  A3 -> V : deleteService(serviceId)
+  V -> C : deleteService(companyId, serviceId)
+  activate C
+  C -> RS : hasRescueRequests(serviceId)
+  RS --> C : true / false
+  alt 5.2. Gói đã có đơn cứu hộ
+    C --> V : error CONFLICT
+    V --> A3 : showError() + gợi ý "Ngừng cung cấp"
+    A3 -> V : deactivateService(serviceId)
+    V -> C : saveService(companyId, isActive = false)
+    C -> RS : update(isActive = false)
+  else Chưa có đơn
+    C -> RS : delete(serviceId)
+  end
+  C --> V : result
+  deactivate C
+else 3b. Thêm / cập nhật phương tiện
+  A3 -> V : saveVehicle(vehicleType, plateNumber, status)
+  V -> C : saveVehicle(companyId, vehicleData)
+  activate C
+  C -> C : validateVehicle(vehicleData)
+  C -> RV : isPlateNumberUsed(companyId, plateNumber)
+  RV --> C : false
+  C -> RV : create / update(vehicleData)
+  RV --> C : savedVehicle
+  C --> V : savedVehicle
+  deactivate C
+else 3c. Cập nhật hồ sơ / phạm vi hoạt động
+  A3 -> V : saveProfile(address, stationLocation, serviceRadiusKm)
+  V -> C : updateProfile(companyId, profileData)
+  activate C
+  C -> C : validateCompanyProfile(profileData)
+  C -> RC : update(profileData)
+  RC --> C : updatedCompany
+  C --> V : updatedCompany
+  deactivate C
+end
+
+alt 5.1. Dữ liệu không hợp lệ
+  V --> A3 : showFieldError(field) – giữ dữ liệu đã nhập
+else Lưu thành công
+  V --> A3 : showSuccess() và làm mới danh sách
+end
+deactivate V
+@enduml

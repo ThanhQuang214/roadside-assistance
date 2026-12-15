@@ -1,4 +1,4 @@
-// Khung phân hệ Quản trị (sidebar 240 px theo UI Guidelines) dùng chung cho AD-01, AD-02, AD-03.
+// Khung phân hệ Quản trị (sidebar 240 px theo UI Guidelines) dùng chung cho AD-01 … AD-04.
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
@@ -6,6 +6,7 @@ const NAV: [string, string][] = [
   ['/admin', 'Thẩm định đơn vị cứu hộ'],
   ['/admin/stats', 'Thống kê vận hành'],
   ['/admin/reviews', 'Kiểm duyệt đánh giá'],
+  ['/admin/users', 'Quản lý tài khoản'],
   ['/account', 'Tài khoản'],
 ];
 const ITEM = 'rounded-control px-3 py-2 text-body-sm';

@@ -9,6 +9,10 @@ export function openDb(path: string): DatabaseSync {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   db.exec(schema);
+  // CREATE TABLE IF NOT EXISTS không thêm cột mới vào CSDL tạo trước Tuần 4.
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name = 'is_locked'").get()) {
+    db.exec('ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0 CHECK (is_locked IN (0, 1))');
+  }
   return db;
 }
 

@@ -1,0 +1,65 @@
+@startuml seq-uc10-tham-dinh
+!include _seq.iuml
+mainframe **sd** Thẩm định đơn vị cứu hộ
+
+actor "Quản trị viên (A4)" as A4
+boundary "CompanyApprovalView" as V
+control "AdminApprovalController" as C
+entity "RescueCompany" as RC
+
+A4 -> V : openCompanyApproval()
+activate V
+V -> C : getCompanies(approvalStatus = Pending)
+activate C
+C -> RC : findByApprovalStatus(Pending)
+RC --> C : companyList
+C --> V : companyList
+deactivate C
+V --> A4 : displayCompanyList()
+
+opt 2a. Lọc / tìm kiếm hồ sơ
+  A4 -> V : filterCompanies(approvalStatus, keyword)
+  V -> C : getCompanies(approvalStatus, keyword)
+  C -> RC : search(approvalStatus, keyword)
+  RC --> C : companyList
+  C --> V : companyList
+end
+
+A4 -> V : selectCompany(companyId)
+V -> C : getCompanyDetail(companyId)
+C -> RC : getById(companyId)
+RC --> C : company (kèm giấy phép)
+C --> V : company
+V --> A4 : displayCompanyDetail(company, licenseFile)
+opt 4.1. Không tải được giấy phép
+  V --> A4 : showError() + nút "Tải lại" – hồ sơ vẫn chờ duyệt
+end
+
+alt Duyệt hồ sơ
+  A4 -> V : approveCompany(companyId)
+  V -> C : approveCompany(companyId)
+  activate C
+  C -> RC : updateApproval(Approved) nếu đang Pending
+else 5a. Từ chối hồ sơ
+  A4 -> V : rejectCompany(companyId, reason)
+  alt 5.1. Bỏ trống lý do
+    V --> A4 : showFieldError(reason) – không gửi yêu cầu
+  else Có lý do
+    V -> C : rejectCompany(companyId, reason)
+    C -> RC : updateApproval(Rejected, reason) nếu đang Pending
+  end
+end
+
+alt 6.1. Hồ sơ đã được Admin khác xử lý
+  RC --> C : không còn Pending
+  C --> V : error CONFLICT
+  V -> C : getCompanyDetail(companyId)
+  V --> A4 : showError("Hồ sơ đã được xử lý trước đó") và làm mới
+else Thành công
+  RC --> C : updatedCompany
+  C --> V : updatedCompany
+  deactivate C
+  V --> A4 : showSuccess() và tải lại danh sách
+end
+deactivate V
+@enduml

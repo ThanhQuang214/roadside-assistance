@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash  TEXT NOT NULL,
   full_name      TEXT NOT NULL,
   role           TEXT NOT NULL CHECK (role IN ('USER', 'COMPANY', 'ADMIN')),
-  created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  is_locked      INTEGER NOT NULL DEFAULT 0 CHECK (is_locked IN (0, 1))  -- Admin khóa tài khoản (Tuần 4); db.ts thêm cột cho CSDL cũ
 );
 
 -- ---------- Công ty cứu hộ (M3 – company-management) ----------

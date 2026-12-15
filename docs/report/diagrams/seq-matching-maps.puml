@@ -1,0 +1,38 @@
+@startuml seq-matching-maps
+!include _seq.iuml
+mainframe **sd** Ghép nối công ty và tính ETA qua MapsSubsystem
+
+boundary "RescueRequestForm (S03)" as UI
+control "MatchingController" as C
+entity "RescueCompany / RescueService" as DB
+participant "MapsEtaEstimator" as E
+participant "OsrmMapsSubsystem" as M
+actor "OSRM (S2)" as S2
+
+UI -> C : GET /matching/companies(lat, lng, serviceTypeCode, radiusKm, strategy)
+activate C
+C -> C : validate(tọa độ, loại dịch vụ, 0 < radiusKm ≤ 200, strategy)
+C -> DB : công ty Approved có gói isActive đúng loại
+DB --> C : danh sách trạm
+C -> C : lọc Haversine ≤ min(serviceRadiusKm, radiusKm)
+C -> E : estimateMany(trạm[], điểm sự cố)
+activate E
+E -> M : routeMany(trạm[], điểm sự cố)
+activate M
+M -> S2 : GET /table/v1/driving/... (timeout 3 s)
+alt S2 trả kết quả
+  S2 --> M : durations, distances
+  M --> E : Route | null cho từng trạm
+  E -> E : ETA = ceil(10 + phút lái × 1,5); null → AverageSpeed cho trạm đó
+else Lỗi mạng / quá thời gian
+  M --> E : lỗi
+  E -> E : AverageSpeedEtaEstimator cho cả danh sách
+end
+deactivate M
+E --> C : { distanceKm, etaMinutes }[]
+deactivate E
+C -> C : CompanyMatcher(strategy).match(candidates)
+C --> UI : { radiusKm, strategy, items }
+deactivate C
+note over UI : items rỗng → gợi ý mở rộng bán kính thêm 10 km (UC03 – 5.2)
+@enduml

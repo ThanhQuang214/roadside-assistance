@@ -1,8 +1,9 @@
 # CONTRACT 2/3 – api-contract.md (Single Source of Truth – do M1 quản lý)
 
-**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 1.2 – Tuần 3 (1.0 khóa đầu Tuần 1).
+**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 1.3 – Tuần 4 (1.0 khóa đầu Tuần 1).
 **1.1:** chỉ làm rõ, không đổi tên trường/endpoint – bán kính ghép nối và nguồn ETA (§3.3), `/ai/classify` tạm trả 503 tới Tuần 3, ràng buộc `photoUrl` (§3.4), thông báo 409 tiếng Việt và 409 khi ghi thanh toán ngoài Completed (§2).
 **1.2:** `/ai/classify` gọi S1 thật (§3.3); chốt response `GET /admin/stats`, **thêm** `GET /admin/reviews` cho màn kiểm duyệt (§3.6); `Review` có thêm `company`, điểm trung bình chỉ tính đánh giá đang hiển thị, quy tắc gửi tin nhắn (§3.7); giới hạn `comment`, `content` (§1.4).
+**1.3:** **thêm** cột `users.is_locked`, `GET /admin/users`, `PATCH /admin/users/:id` để Admin khóa/mở tài khoản (§3.6); mã lỗi `ACCOUNT_LOCKED` (§1.3).
 Muốn đổi tên trường / thêm endpoint ngoài module của mình: báo nhóm trước, M1 cập nhật file này rồi mới code.
 
 Bảng dữ liệu tương ứng: [schema.sql](schema.sql). Mã Actor/UC theo báo cáo (A0–A4, S1–S2, UC01–UC12).
@@ -35,7 +36,9 @@ Mọi lỗi trả cùng một dạng (đã cài trong `src/shared/http.ts`, modu
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | Thiếu/sai trường; `details.field` = tên trường lỗi để UI báo đúng chỗ |
 | 401 | `UNAUTHENTICATED` | Thiếu/sai/hết hạn token; sai email/mật khẩu |
+| 401 | `ACCOUNT_LOCKED` | Token của tài khoản đã bị Admin khóa (client xóa token, về đăng nhập) |
 | 403 | `FORBIDDEN` / `COMPANY_NOT_APPROVED` | Sai vai trò; công ty chưa được duyệt |
+| 403 | `ACCOUNT_LOCKED` | Đăng nhập đúng mật khẩu nhưng tài khoản đang bị khóa |
 | 404 | `NOT_FOUND` | Không tồn tại hoặc không thuộc quyền |
 | 409 | `INVALID_STATE_TRANSITION` | Thao tác sai vòng đời đơn (State Pattern ném `InvalidTransitionError`, kể cả xung đột đồng thời UC05-4.1 / UC09-4.1) |
 | 409 | `CONFLICT` | Trùng dữ liệu (email, biển số), xóa gói dịch vụ đã có đơn (UC08-5.2), đơn đã đánh giá |
@@ -96,7 +99,7 @@ if (!saveRescueRequest(db, ctx, expected)) throw new InvalidTransitionError(...)
 | Method | Path | Quyền | Body | Response |
 |---|---|---|---|---|
 | POST | `/auth/register` | public | `{ role: "USER"\|"COMPANY", email, password (≥8), fullName, phone, company? }` – `company` bắt buộc khi role COMPANY: `{ name, phone, address, licenseNumber, licenseFileUrl, stationLat, stationLng, serviceRadiusKm }` | `201 { user: User }` (công ty tạo với `approvalStatus: "Pending"`) |
-| POST | `/auth/login` | public | `{ email, password }` | `200 { token, user: User }` |
+| POST | `/auth/login` | public | `{ email, password }` | `200 { token, user: User }`; tài khoản bị khóa → `403 ACCOUNT_LOCKED` |
 | GET | `/auth/me` | đăng nhập | – | `200 { user: User, company?: Company }` |
 | POST | `/uploads` | public (đăng ký cần upload giấy phép) | `multipart/form-data`, field `file` | `201 { url }` |
 
@@ -173,9 +176,12 @@ Vehicle = { id, kind, plateNumber, status: "Available" | "Busy" | "Maintenance" 
 | GET | `/admin/stats` | ADMIN | `Stats` (bên dưới) – UC12 |
 | GET | `/admin/reviews` | ADMIN | query `isHidden?=true\|false` → `{ items: Review[] }` mới nhất trước, gồm cả đánh giá ẩn – UC11 *(thêm ở 1.2)* |
 | PATCH | `/admin/reviews/:id` | ADMIN | `{ isHidden: boolean }` → `{ review }`; tính lại `ratingAvg/ratingCount` của công ty trong cùng transaction – UC11 |
+| GET | `/admin/users` | ADMIN | query `role?=USER\|COMPANY\|ADMIN`, `q?` (họ tên, email, SĐT) → `{ items: Account[] }` mới nhất trước *(thêm ở 1.3)* |
+| PATCH | `/admin/users/:id` | ADMIN | `{ isLocked: boolean }` → `{ user: Account }`; tài khoản ADMIN → `403 FORBIDDEN`; không tồn tại → 404 *(thêm ở 1.3)* |
 | DELETE | `/admin/reviews/:id` | ADMIN | `204`, xóa vĩnh viễn nội dung đánh giá rồi tính lại điểm công ty; lưu dấu đơn đã được đánh giá để không đánh giá lại; không tồn tại → 404 – UC11 |
 
 ```ts
+Account = { id, email, phone, fullName, role, isLocked: boolean, createdAt, companyName: string | null }
 Stats = {
   requests: { total, byStatus: Record<RescueStatus, number>,       // đủ 6 trạng thái, thiếu = 0
               completionRate: number | null },                   // Completed / (Completed + Cancelled + Rejected); null khi chưa có đơn kết thúc

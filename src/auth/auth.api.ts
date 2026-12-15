@@ -7,7 +7,7 @@ import multer from 'multer';
 import { getDb } from '../shared/db.ts';
 import { findCompanyByUserId } from '../company-management/company-store.ts';
 import { HttpError } from '../shared/http.ts';
-import { getAuth, requireAuth, signToken } from './auth-middleware.ts';
+import { LOCKED_MESSAGE, getAuth, requireAuth, signToken } from './auth-middleware.ts';
 import { validateRegister } from './auth-validation.ts';
 
 export const authRouter = Router();
@@ -51,12 +51,14 @@ authRouter.post('/auth/login', async (req, res) => {
   const { email, password } = req.body ?? {};
   const db = getDb();
   const row = typeof email === 'string'
-    ? db.prepare('SELECT id, role, password_hash AS hash FROM users WHERE email = ?').get(email.trim().toLowerCase()) as
-      { id: number; role: 'USER' | 'COMPANY' | 'ADMIN'; hash: string } | undefined
+    ? db.prepare('SELECT id, role, password_hash AS hash, is_locked AS locked FROM users WHERE email = ?').get(email.trim().toLowerCase()) as
+      { id: number; role: 'USER' | 'COMPANY' | 'ADMIN'; hash: string; locked: number } | undefined
     : undefined;
   if (!row || typeof password !== 'string' || !(await bcrypt.compare(password, row.hash))) {
     throw new HttpError(401, 'UNAUTHENTICATED', 'Email hoặc mật khẩu không đúng.');
   }
+  // Chỉ báo bị khóa sau khi đúng mật khẩu, để không lộ trạng thái tài khoản của người khác.
+  if (row.locked) throw new HttpError(403, 'ACCOUNT_LOCKED', LOCKED_MESSAGE);
   res.json({ token: signToken(row.id, row.role), user: findUser(db, row.id) });
 });
 

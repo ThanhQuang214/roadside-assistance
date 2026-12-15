@@ -5,13 +5,15 @@ import express from 'express';
 import { errorHandler } from '../shared/http.ts';
 import { getDb } from '../shared/db.ts';
 import { authRouter } from './auth.api.ts';
-import { requireApprovedCompany, requireRole } from './auth-middleware.ts';
+import { adminRouter } from '../company-management/admin.api.ts';
+import { requireApprovedCompany, requireRole, signToken } from './auth-middleware.ts';
 
 process.env.DB_PATH = ':memory:'; // getDb() mở lười ở request đầu tiên → dùng DB trong RAM
 
 const app = express();
 app.use(express.json());
 app.use('/api', authRouter);
+app.use('/api/admin', adminRouter);
 app.get('/api/only-user', ...requireRole('USER'), (_req, res) => { res.json({ ok: true }); });
 app.get('/api/only-approved-company', ...requireApprovedCompany, (_req, res) => { res.json({ companyId: res.locals.companyId }); });
 app.use(errorHandler);
@@ -87,4 +89,33 @@ test('upload: nhận PNG, từ chối loại file khác', async () => {
   assert.match(url, /^\/api\/uploads\/[\w-]+\.png$/);
   assert.equal((await fetch(`http://localhost:${(server.address() as AddressInfo).port}${url}`)).status, 200);
   assert.equal((await send('text/html', 'x.html')).status, 400);
+});
+
+test('Admin khóa/mở tài khoản: bị khóa thì không đăng nhập được và token cũ bị chặn; không khóa được ADMIN', async () => {
+  await call('POST', '/auth/register', { ...userBody, email: 'khoa@example.com' });
+  const adminId = Number(getDb().prepare(`INSERT INTO users (email, phone, password_hash, full_name, role)
+    VALUES ('admin@example.com', '0900000000', 'x', 'Quản trị', 'ADMIN')`).run().lastInsertRowid);
+  const admin = signToken(adminId, 'ADMIN');
+  const creds = { email: 'khoa@example.com', password: 'matkhau123' };
+  const token = (await call('POST', '/auth/login', creds)).body.token;
+
+  const list = await call('GET', '/admin/users?role=USER&q=khoa', undefined, admin);
+  assert.deepEqual(list.body.items.map((u: any) => [u.email, u.isLocked]), [['khoa@example.com', false]]);
+  const id = list.body.items[0].id;
+  assert.equal((await call('GET', '/admin/users?role=GUEST', undefined, admin)).body.error.details.field, 'role');
+  assert.equal((await call('PATCH', `/admin/users/${id}`, { isLocked: 'yes' }, admin)).body.error.details.field, 'isLocked');
+  assert.equal((await call('GET', '/admin/users', undefined, token)).status, 403);
+
+  assert.equal((await call('PATCH', `/admin/users/${id}`, { isLocked: true }, admin)).body.user.isLocked, true);
+  const me = await call('GET', '/auth/me', undefined, token);
+  assert.deepEqual([me.status, me.body.error.code], [401, 'ACCOUNT_LOCKED']);
+  const relogin = await call('POST', '/auth/login', creds);
+  assert.deepEqual([relogin.status, relogin.body.error.code], [403, 'ACCOUNT_LOCKED']);
+  assert.equal((await call('POST', '/auth/login', { ...creds, password: 'sai-mat-khau' })).status, 401); // sai mật khẩu không lộ trạng thái khóa
+
+  assert.equal((await call('PATCH', `/admin/users/${adminId}`, { isLocked: true }, admin)).status, 403);
+  assert.equal((await call('PATCH', '/admin/users/99999', { isLocked: true }, admin)).status, 404);
+  assert.equal((await call('PATCH', `/admin/users/${id}`, { isLocked: false }, admin)).body.user.isLocked, false);
+  assert.equal((await call('POST', '/auth/login', creds)).status, 200);
+  assert.equal((await call('GET', '/auth/me', undefined, token)).status, 200);
 });

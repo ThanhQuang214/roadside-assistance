@@ -1,0 +1,32 @@
+@startuml screen-a3
+!include _style.iuml
+!pragma layout smetana
+skinparam RectangleBackgroundColor #FFFFCC
+skinparam RectangleBorderColor black
+skinparam rectangle<<child>> {
+  BackgroundColor white
+  BorderStyle dashed
+}
+title Sơ đồ chuyển màn hình – Công ty cứu hộ (A3, desktop 1440 px)
+
+rectangle "A-01 Đăng nhập\n/login" as A01
+rectangle "A-03 Tài khoản\n/account" as A03
+
+package "Công ty cứu hộ (A3)" {
+  rectangle "C-01 Hồ sơ, gói dịch vụ,\nphương tiện – /company" as C01
+  rectangle "C-02 Điều phối đơn\n/company/dispatch (polling 5 s)" as C02
+  rectangle "Hộp thoại xác nhận\nxóa gói" as D4 <<child>>
+  rectangle "Hộp thoại lý do\ntừ chối đơn" as D2 <<child>>
+  rectangle "Hộp thoại thanh toán\n(lưu ngay / ghi sau)" as D3 <<child>>
+  rectangle "Khung chat\ntheo đơn" as CH <<child>>
+}
+
+A01 --> C01 : ST: đăng nhập COMPANY
+C01 --> C02 : ST: Điều phối đơn (khi đã duyệt)
+C02 --> C01 : ST: Hồ sơ & dịch vụ
+C01 ..> D4 : DC: Xóa gói
+C02 ..> D2 : DC: Từ chối đơn
+C02 ..> D3 : DC: Hoàn tất cứu hộ
+C02 ..> CH : IC: chọn đơn → chi tiết + chat
+C01 --> A03 : ST: Tài khoản
+@enduml

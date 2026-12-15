@@ -1,0 +1,47 @@
+@startuml seq-uc06-danh-gia
+!include _seq.iuml
+mainframe **sd** Đánh giá chất lượng dịch vụ
+
+actor "Người gặp sự cố (A2)" as A2
+boundary "ReviewForm" as V
+control "ReviewController" as C
+entity "RescueRequest" as R
+entity "Review" as RV
+entity "RescueCompany" as RC
+
+A2 -> V : openCompletedRequest(requestId)
+activate V
+V -> C : getReviewState(requestId)
+activate C
+C -> R : getById(requestId)
+R --> C : rescueRequest (Completed, reviewed = false)
+C --> V : canReview = true
+deactivate C
+V --> A2 : displayReviewForm()
+
+A2 -> V : submitReview(stars, comment)
+alt 3.1. Chưa chọn sao / nhận xét quá 500 ký tự
+  V --> A2 : showFieldError(stars | comment) – không gửi yêu cầu
+else Dữ liệu hợp lệ
+  V -> C : createReview(requestId, userId, stars, comment)
+  activate C
+  C -> R : canReview() – kiểm tra qua State Pattern
+  alt 4.1. Đơn chưa Hoàn tất
+    R --> C : false
+    C --> V : error INVALID_STATE_TRANSITION
+    V --> A2 : showError()
+  else 4.2. Đơn đã được đánh giá
+    C --> V : error CONFLICT
+    V --> A2 : showError("Bạn đã đánh giá đơn cứu hộ này")
+  else Được phép đánh giá
+    C -> RV : create(requestId, stars, comment)
+    RV --> C : review
+    C -> RC : refreshRating(companyId) – trung bình các đánh giá đang hiển thị
+    RC --> C : ratingAvg, ratingCount
+    C --> V : review
+    V --> A2 : showSuccess() – thay form bằng "Bạn đã đánh giá đơn này"
+  end
+  deactivate C
+end
+deactivate V
+@enduml

@@ -1,0 +1,30 @@
+@startuml screen-a4
+!include _style.iuml
+!pragma layout smetana
+skinparam RectangleBackgroundColor #FFFFCC
+skinparam RectangleBorderColor black
+skinparam rectangle<<child>> {
+  BackgroundColor white
+  BorderStyle dashed
+}
+title Sơ đồ chuyển màn hình – Quản trị viên (A4, desktop 1440 px)
+
+rectangle "A-01 Đăng nhập\n/login" as A01
+rectangle "A-03 Tài khoản\n/account" as A03
+
+package "Quản trị viên (A4) – thanh điều hướng bên trái" {
+  rectangle "AD-01 Thẩm định đơn vị\n/admin" as AD01
+  rectangle "AD-02 Thống kê vận hành\n/admin/stats" as AD02
+  rectangle "AD-03 Kiểm duyệt đánh giá\n/admin/reviews" as AD03
+  rectangle "Hộp thoại lý do\ntừ chối hồ sơ" as D5 <<child>>
+  rectangle "Hộp thoại xác nhận\nxóa đánh giá" as D6 <<child>>
+}
+
+A01 --> AD01 : ST: đăng nhập ADMIN
+AD01 --> AD02 : ST
+AD02 --> AD03 : ST
+AD03 --> AD01 : ST
+AD01 ..> D5 : DC: Từ chối
+AD03 ..> D6 : DC: Xóa
+AD01 --> A03 : ST: Tài khoản
+@enduml

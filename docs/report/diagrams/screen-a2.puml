@@ -1,0 +1,42 @@
+@startuml screen-a2
+!include _style.iuml
+!pragma layout smetana
+skinparam RectangleBackgroundColor #FFFFCC
+skinparam RectangleBorderColor black
+skinparam rectangle<<child>> {
+  BackgroundColor white
+  BorderStyle dashed
+}
+title Sơ đồ chuyển màn hình – Người gặp sự cố (A2, mobile 390 px)\nST: simple transition · DS: dependent screen · DC: dependent child · IC: independent child
+
+rectangle "A-02 Đăng ký\n/register" as A02
+rectangle "A-01 Đăng nhập\n/login" as A01
+rectangle "S01 Trang chính\n/" as S01
+rectangle "S02 Tạo yêu cầu\n/requests/new (bước 1)" as S02
+rectangle "S03 Chọn đơn vị cứu hộ\n/requests/new (bước 2)" as S03
+rectangle "S04 Theo dõi yêu cầu\n/requests/:id (polling 5 s)" as S04
+rectangle "S05 Cẩm nang tự xử lý\n/guide" as S05
+rectangle "A-03 Tài khoản\n/account" as A03
+rectangle "Hộp thoại đánh giá\ncủa công ty" as D1 <<child>>
+rectangle "Hộp thoại xác nhận hủy\n+ lý do nhanh" as D2 <<child>>
+rectangle "Khung chat theo đơn\n(polling 3 s)" as CH <<child>>
+rectangle "Khối đánh giá\n(khi Hoàn tất)" as RV <<child>>
+
+A02 --> S01 : ST: đăng ký xong (tự đăng nhập)
+A01 --> A02 : ST: Đăng ký
+A01 --> S01 : ST: đăng nhập USER
+S01 --> S02 : ST: Gọi cứu hộ ngay
+S01 --> S04 : DS: chọn đơn (requestId)
+S01 --> S05 : ST: Cẩm nang
+S01 --> A03 : ST: Tài khoản
+S02 --> S03 : DS: Phân tích & Tìm cứu hộ\n(vị trí, mô tả, kết quả AI)
+S03 --> S02 : ST: Sửa thông tin sự cố
+S03 ..> D1 : DC: chạm số sao
+S03 --> S04 : DS: Gửi yêu cầu (requestId)
+S04 ..> D2 : DC: Hủy yêu cầu (khi Pending)
+S04 ..> CH : IC: trao đổi với công ty
+S04 ..> RV : khi trạng thái Hoàn tất
+S04 --> S05 : ST: xem cẩm nang khi chờ
+S04 --> S02 : ST: Tìm đơn vị khác (Bị từ chối)
+S05 --> S02 : ST: Gọi cứu hộ ngay
+@enduml

@@ -1,0 +1,39 @@
+@startuml arch-tong-the
+!include _style.iuml
+!pragma layout smetana
+skinparam NodeBackgroundColor white
+skinparam NodeBorderColor black
+skinparam ComponentBackgroundColor #FFFFCC
+skinparam ComponentBorderColor black
+skinparam DatabaseBackgroundColor #FFFFCC
+skinparam DatabaseBorderColor black
+skinparam CloudBackgroundColor white
+skinparam CloudBorderColor black
+
+node "Trình duyệt (Client)" as client {
+  component "Ứng dụng React 19 + Vite\n(trang của từng module,\nUI Kit src/shared/ui)" as spa
+}
+node "Máy chủ ứng dụng Node.js ≥ 22.18 (Server)" as server {
+  component "Express 5 – src/server.ts\n(JWT, errorHandler, multer)" as api
+  component "Module nghiệp vụ\nauth · rescue-request\ncompany-management\nmatching-ai · feedback-chat" as modules
+  component "src/shared\nState · Strategy · db · http" as shared
+  database "SQLite (node:sqlite)\ndata/app.db – 12 bảng" as db
+}
+node "S1 – Dịch vụ AI (Python)" as s1 {
+  component "serve.py (http.server)\nTF-IDF + Logistic Regression" as ai
+}
+cloud "S2 – Dịch vụ bản đồ ngoài" as s2 {
+  component "OSRM Table API\n(quãng đường, thời gian lái)" as osrm
+  component "Nominatim\n(tra địa chỉ)" as nomi
+  component "OpenStreetMap tiles" as tiles
+}
+
+spa --> api : REST /api (JSON, JWT)
+spa --> tiles : tải ô bản đồ (Leaflet)
+api --> modules
+modules --> shared
+shared --> db : SQL
+modules --> ai : HTTP POST /classify\n(timeout 5 s)
+modules --> osrm : HTTP (timeout 3 s)
+modules --> nomi : HTTP (≤ 1 yêu cầu/giây)
+@enduml

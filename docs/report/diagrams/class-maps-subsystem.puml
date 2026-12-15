@@ -1,0 +1,53 @@
+@startuml class-maps-subsystem
+!include _style.iuml
+!pragma layout smetana
+skinparam ClassAttributeIconSize 0
+
+interface IMapsSubsystem <<subsystem S2>> {
+  +routeMany(origins: GeoPoint[], destination: GeoPoint): Promise<(Route | null)[]>
+}
+class OsrmMapsSubsystem {
+  +baseUrl: string
+  +timeoutMs: number = 3000
+  +routeMany(origins, destination)
+}
+class Route <<value object>> {
+  +distanceKm: number
+  +durationMinutes: number
+}
+interface IEtaEstimator <<Strategy>> {
+  +estimate(from: GeoPoint, to: GeoPoint): Promise<Estimate>
+  +estimateMany(from: GeoPoint[], to: GeoPoint): Promise<Estimate[]>
+}
+class MapsEtaEstimator {
+  -maps: IMapsSubsystem
+  -fallback: IEtaEstimator
+  +dispatchMinutes: number = 10
+  +trafficFactor: number = 1.5
+  +estimateMany(from, to)
+}
+class AverageSpeedEtaEstimator {
+  +speedKmh: number = 30
+  +detourFactor: number = 1.3
+  +dispatchMinutes: number = 10
+  +estimateMany(from, to)
+}
+class MatchingController <<control>> {
+  +GET /matching/companies
+  +findCandidates(db, incident, serviceTypeCode, radiusKm, eta)
+}
+class RescueRequestController <<control>> {
+  +POST /rescue-requests
+}
+class "OSRM (S2)" as OSRM <<actor ngoài>>
+
+IMapsSubsystem <|.. OsrmMapsSubsystem
+OsrmMapsSubsystem ..> OSRM : GET /table/v1/driving
+OsrmMapsSubsystem ..> Route
+IEtaEstimator <|.. MapsEtaEstimator
+IEtaEstimator <|.. AverageSpeedEtaEstimator
+MapsEtaEstimator o--> IMapsSubsystem
+MapsEtaEstimator o--> IEtaEstimator : fallback
+MatchingController --> IEtaEstimator : getEtaEstimator()
+RescueRequestController --> IEtaEstimator : tính lại distanceKm
+@enduml

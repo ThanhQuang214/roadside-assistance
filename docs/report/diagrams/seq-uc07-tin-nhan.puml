@@ -1,0 +1,61 @@
+@startuml seq-uc07-tin-nhan
+!include _seq.iuml
+mainframe **sd** Trao đổi tin nhắn theo đơn cứu hộ
+
+actor "Người gặp sự cố (A2)" as A2
+boundary "ChatPanel (S04)" as VU
+control "ChatController" as C
+entity "RescueRequest" as R
+entity "Message" as M
+boundary "ChatPanel (C-02)" as VC
+actor "Công ty cứu hộ (A3)" as A3
+
+A2 -> VU : openRequestDetail(requestId)
+activate VU
+loop Định kỳ 3 giây khi đơn còn hoạt động
+  VU -> C : getMessages(requestId, afterId)
+  activate C
+  C -> R : checkParticipant(requestId, userId)
+  R --> C : rescueRequest
+  C -> M : markRead(requestId, userId)
+  C -> M : getAfter(requestId, afterId)
+  M --> C : messageList
+  C --> VU : messageList
+  deactivate C
+end
+VU --> A2 : displayMessages()
+
+A2 -> VU : sendMessage(content)
+alt 3.1. Nội dung rỗng hoặc quá 1000 ký tự
+  VU --> A2 : showFieldError(content) – không gửi
+else Nội dung hợp lệ
+  VU -> C : sendMessage(requestId, userId, content)
+  activate C
+  C -> R : getStatus(requestId)
+  R --> C : status
+  alt 4.1. Đơn đã kết thúc (Completed / Cancelled / Rejected)
+    C --> VU : error CONFLICT
+    VU --> A2 : showError() – chỉ xem lại lịch sử
+  else Đơn còn hoạt động
+    C -> M : create(requestId, senderId, content)
+    M --> C : message
+    C --> VU : message
+    VU -> C : getMessages(requestId, afterId)
+    C --> VU : messageList (gồm tin vừa gửi)
+    VU --> A2 : displayMessages()
+  end
+  deactivate C
+end
+opt 5.1. Lỗi mạng khi gửi
+  VU --> A2 : showError() – giữ nguyên nội dung để gửi lại
+end
+deactivate VU
+
+VC -> C : getMessages(requestId, afterId) (lượt polling kế tiếp)
+activate VC
+C --> VC : messageList (tin mới của A2)
+VC --> A3 : displayMessages()
+A3 -> VC : sendMessage(content)
+note right of VC : Công ty trả lời theo luồng tương tự bước gửi của A2.
+deactivate VC
+@enduml
