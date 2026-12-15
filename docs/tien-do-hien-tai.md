@@ -2,7 +2,7 @@
 
 **Đề tài:** Hệ thống hỗ trợ sự cố xe trên đường · **Môn học:** Thiết kế và Xây dựng Phần mềm (IT4490) · **Nhóm:** 4 thành viên M1–M4.
 
-**Mốc đối chiếu:** nhánh `main`, commit `f0aeb65`, chứa `7522811` (Tuần 3), `6de5316` (dữ liệu demo) và `f1df317` (địa chỉ, quy tắc đánh giá). Đây là ảnh chụp tại thời điểm rà soát; kiểm tra lại Git và chạy kiểm thử trước khi báo cáo. Tài liệu này phục vụ chuẩn bị báo cáo lần đầu cho giảng viên, không phải bằng chứng rằng mọi tính năng đã được nghiệm thu thực tế.
+**Mốc đối chiếu:** nhánh `main`, commit `e878eeb` (mã nguồn giống `f0aeb65`), chứa `7522811` (Tuần 3), `6de5316` (dữ liệu demo) và `f1df317` (địa chỉ, quy tắc đánh giá). Tuần 4 làm trên nhánh `Tuan-4` tách từ mốc này. Đây là ảnh chụp tại thời điểm rà soát; kiểm tra lại Git và chạy kiểm thử trước khi báo cáo. Tài liệu này phục vụ chuẩn bị báo cáo lần đầu cho giảng viên, không phải bằng chứng rằng mọi tính năng đã được nghiệm thu thực tế.
 
 Theo [kế hoạch](../kehoach.md), báo cáo lần 1 ban đầu dự kiến sau giai đoạn thiết kế khung và trước khi code. Hiện mã nguồn đã tiến tới Tuần 3, vì vậy cần nói rõ đây là **báo cáo lần đầu được chuẩn bị tại mốc sau Tuần 3**, không diễn đạt như báo cáo đúng thời điểm kết thúc giai đoạn 0.
 
@@ -45,12 +45,24 @@ Theo [metrics.md](../ai-service/metrics.md), phép đánh giá Logistic Regressi
 
 ## 5. Bằng chứng kiểm thử và các điểm chưa xác nhận
 
-- Lần kiểm tra trước các thay đổi địa chỉ/đánh giá: `npm test` đạt 35/35, `npm run test:ui` đạt 18/18 và `npm run typecheck` đạt. Đây là **kết quả lịch sử**, không coi là kết quả mới nhất của commit hiện tại.
-- Sau sửa quy tắc xóa đánh giá: bộ test API liên quan đạt 5/5 và typecheck đạt. Sau thêm tra địa chỉ: test API tra địa chỉ đạt 1/1, bộ test UI luồng liên quan đạt 6/6 và typecheck đạt; các test tra địa chỉ dùng dịch vụ giả lập.
-- Chưa xác nhận trong lượt rà soát này: chạy lại toàn bộ test/build trên commit hiện tại, AI Python thật, tra địa chỉ với dịch vụ thật và E2E thủ công đầy đủ. Không ghi chúng là đã pass trong slide khi chưa có kết quả mới.
+- Chạy lại toàn bộ trên commit `e878eeb` (15/12/2026): `npm run typecheck` đạt; `npm test` đạt 37/37; `npm run test:ui` đạt 20/20 (4 file); `npm run build` đạt; `python ai-service/test_serve.py` đạt 3/3. Test tra địa chỉ và `/ai/classify` phía Node dùng dịch vụ giả lập.
+- Chưa xác nhận: tra địa chỉ với Nominatim thật và E2E thủ công đầy đủ ba vai trò trên bản chạy. Không ghi chúng là đã pass trong slide khi chưa có kết quả mới.
 - Còn lỗi đã nhận diện: AI lỗi có thể giữ dịch vụ lựa chọn từ lượt phân tích trước; phản hồi chat chồng nhau có thể làm tin hiển thị sai thứ tự. Các đánh giá đã xóa trước khi có cơ chế lưu dấu không thể khôi phục lịch sử chỉ từ dữ liệu hiện tại.
 
-## 6. Nguồn cho người chuẩn bị slide
+## 6. Tuần 4: tình trạng báo cáo và khoảng trống so với đề bài
+
+File báo cáo `.docx` (thư mục gốc BTL, sửa lần cuối 24/11; bản sao trước Tuần 4 ở `backup/`) chưa theo kịp mã nguồn:
+
+| Chương | Đã có | Còn thiếu |
+|---|---|---|
+| 1. Khảo sát, Use Case | Đủ | — |
+| 2. Phân tích | BCE + sequence UC03, UC05; BCE UC08–UC10 | Sequence UC08–UC10; mục UC06/UC07 trống; Analysis Class Diagram (2.2) |
+| 3. Thiết kế | 3.2 quy chuẩn UI, sơ đồ chuyển màn hình, wireframe S01–S04 | 3.1 kiến trúc/package; 3.3 Maps/AI Subsystem; 3.4 ERD, State, Strategy, Overall Design Class Diagram; ảnh màn hình thật và bảng đặc tả cho mọi màn hình |
+| 4. Xây dựng, AI, kiểm thử | Tiêu đề | 4.1 công nghệ; 4.2 dữ liệu, mô hình, kết quả AI; 4.3 bảng test case; 4.4 kết quả và hướng phát triển |
+
+Khoảng trống so với [đề bài](topic.pdf): Admin chưa quản lý (khóa/mở) tài khoản người dùng; "tư vấn từ cộng đồng" mới là cẩm nang tĩnh; thống kê chưa có "tỷ lệ phản hồi"; chưa làm phần bonus (trợ lý LLM, ước lượng chi phí, phân loại qua ảnh).
+
+## 7. Nguồn cho người chuẩn bị slide
 
 - Đề tài: [topic.pdf](topic.pdf); phân công và mốc: [kehoach.md](../kehoach.md); hướng trình bày: [kế hoạch slide](review-slide-bao-cao-lan-1.md).
 - Kiến trúc, State/Strategy: [M1 Tuần 1](design/M1-tuan1-kien-truc.md); Maps/ghép nối: [M1 Tuần 2](design/M1-tuan2-ghep-noi-maps.md); AI: [M1 Tuần 3](design/M1-tuan3-ai-phan-loai.md).
