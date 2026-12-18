@@ -1,4 +1,4 @@
-import { test, after } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -68,13 +68,17 @@ test('findCandidates: chỉ Approved + gói isActive đúng loại + trong min(b
   const names = async (radius: number) => (await findCandidates(db, incident, 'TIRE', radius, fallback)).map((c) => c.serviceName).sort();
   assert.deepEqual(await names(20), ['Vá lốp A', 'Vá lốp B']);
   assert.deepEqual(await names(3), ['Vá lốp A']);
+  db.exec('UPDATE users SET is_locked = 1 WHERE id = 2');
+  assert.deepEqual(await names(20), ['Vá lốp B']);
+  db.exec('UPDATE users SET is_locked = 0 WHERE id = 2');
   const [a] = await findCandidates(db, incident, 'BATTERY', 20, fallback);
   assert.deepEqual(a, { companyId: 1, companyName: 'Gần, điểm thấp', serviceId: 2, serviceName: 'Ắc quy A', price: 200000,
     distanceKm: 1, etaMinutes: 13, rating: 3, ratingCount: 4 }); // ceil(10 + 1.0007 km / 30 km/h × 60)
 });
 
+before(() => seed());
+
 test('GET /matching/companies: xếp hạng theo strategy, validation, chỉ USER', async () => {
-  seed();
   const app = express();
   app.use(express.json());
   app.use('/api', matchingAiRouter);
@@ -94,6 +98,9 @@ test('GET /matching/companies: xếp hạng theo strategy, validation, chỉ USE
   assert.equal((await get('lat=50&lng=105&serviceTypeCode=TIRE')).body.error.details.field, 'lat');
   assert.equal((await get('lat=21&lng=105.8&serviceTypeCode=XXX')).body.error.details.field, 'serviceTypeCode');
   assert.equal((await get(`${q}&strategy=random`)).body.error.details.field, 'strategy');
+  assert.equal((await get(`${q}&strategy=constructor`)).status, 400);
+  assert.equal((await get(q, signToken(999, 'USER'))).status, 401);
+  assert.equal((await get(q, signToken(2, 'USER'))).status, 401);
   assert.equal((await get(q, signToken(2, 'COMPANY'))).status, 403);
 });
 

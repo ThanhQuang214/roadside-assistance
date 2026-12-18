@@ -36,6 +36,7 @@ export async function findCandidates(db: DatabaseSync, incident: GeoPoint, servi
     SELECT c.id AS companyId, c.name AS companyName, c.station_lat AS lat, c.station_lng AS lng, c.service_radius_km AS serviceRadiusKm,
            c.rating_avg AS rating, c.rating_count AS ratingCount, s.id AS serviceId, s.name AS serviceName, s.base_price AS price
     FROM rescue_companies c
+    JOIN users owner ON owner.id = c.user_id AND owner.is_locked = 0
     JOIN rescue_services s ON s.company_id = c.id AND s.is_active = 1
     JOIN service_types t ON t.id = s.service_type_id
     WHERE c.approval_status = 'Approved' AND t.code = ?`).all(serviceTypeCode) as any[];
@@ -57,7 +58,9 @@ matchingAiRouter.get('/matching/companies', ...requireRole('USER'), async (req, 
   }
   const radius = Number(radiusKm);
   if (!(radius > 0 && radius <= 200)) throw new HttpError(400, 'VALIDATION_ERROR', 'Bán kính tìm kiếm phải từ 1 đến 200 km.', { field: 'radiusKm' });
-  if (!(strategy in MATCHING_STRATEGIES)) throw new HttpError(400, 'VALIDATION_ERROR', 'Cách sắp xếp không hợp lệ.', { field: 'strategy' });
+  if (typeof strategy !== 'string' || !Object.hasOwn(MATCHING_STRATEGIES, strategy)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Cách sắp xếp không hợp lệ.', { field: 'strategy' });
+  }
 
   const candidates = await findCandidates(db, { lat: Number(lat), lng: Number(lng) }, serviceTypeCode, radius);
   const matcher = new CompanyMatcher(MATCHING_STRATEGIES[strategy as MatchingStrategyName]);

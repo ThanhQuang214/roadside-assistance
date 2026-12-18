@@ -31,12 +31,18 @@ export const requireAuth: RequestHandler = (req, res, next) => {
     throw new HttpError(401, 'UNAUTHENTICATED', 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
   }
   const userId = Number(payload.sub);
-  // Token cũ vẫn hợp lệ về chữ ký nên phải kiểm tra khóa ở mỗi request; 401 để client xóa token và về trang đăng nhập.
-  const row = getDb().prepare('SELECT is_locked AS locked FROM users WHERE id = ?').get(userId) as { locked: number } | undefined;
-  if (row?.locked) throw new HttpError(401, 'ACCOUNT_LOCKED', LOCKED_MESSAGE);
+  requireActiveAccount(userId, payload.role);
   res.locals.auth = { userId, role: payload.role } satisfies AuthPayload;
   next();
 };
+
+export function requireActiveAccount(userId: number, role: Role) {
+  const row = getDb().prepare('SELECT role, is_locked FROM users WHERE id = ?').get(userId);
+  if (!row || row.role !== role) {
+    throw new HttpError(401, 'UNAUTHENTICATED', 'Phiên đăng nhập không còn hợp lệ, vui lòng đăng nhập lại.');
+  }
+  if (row.is_locked) throw new HttpError(401, 'ACCOUNT_LOCKED', LOCKED_MESSAGE);
+}
 
 /** Chỉ cho các vai trò được liệt kê; sai vai trò → 403 FORBIDDEN. */
 export function requireRole(...roles: Role[]): RequestHandler[] {

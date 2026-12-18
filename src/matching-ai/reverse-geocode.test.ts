@@ -5,9 +5,14 @@ import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { errorHandler } from '../shared/http.ts';
 import { signToken } from '../auth/auth-middleware.ts';
+import { getDb } from '../shared/db.ts';
 import { matchingAiRouter } from './matching.api.ts';
 
 test('Tra cứu địa chỉ kiểm tra quyền, tọa độ và cache kết quả', async () => {
+  process.env.DB_PATH = ':memory:';
+  getDb().exec(`INSERT INTO users (id, email, phone, password_hash, full_name, role) VALUES
+    (1, 'user@test.vn', '0900000001', 'x', 'Khách', 'USER'),
+    (2, 'company@test.vn', '0900000002', 'x', 'Công ty', 'COMPANY')`);
   let requests = 0;
   const provider = createServer((req, res) => {
     requests++;
@@ -25,7 +30,7 @@ test('Tra cứu địa chỉ kiểm tra quyền, tọa độ và cache kết qu�
   after(() => { server.close(); provider.close(); delete process.env.GEOCODING_URL; });
   const base = `http://localhost:${(server.address() as AddressInfo).port}/api/location/address`;
   const get = (query: string, role: 'USER' | 'COMPANY' = 'USER') => fetch(`${base}?${query}`, {
-    headers: { Authorization: `Bearer ${signToken(1, role)}` },
+    headers: { Authorization: `Bearer ${signToken(role === 'USER' ? 1 : 2, role)}` },
   });
   assert.equal((await get('lat=50&lng=105')).status, 400);
   assert.equal((await get('lat=21.0285&lng=105.8542', 'COMPANY')).status, 403);

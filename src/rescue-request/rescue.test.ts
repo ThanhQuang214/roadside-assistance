@@ -8,6 +8,7 @@ import { signToken } from '../auth/auth-middleware.ts';
 import type { Role } from '../auth/auth-validation.ts';
 import { rescueRouter } from './rescue-request.api.ts';
 import { dispatchRouter } from './rescue-dispatch.api.ts';
+import { getEtaEstimator } from '../matching-ai/maps-subsystem.ts';
 
 process.env.DB_PATH = ':memory:';
 process.env.MAPS_PROVIDER = 'offline';
@@ -82,6 +83,32 @@ test('UC03 tạo đơn: server tính lại khoảng cách/giá, lưu phân loạ
   getDb().prepare('UPDATE rescue_services SET is_active = 0 WHERE id = ?').run(c.serviceId);
   assert.equal(await field({}), 'serviceId', 'gói ngừng cung cấp');
   assert.equal((await call('POST', '', c.token, body(c))).status, 403, 'chỉ USER tạo đơn');
+});
+
+test('UC03: kiểm tra lại công ty và giá khi chờ bản đồ, tránh lưu đơn không còn hợp lệ', async (t) => {
+  const user = makeUser('USER');
+  const company = makeCompany();
+  const db = getDb();
+  const setLock = db.prepare('UPDATE users SET is_locked = ? WHERE id = ?');
+  const create = () => call('POST', '', user.token, body(company));
+  setLock.run(1, company.id);
+  assert.equal((await create()).body.error.details.field, 'serviceId');
+  setLock.run(0, company.id);
+
+  const estimate = t.mock.method(getEtaEstimator(), 'estimate', async () => {
+    setLock.run(1, company.id);
+    return { distanceKm: 1, etaMinutes: 10 };
+  });
+  assert.equal((await create()).status, 400);
+  setLock.run(0, company.id);
+  estimate.mock.mockImplementation(async () => {
+    db.prepare('UPDATE rescue_services SET base_price = 210000 WHERE id = ?').run(company.serviceId);
+    return { distanceKm: 1, etaMinutes: 10 };
+  });
+  assert.equal((await create()).status, 409);
+  assert.equal(db.prepare('SELECT id FROM rescue_requests WHERE company_id = ?').get(company.companyId), undefined);
+  estimate.mock.restore();
+  assert.equal((await create()).body.request.estimatedPrice, 210000);
 });
 
 test('E2E UC03 → UC09: nhận (ETA) → bắt đầu → cập nhật ETA → hoàn tất + thanh toán; người dùng thấy cùng dữ liệu', async () => {
