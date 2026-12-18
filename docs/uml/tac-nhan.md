@@ -2,7 +2,7 @@
 
 Mốc mã nguồn `d49139a`. Giữ mã UC01–UC12 của Hình 1 tuần 4 và bổ sung UC13 cho A4, UC14 cho A2 và UC15 cho A2, A3 sau [rà soát mục tiêu](ra-soat-use-case.md). Mã quy tắc có dấu gạch ngang để phân biệt với mã ca sử dụng.
 
-**Đã chốt cho dự án, quy tắc UC-01.** Đối tượng của Use Case tổng quan là ứng dụng web hỗ trợ sự cố xe trên đường, gồm React và Node.js cùng dữ liệu SQLite do ứng dụng quản lý. Giữ S1 và S2 là hai actor hỗ trợ bên ngoài biên này. Quyết định này áp dụng cho mô hình hóa, không thay đổi kiến trúc. Cấu trúc A0–A4 đã chốt tại mục 4. [Hình làm việc](tong-quan-use-case.puml) nối thêm S2 với UC14 do tra tuyến và ước tính ETA. Đây là lựa chọn trình bày để duyệt cùng các liên kết S2 ngoài UC03.
+**Đã chốt cho dự án, quy tắc UC-01.** Đối tượng của Use Case tổng quan là ứng dụng web hỗ trợ sự cố xe trên đường, gồm React và Node.js cùng dữ liệu SQLite do ứng dụng quản lý. Giữ S1 và S2 là hai actor hỗ trợ bên ngoài biên này. Quyết định này áp dụng cho mô hình hóa, không thay đổi kiến trúc. Cấu trúc A0–A4 đã chốt tại mục 4. [R01](exports/R01-tong-quan.png) nối S2 với UC03 và UC14. Xem [hai kịch bản tính tuyến](use-case.md#7-tìm-dịch-vụ-và-gửi-yêu-cầu).
 
 ## 1. Cách xác định actor
 
@@ -33,7 +33,7 @@ Bài 02 bản ưu tiên (UC+ trong [danh mục nguồn](quy-tac.md)) tr. 3, slid
 
 ## 3. Định vị, địa chỉ và bản đồ
 
-**Đã chốt.** Trên hình tổng quan dùng một actor **S2 – Dịch vụ bản đồ và định vị**, hỗ trợ UC03. Trong đặc tả, phân biệt bên cấp vị trí, bên cung cấp bản đồ nền, bên tra địa chỉ và bên tính tuyến. Trong thiết kế, chỉ rõ thành phần gọi và nguồn thực tế theo bảng sau. Mỗi kịch bản chỉ cần thể hiện những nguồn có tham gia.
+**Đã chốt.** Trên hình tổng quan dùng một actor **S2 – Dịch vụ bản đồ và định vị**, hỗ trợ UC03 và UC14. Trong đặc tả, phân biệt bên cấp vị trí, bên cung cấp bản đồ nền, bên tra địa chỉ và bên tính tuyến. Trong thiết kế, chỉ rõ thành phần gọi và nguồn thực tế theo bảng sau. Mỗi kịch bản chỉ cần thể hiện những nguồn có tham gia.
 
 | Bên cung cấp | Dữ liệu trao đổi và UC | Khi kiểm tra |
 |---|---|---|

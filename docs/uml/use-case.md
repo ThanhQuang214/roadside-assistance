@@ -108,3 +108,23 @@ Trên R01, ô UC04 chỉ hiện mã và tên. Giữ mũi tên UC05 `«extend»` 
 **Phân biệt với UC09.** A2 từ chối giá cũng làm đơn chuyển Cancelled với lý do “Không đồng ý giá”. Đây là nhánh 4b của [đặc tả UC09](uc09.md). Cùng kết quả với hủy chủ động chưa đủ để thêm một đường `«extend»` nữa.
 
 Đối chiếu [theo dõi và hủy](../../src/rescue-request/TrackRequestPage.tsx), [quyền hủy theo trạng thái](../../src/shared/state/rescue-request-state.ts) và [ca thử UC05, UC09](../../src/rescue-request/rescue.test.ts). Kiểm tra chiều mũi tên hướng về UC04, điểm mở rộng thuộc UC04 và liên kết A2 với cả hai UC.
+
+## 7. Tìm dịch vụ và gửi yêu cầu
+
+Đọc [R04 · UC14](exports/R04-UC14.png) trước [R03 · UC03](exports/R03-UC03.png) theo thứ tự thao tác của A2. Khách có thể xem các lựa chọn rồi dừng. Chỉ khi khách chọn một cặp công ty và gói, xác nhận gửi và hệ thống ghi thành công thì mới có mã đơn. Hai hình dùng chung [biểu mẫu S02–S03](../../src/rescue-request/CreateRequestPage.tsx).
+
+**Trước khi tìm.** UC03 tiếp nhận vị trí và mô tả sự cố. S1 phân loại mô tả để ứng dụng gợi ý loại dịch vụ. Nếu S1 lỗi hoặc kết quả chưa có gợi ý, A2 tự chọn loại. Khi tìm lại từ đơn đã hủy hoặc bị từ chối của mình, A2 có thể dùng lại thông tin sự cố. R04 bắt đầu khi đã có vị trí và loại dịch vụ. R03 chỉ mô tả lượt gửi, không gọi lại S1. Xem [phân biệt nguồn AI, định vị và tính tuyến](tac-nhan.md).
+
+| Điểm trên hình | Điều kiện và kết quả cần đối chiếu |
+|---|---|
+| R04 · `findOffers`, `filterByRadius` | Mỗi ứng viên là một cặp công ty và gói. Công ty đã duyệt, tài khoản mở, gói đang bật và đúng loại. Khoảng cách đường chim bay từ trạm đến sự cố phải nằm trong cả bán kính phục vụ và bán kính tìm kiếm. |
+| R04 · `opt` và `rank` | Khi có ứng viên, ước tính quãng đường và thời gian đến (ETA) trước khi xếp hạng. Nếu không có, bỏ qua tra tuyến, xếp hạng danh sách rỗng và báo không có đơn vị phù hợp. A2 có thể tăng bán kính tìm kiếm. Hệ thống không tự chọn công ty. |
+| R03 · `check(choice, site)` | Máy chủ nhận mã công ty, mã gói và dữ liệu sự cố. Xác định A2 từ phiên. Kiểm tra gói thuộc công ty, còn khả dụng và vị trí nằm trong vùng phục vụ. Bán kính tìm kiếm chỉ dùng ở R04. Nếu sai, bỏ qua cả khung ngoài. |
+| R03 · `recheck(offer, site)` | Sau khi chờ tính tuyến, máy chủ kiểm tra lại tài khoản A2 và điều kiện cung cấp dịch vụ trong giao dịch ghi. Đối chiếu tọa độ trạm, giá và loại dịch vụ với lần đọc đầu của máy chủ trong cùng lượt gửi. Nếu gói mất hiệu lực hoặc dữ liệu trên thay đổi, bỏ qua khung tạo đơn. |
+| R03 · kết quả | Lỗi về gói ở một trong hai lần kiểm tra khiến giao diện bỏ lựa chọn, giữ dữ liệu sự cố và tải lại danh sách. Khi thành công, hệ thống lưu đơn Pending cùng phân loại, trả mã đơn và mở S04. Giá lưu lúc này là ước tính. Giá thanh toán chỉ chốt khi A2 duyệt báo giá ở [UC09](uc09.md). |
+
+**Giới hạn hình.** S2 trong hai hình là nguồn tính tuyến OSRM khi có kết nối. Dữ liệu tuyến gồm quãng đường và thời gian lái. Ứng dụng tính ETA cho R04 và chỉ lấy quãng đường khi tạo đơn ở R03. Xem [ước tính dự phòng](../../src/matching-ai/maps-subsystem.ts) khi thiếu tuyến hoặc chạy ngoại tuyến. R03 giả định tài khoản hợp lệ và dữ liệu biểu mẫu đúng. Hai lần kiểm tra khi gửi không đảm bảo giá niêm yết giữ nguyên từ lúc hiển thị danh sách.
+
+**Đối chiếu R09.** `RescueRequestForm` giao tiếp với A2, `MapsBoundary` giao tiếp với S2. `MatchingController` điều phối [tìm và lọc](../../src/matching-ai/matching.api.ts). Hai lời gọi nội bộ biểu diễn lọc và xếp hạng ở mức phân tích. R19 đi sâu vào [CompanyMatcher và các chiến lược](../../src/shared/strategy/matching-strategy.ts). `RescueService` cung cấp thông tin gói cùng công ty liên kết (`RescueCompany`). [Tạo đơn](../../src/rescue-request/rescue-request.api.ts) dùng chung `RescueRequestController` và `RescueRequest` với [R05](uc09.md#các-lớp-cần-đối-chiếu-khi-dựng-r09). Xét thêm `IncidentClassification` khi mô tả dữ liệu đi cùng đơn.
+
+Kiểm tra các nhánh bằng [tìm ứng viên](../../src/matching-ai/matching.test.ts), [xếp hạng và danh sách rỗng](../../src/shared/strategy/matching-strategy.test.ts), [gói thay đổi khi chờ bản đồ](../../src/rescue-request/rescue.test.ts) và [giao diện](../../src/rescue-request/ui-flow.ui.test.tsx).
