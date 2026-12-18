@@ -59,6 +59,34 @@ const request: RescueRequest = {
 beforeEach(() => { mocks.apiFetch.mockReset(); });
 
 describe('ghép nối UI tuần 2', () => {
+  it('UC03: bỏ gợi ý và công ty cũ khi phân tích lại bị lỗi', async () => {
+    const classify = vi.fn()
+      .mockResolvedValueOnce({ incidentType: 'FLAT_TIRE', urgency: 'MEDIUM', suggestedServiceTypeCode: 'TIRE' })
+      .mockRejectedValueOnce(new Error('AI không khả dụng'));
+    mocks.apiFetch.mockImplementation(async (path: string) => {
+      if (path === '/ai/classify') return classify();
+      if (path === '/catalog/service-types') return { items: [{ id: 2, code: 'TIRE', name: 'Vá lốp' }] };
+      if (path.startsWith('/matching/')) return { items: [{
+        companyId: 1, serviceId: 2, companyName: 'Trạm A', serviceName: 'Vá lốp', price: 150000, rating: null,
+      }] };
+      return { items: [] };
+    });
+    const user = userEvent.setup();
+    render(<MemoryRouter><CreateRequestPage /></MemoryRouter>);
+    await user.click(screen.getByText('Chọn vị trí GPS'));
+    await user.type(screen.getByLabelText('Mô tả sự cố'), 'Xe máy bị thủng lốp');
+    await user.click(screen.getByText('Phân tích & Tìm cứu hộ'));
+    await user.click(await screen.findByRole('radio', { name: /Trạm A/ }));
+    await user.click(screen.getByText(/Sửa thông tin sự cố/));
+    await user.clear(screen.getByLabelText('Mô tả sự cố'));
+    await user.type(screen.getByLabelText('Mô tả sự cố'), 'Xe máy đã hết xăng');
+    await user.click(screen.getByText('Phân tích & Tìm cứu hộ'));
+    expect(await screen.findByText(/Chưa phân tích tự động/)).toBeTruthy();
+    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('');
+    expect(screen.queryByText('Trạm A')).toBeNull();
+    expect((screen.getByText('Gửi yêu cầu cứu hộ') as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('địa chỉ tự điền theo vị trí, giữ nội dung tự nhập khi đổi vị trí', async () => {
     mocks.apiFetch.mockImplementation((path: string) => {
       if (path.startsWith('/catalog/')) return Promise.resolve({ items: [] });

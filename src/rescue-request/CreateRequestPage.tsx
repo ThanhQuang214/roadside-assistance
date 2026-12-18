@@ -39,9 +39,9 @@ export default function CreateRequestPage() {
   const [candidates, setCandidates] = useState<CompanyCandidate[] | null>(null);
   const [selected, setSelected] = useState<CompanyCandidate | null>(null);
   const [pickError, setPickError] = useState('');
+  const [refreshCount, setRefreshCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [reviewsOf, setReviewsOf] = useState<CompanyCandidate | null>(null);
-  const matchingRequest = useRef(0);
 
   async function loadCatalogs() {
     setCatalogLoading(true);
@@ -91,16 +91,17 @@ export default function CreateRequestPage() {
 
   // UC03 bước 5 / 5.1 / 5.2: đổi dịch vụ, cách sắp xếp hoặc bán kính → tải lại danh sách gợi ý.
   useEffect(() => {
-    if (step !== 'pick' || !serviceTypeCode || !pos) return;
-    const requestId = ++matchingRequest.current;
     setCandidates(null);
     setSelected(null);
     setPickError('');
+    if (step !== 'pick' || !serviceTypeCode || !pos) return;
+    let cancelled = false;
     const q = new URLSearchParams({ lat: String(pos.lat), lng: String(pos.lng), serviceTypeCode, radiusKm: String(radiusKm), strategy });
     apiFetch(`/matching/companies?${q}`).then(
-      (d) => { if (requestId === matchingRequest.current) setCandidates(d.items); },
-      (e) => { if (requestId === matchingRequest.current) setPickError(e.message); });
-  }, [step, serviceTypeCode, strategy, radiusKm, pos]);
+      (d) => { if (!cancelled) setCandidates(d.items); },
+      (e) => { if (!cancelled) setPickError(e.message); });
+    return () => { cancelled = true; };
+  }, [step, serviceTypeCode, strategy, radiusKm, pos, refreshCount]);
 
   const draft = () => ({ ...values, lat: pos?.lat, lng: pos?.lng, photoUrl: values.photoUrl || undefined, address: values.address || undefined });
 
@@ -134,6 +135,7 @@ export default function CreateRequestPage() {
       setServiceTypeCode(ai.suggestedServiceTypeCode ?? '');
     } catch {
       setClassification(null);
+      setServiceTypeCode('');
     } finally {
       setAnalyzing(false);
     }
@@ -142,7 +144,7 @@ export default function CreateRequestPage() {
 
   // UC03 bước 6–7: tạo đơn Pending → S04. Lỗi mạng/máy chủ: giữ dữ liệu, cho gửi lại (7.1).
   async function submit() {
-    if (!selected) return setPickError('Vui lòng chọn một công ty cứu hộ.');
+    if (!serviceTypeCode || !selected) return setPickError('Vui lòng chọn một công ty cứu hộ.');
     setSubmitting(true);
     setPickError('');
     const manualType = INCIDENT_TYPES.find((t) => SUGGESTED_SERVICE_TYPE[t] === serviceTypeCode) ?? 'OTHER';
@@ -157,7 +159,11 @@ export default function CreateRequestPage() {
       navigate(`/requests/${request.id}`, { replace: true, state: { created: true } });
     } catch (e) {
       const { field, message } = e as ApiError;
-      if (field && FORM_FIELDS.includes(field)) {
+      if (field === 'serviceId') {
+        setSelected(null);
+        setErr({ field, message });
+        setRefreshCount((count) => count + 1);
+      } else if (field && FORM_FIELDS.includes(field)) {
         setErr({ field, message });
         setStep('form');
       } else {
@@ -199,7 +205,7 @@ export default function CreateRequestPage() {
             {err?.field === 'vehicleTypeCode' && <p className="text-body-sm text-danger">{err.message}</p>}
           </fieldset>
 
-          <TextAreaField label="Mô tả sự cố" placeholder="VD: Xe máy thủng lốp sau, không đi tiếp được" maxLength={500}
+          <TextAreaField label="Mô tả sự cố" placeholder="VD: Xe máy thủng lốp sau, không đi tiếp được" maxLength={500} readOnly={analyzing}
             hint={`${descLen}/500 ký tự (tối thiểu 10)`} {...bind('description')} />
           <Field label="Số điện thoại liên hệ" type="tel" inputMode="tel" {...bind('contactPhone')} />
 
@@ -252,6 +258,7 @@ export default function CreateRequestPage() {
         ))}
       </div>
 
+      {err?.field === 'serviceId' && !selected && <Alert>{err.message}</Alert>}
       {pickError && <Alert>{pickError}</Alert>}
       {!serviceTypeCode && <p className="text-center text-text-sub">Chọn loại dịch vụ để xem đơn vị cứu hộ phù hợp.</p>}
       {serviceTypeCode && !candidates && !pickError && <p className="text-center text-text-sub">Đang tìm đơn vị cứu hộ gần bạn…</p>}
