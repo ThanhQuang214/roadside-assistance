@@ -17,19 +17,25 @@ export function ChatPanel({ requestId, otherName, canSend }: { requestId: number
   const [loadError, setLoadError] = useState('');
   const [sending, setSending] = useState(false);
   const lastId = useRef(0);
+  const latestLoad = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
 
   // Chỉ lấy tin mới hơn tin cuối đã có; lượt polling chồng nhau thì bỏ tin trùng id.
   async function load() {
+    const loadId = ++latestLoad.current;
     try {
       const items: Message[] = (await apiFetch(`/rescue-requests/${requestId}/messages?afterId=${lastId.current}`)).items;
       if (items.length) {
-        lastId.current = Math.max(lastId.current, items[items.length - 1].id);
-        setMessages((prev) => [...prev, ...items.filter((m) => !prev.some((p) => p.id === m.id))]);
+        for (const item of items) lastId.current = Math.max(lastId.current, item.id);
+        setMessages((prev) => {
+          const byId = new Map(prev.map((message) => [message.id, message]));
+          for (const item of items) byId.set(item.id, item);
+          return [...byId.values()].sort((a, b) => a.id - b.id);
+        });
       }
-      setLoadError('');
+      if (loadId === latestLoad.current) setLoadError('');
     } catch (e) {
-      setLoadError((e as Error).message);
+      if (loadId === latestLoad.current) setLoadError((e as Error).message);
     }
   }
   // Đơn đã kết thúc không nhận thêm tin → tải một lần, không polling.
@@ -47,7 +53,7 @@ export function ChatPanel({ requestId, otherName, canSend }: { requestId: number
     setSending(true);
     try {
       await apiFetch(`/rescue-requests/${requestId}/messages`, { method: 'POST', body: JSON.stringify({ content: text }) });
-      setText('');
+      setText((draft) => draft === text ? '' : draft);
       setSendError('');
       await load();
     } catch (e) {

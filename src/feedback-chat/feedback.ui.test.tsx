@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -76,6 +76,27 @@ describe('Tuần 3 – đánh giá, chat, quản trị', () => {
     render(<ChatPanel requestId={12} otherName="Cứu hộ Hà Nội" canSend={false} />);
     expect(screen.getByText('Đơn cứu hộ đã kết thúc, chỉ xem lại được tin nhắn.')).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Tin nhắn' })).toBeNull();
+  });
+
+  it('UC07: gộp tin theo ID khi lượt tải trước trả về muộn, giữ bản nháp đang gõ', async () => {
+    let finishLoad!: (value: unknown) => void;
+    let finishSend!: () => void;
+    mocks.apiFetch
+      .mockImplementationOnce(() => new Promise((resolve) => { finishLoad = resolve; }))
+      .mockImplementationOnce(() => new Promise<void>((resolve) => { finishSend = resolve; }))
+      .mockResolvedValueOnce({ items: [msg(2, 1, 'Tin mới')] });
+    const user = userEvent.setup();
+    render(<ChatPanel requestId={12} otherName="Công ty" canSend />);
+    const input = screen.getByRole('textbox', { name: 'Tin nhắn' }) as HTMLInputElement;
+    await user.type(input, 'Tin mới');
+    await user.click(screen.getByRole('button', { name: 'Gửi' }));
+    await user.clear(input);
+    await user.type(input, 'Bản nháp');
+    await act(async () => finishSend());
+    await act(async () => finishLoad({ items: [msg(1, 2, 'Tin trước'), msg(2, 1, 'Tin mới')] }));
+    expect(input.value).toBe('Bản nháp');
+    const messages = screen.getByRole('log').querySelectorAll('p');
+    expect(Array.from(messages, (node) => node.textContent)).toEqual(['Tin trước', 'Tin mới']);
   });
 
   it('UC12: trang thống kê hiện số liệu chính và bảng phân bố', async () => {
