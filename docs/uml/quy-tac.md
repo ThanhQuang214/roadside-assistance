@@ -14,11 +14,12 @@
 | UC+ | 02-RequirementModelingWithUC-new.pdf | Actor và biên tr. 3–4, mục tiêu tr. 6–8, quan hệ tr. 9–15, đặc tả tr. 16–22, Activity tr. 21, rà soát tr. 26 |
 | UC | 02-RequirementModelingWithUC.pdf | Bản so sánh, quan hệ tr. 6–9, đặc tả tr. 9–15 |
 | AD | 03.1-Architectural Design.pdf | BCE tr. 3–7, tương tác tr. 8–10, hợp nhất lớp và rà soát tr. 11–12 |
+| AP | 03.2-Architectural Patterns-edited.pdf | Góc nhìn tr. 8–9, khách–chủ tr. 14, giao diện và máy chủ tr. 22–23, bốn loại hình tr. 32–36 (slide 33–37) |
 | DE | 04-Identify Design Elements.pdf | Ánh xạ phân tích sang thiết kế tr. 2, package tr. 3–4, interface tr. 5 |
 | IF | 05-Interface Design.pdf | Chuyển màn hình tr. 4–5, đặc tả tr. 6, subsystem tr. 7–16 |
 | CD | 06-Class Design.pdf | Quan hệ tr. 9–15, trạng thái tr. 16–18, rà lớp tr. 22 |
 | DM | 07-Data Modeling.pdf | Các mức mô hình tr. 2–3, ánh xạ và E-R tr. 6–11 |
-| Bổ trợ | 01.1, 01.2, 03.2, 08, 09, 10, 11, 12 | Quy trình, Git, mẫu kiến trúc, test, lập trình, module, coupling/cohesion, nguyên lý thiết kế. Tra sâu khi có câu hỏi tương ứng. |
+| Bổ trợ | 01.1, 01.2, 08, 09, 10, 11, 12 | Quy trình, Git, mẫu kiến trúc, test, lập trình, module, coupling/cohesion, nguyên lý thiết kế. Tra sâu khi có câu hỏi tương ứng. |
 
 ### Hai phiên bản bài 02
 
@@ -58,6 +59,7 @@ UC-01 xác định biên và cấu trúc actor, UC-02 xác định cách tách m
 | SEQ-02 · nhánh | AD tr. 10 s. 37–39, tr. 12 s. 45, IBM, W3-03/04 | Liệt kê các đường đi, kể cả khi bỏ qua toàn bộ `opt`. Dùng `alt` cho các lựa chọn loại trừ hoặc tách kịch bản. Kiểm tra cả thông điệp sau khung để tránh tiếp tục xử lý đơn đã bị từ chối. | [R06b](exports/R06b-UC09.png) tách khỏi luồng chính. [R07](exports/R07-UC15.png) luôn cần A3 xác nhận đủ tiền dù bỏ qua lượt báo của A2. Khi đối chiếu Communication, chọn cùng kịch bản. |
 | [SEQ-03 · trả về](#seq-03-thông-điệp-trả-về) | AD tr. 8 s. 32, tr. 12 s. 45, IF tr. 13–14 s. 50–54, quy ước dự án | Mặc định vẽ phản hồi nét đứt cho từng lời gọi đồng bộ giữa các đường sống. Ghép từng cặp đúng chiều, đúng lần gọi và đúng nhánh. Có thể để trống nhãn trung gian. | Có thể lược phản hồi của lời gọi nội bộ. Với thông điệp bất đồng bộ, theo đúng tương tác thực tế. |
 | [CLS-01 · quan hệ](#cls-01-hợp-nhất-lớp-phân-tích) | AD tr. 11 s. 41–43, CD tr. 12 s. 45, tr. 15 s. 57, tr. 22, W3-05 | Mỗi liên kết tương tác cần được giải thích ở mô hình lớp. Xét quan hệ lâu dài hay sử dụng tạm thời khi thiết kế. Nhiều lời gọi có thể dùng chung một liên kết. | Không tự gán bội số, hình thoi hoặc một association cho mỗi message. Kiểm tra vòng đời và quyền sở hữu. |
+| [ARCH-01 · thành phần](#arch-01-sơ-đồ-thành-phần) | AP tr. 8–9, 14, 22–23, 32–36 | Xác định góc nhìn, ranh giới và bên sử dụng từng dịch vụ. Đối chiếu tên, loại phần tử, chiều phụ thuộc và nguồn thực tế. | R10 mô tả phụ thuộc giữa các thành phần. Khi cần chỉ rõ tiến trình chạy trên máy nào, xét sơ đồ triển khai. |
 | ACT-01 · quy trình | UC+ tr. 21 s. 84–87 | Đặt hành động vào làn của bên thực hiện. Kiểm tra điều kiện trên từng nhánh và lần theo tới đích. Trên [R02](exports/R02-quy-trinh-cuu-ho.png), hai thứ tự xác nhận cùng đi qua bước công ty xác nhận đủ tiền. | Dùng nút hợp nhất (merge) cho các nhánh loại trừ. Dùng fork/join khi có luồng đồng thời cần tách và đồng bộ. Chờ cả khách và công ty cùng bấm sẽ làm sai UC15. |
 | STM-01 · trạng thái | CD tr. 16–18 s. 61–70, [vòng đời đơn](../../src/shared/state/rescue-request-state.ts) | Theo dõi một đối tượng. Kiểm tra điểm đầu từng vùng, trạng thái nguồn, sự kiện và đích. Thêm điều kiện trong ngoặc vuông hoặc hành động sau dấu `/` khi cần. Trên [R20](exports/R20-vong-doi-don.png), hai bước chờ cùng thuộc Pending. | Khi khách báo đã trả, chỉ trạng thái thanh toán đổi trên [R21](exports/R21-UC15.png). Đơn vẫn chờ thanh toán. Chỉ công ty xác nhận đã nhận đủ mới đưa đơn sang Hoàn tất. |
 
@@ -82,3 +84,12 @@ UC-01 xác định biên và cấu trúc actor, UC-02 xác định cách tách m
 2. Với mỗi cặp đối tượng trao đổi trực tiếp, xác định lớp nhận trách nhiệm và quan hệ giải thích tương tác. Gộp lời gọi lặp, hai chiều và phản hồi giữa cùng hai lớp khi cùng quan hệ. Tác nhân ngoài biên dừng ở lớp biên. Lời gọi nội bộ không tự sinh liên kết mới.
 3. Rà ngược từng đường trên hình. Với liên kết chưa có trên trình tự đã chọn, chỉ ra bước ở đặc tả hoặc quan hệ nghiệp vụ làm căn cứ. Ví dụ, phân loại sự cố diễn ra trước lượt gửi ở R03. Kiểm tra riêng điều kiện để một quan hệ tồn tại và số lượng đối tượng được phép tham gia.
 4. Mở lại mô hình và xem ảnh ở cỡ chèn. Phân biệt ba vai trò bằng ký hiệu hoặc stereotype, kể cả khi in đơn sắc. Nếu ẩn ngăn thao tác để giữ hình gọn, chỉ rõ nơi tra trách nhiệm. Rà đường cắt chữ, nhãn và các liên kết trùng hoặc đi qua lớp khác.
+
+## ARCH-01 Sơ đồ thành phần
+
+**Dự thảo áp dụng cho [R10](tac-nhan.md#8-r10-và-biên-ứng-dụng-web).** AP s. 14 minh họa mẫu khách–chủ. AP s. 33–37 phân biệt gói, phân hệ, thành phần và triển khai. Chọn hình theo câu hỏi người đọc cần trả lời. Ví dụ, để chỉ ra bên nào dùng dịch vụ tính tuyến, chỉ cần thấy thành phần gọi và thành phần cung cấp.
+
+1. Xác định biên trước khi vẽ. Đối chiếu từng thành phần với trách nhiệm, nơi sử dụng và bằng chứng trong mã. Phân biệt quyền sở hữu sản phẩm với vị trí trong biên. Không suy ra số máy từ số thành phần.
+2. Dùng một kiểu ký hiệu nhất quán. AP s. 36 minh họa hai ô có tai ở cạnh trái và đường ghi `«communication»`. [Astah](https://astah.net/wp-content/uploads/2024/09/ReferenceManual-astah-UML_professional.pdf#page=210) có ô Component với biểu tượng ở góc. [IBM minh họa các cách biểu diễn thành phần](https://developer.ibm.com/articles/the-component-diagram/). R10 giữ ký hiệu mặc định của Astah.
+3. Chọn đúng quan hệ trước khi chọn nét vẽ. Với [Dependency](https://www.ibm.com/docs/en/rsas/7.5.0?topic=diagrams-dependency-relationships), dùng nét đứt và đầu mũi tên mở từ bên sử dụng (client) tới bên cung cấp (supplier). R10 thể hiện sự phụ thuộc. Để diễn tả thứ tự gọi và phản hồi, xem sơ đồ trình tự.
+4. Lưu và mở lại đúng loại **Component Diagram**. Đối chiếu `getClient()`, `getSupplier()` của từng Dependency với đầu mũi tên trên PNG. Không suy chiều phụ thuộc chỉ từ thứ tự các điểm vẽ. Với Astah UML 11, có thể tạo khung bằng **Diagram → Component Diagram** rồi kiểm tra mô hình sau khi thêm các phần tử. Kiểm tra cả tên, vùng chứa và khả năng đọc khi thu nhỏ.

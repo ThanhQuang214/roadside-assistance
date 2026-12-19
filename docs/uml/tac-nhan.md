@@ -84,3 +84,17 @@ Mỗi hàng là một tình huống để đọc sơ đồ. Điều kiện chung
 ## 7. Bằng chứng kiểm thử
 
 Tại mốc trên, 17 ca Node đạt trong [auth.test.ts](../../src/auth/auth.test.ts), [matching.test.ts](../../src/matching-ai/matching.test.ts), [rescue.test.ts](../../src/rescue-request/rescue.test.ts) và [reverse-geocode.test.ts](../../src/matching-ai/reverse-geocode.test.ts). Dùng SQLite trong RAM và dịch vụ giả lập cục bộ. Thêm 7 ca [giao diện](../../src/rescue-request/ui-flow.ui.test.tsx) đạt với jsdom, API và bản đồ giả lập. Các ca này kiểm tra hành vi và quyền, không quyết định cách chọn biên UML. Chưa kiểm tra lại trình duyệt thật, AI Python thật hoặc dịch vụ bản đồ công khai ở lượt này.
+
+## 8. R10 và biên ứng dụng web
+
+[R10](exports/R10-kien-truc-tong-the.png) là sơ đồ thành phần của kiến trúc khách–chủ ở mốc `e7f9da3`. Gói **Ứng dụng web cứu hộ** gom ba thành phần trong biên đã chọn ở R01. Mũi tên nét đứt hướng từ bên sử dụng tới bên cung cấp. Một phụ thuộc vẫn chỉ có một mũi tên khi lời gọi có dữ liệu trả về. Xem [quy ước kiến trúc](quy-tac.md#arch-01-sơ-đồ-thành-phần).
+
+| Bên sử dụng | Thành phần cung cấp | Căn cứ |
+|---|---|---|
+| React | API Node.js và Express | [Giao diện](../../src/auth/session.tsx) gửi yêu cầu HTTP qua `/api`. [Vite](../../vite.config.ts) chuyển tiếp trong môi trường phát triển. [Express](../../src/server.ts) phân tuyến tới các mô-đun nghiệp vụ. |
+| React | Định vị trình duyệt, bản đồ nền OpenStreetMap | [Mã bản đồ](../../src/shared/ui/map.tsx) xin tọa độ qua Geolocation API và tải ô ảnh nền qua Leaflet. Hai khả năng này hoạt động độc lập. |
+| Node.js | SQLite | [Máy chủ mở SQLite](../../src/shared/db.ts) qua `node:sqlite`. Đây là bộ máy lưu trữ nhúng trong tiến trình Node.js. [Tệp tải lên](../../src/auth/auth.api.ts) lưu riêng trên đĩa. |
+| Node.js | Phân loại sự cố S1 | [Ứng dụng](../../src/matching-ai/ai-subsystem.ts) gọi `POST /classify` của [dịch vụ Python](../../ai-service/serve.py) do nhóm xây dựng. [Node.js](../../src/matching-ai/matching.api.ts) ánh xạ loại sự cố sang gợi ý dịch vụ. S1 ở ngoài biên web và có thể chạy trên cùng máy. |
+| Node.js | Nominatim, OSRM | [Tra địa chỉ](../../src/matching-ai/reverse-geocode.ts) và [tính tuyến](../../src/matching-ai/maps-subsystem.ts) là hai việc riêng. OSRM cung cấp quãng đường và thời gian lái. Ứng dụng tính ETA. |
+
+**Phạm vi hình.** S2 trên R01 tổng hợp bốn nguồn ở [mục 3](#3-định-vị-địa-chỉ-và-bản-đồ). R10 thể hiện mỗi nguồn ở đúng bên gọi. Một lần tìm có thể bỏ qua tính tuyến khi danh sách rỗng. Một phụ thuộc kiến trúc không bắt buộc mọi lượt xử lý đều gọi dịch vụ đó. Xem R11 cho tổ chức gói, R15–R16 cho giao diện phân hệ và R22 cho dữ liệu. [Bản kiến trúc cũ](../report/diagrams/arch-tong-the.puml) có thông tin phiên bản và số bảng theo mốc cũ, tránh dùng để suy ra cấu hình hiện tại.
