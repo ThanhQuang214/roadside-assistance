@@ -128,3 +128,34 @@ Trên R01, ô UC04 chỉ hiện mã và tên. Giữ mũi tên UC05 `«extend»` 
 **Đối chiếu R09.** `RescueRequestForm` giao tiếp với A2, `MapsBoundary` giao tiếp với S2. `MatchingController` điều phối [tìm và lọc](../../src/matching-ai/matching.api.ts). Hai lời gọi nội bộ biểu diễn lọc và xếp hạng ở mức phân tích. R19 đi sâu vào [CompanyMatcher và các chiến lược](../../src/shared/strategy/matching-strategy.ts). `RescueService` cung cấp thông tin gói cùng công ty liên kết (`RescueCompany`). [Tạo đơn](../../src/rescue-request/rescue-request.api.ts) dùng chung `RescueRequestController` và `RescueRequest` với [R05](uc09.md#các-lớp-cần-đối-chiếu-khi-dựng-r09). Xét thêm `IncidentClassification` khi mô tả dữ liệu đi cùng đơn.
 
 Kiểm tra các nhánh bằng [tìm ứng viên](../../src/matching-ai/matching.test.ts), [xếp hạng và danh sách rỗng](../../src/shared/strategy/matching-strategy.test.ts), [gói thay đổi khi chờ bản đồ](../../src/rescue-request/rescue.test.ts) và [giao diện](../../src/rescue-request/ui-flow.ui.test.tsx).
+
+## 8. R08 và quyền đánh giá
+
+[R08 · UC06](exports/R08-UC06.png) bắt đầu khi chủ đơn A2 gửi đánh giá hợp lệ trên S04. [Màn hình chi tiết](../../src/rescue-request/TrackRequestPage.tsx) đã tải đơn ở UC04 và chỉ mở [ReviewForm](../../src/feedback-chat/reviews.tsx) khi đơn Completed và chưa đánh giá. Bỏ qua bước này vẫn giữ Completed. A2 chọn 1–5 sao, có thể kèm nhận xét tối đa 500 ký tự. Biểu mẫu chặn dữ liệu sai trước khi gửi.
+
+| Khi máy chủ nhận yêu cầu | Kết quả |
+|---|---|
+| Đúng chủ đơn, đã hoàn tất, chưa đánh giá | Lưu đánh giá và tính lại điểm trung bình, số lượt đánh giá đang hiển thị của công ty trong cùng giao dịch. S04 báo thành công và tải lại đơn. |
+| Đơn chưa hoàn tất, kể cả khi khách đã báo trả tiền | `canReview()` trả về sai. Bỏ qua khung `opt`, trả lỗi, giữ nguyên điểm. |
+| Đã gửi trước đó, kể cả khi quản trị viên đã ẩn hoặc xóa nội dung | Thông tin đơn có `reviewed = true`. Bỏ qua khung `opt`, từ chối gửi lại. Xóa nội dung vẫn giữ dấu đã đánh giá theo mã đơn. |
+
+[Máy chủ](../../src/feedback-chat/review.api.ts) kiểm tra quyền trên đơn theo phiên. Người khác không đọc được đơn để thực hiện tiếp. Phân biệt [điều kiện về trạng thái](../../src/shared/state/rescue-request-state.ts) với [dấu đã đánh giá](../../src/rescue-request/rescue-store.ts). Xem [xử lý khi kiểm duyệt](../../src/company-management/admin.api.ts) và [ca xóa rồi gửi lại](../../src/feedback-chat/feedback.test.ts).
+
+## 9. R09 và các lớp phân tích
+
+[R09](exports/R09-lop-phan-tich.png) tổng hợp nghiệp vụ từ tìm dịch vụ đến đánh giá trong R03–R08, gồm cả R06b và bước chuẩn bị UC03. Phạm vi gồm UC03, UC04, UC05, UC06, UC09, UC14 và UC15. Các chức năng quản trị, trò chuyện, đăng nhập và quản lý danh mục nằm ngoài hình này. Mở từng lớp trong [Astah](astah/roadside-assistance.asta) để xem trách nhiệm ở mục **Definition**.
+
+| Trình tự | Boundary | Control | Entity trao đổi trực tiếp với Control |
+|---|---|---|---|
+| R04 · tìm dịch vụ | RescueRequestForm, MapsBoundary | MatchingController | RescueService |
+| R03 · gửi yêu cầu | RescueRequestForm, MapsBoundary | RescueRequestController | RescueService, RescueRequest |
+| R05 · xem và hủy | RescueDetailView | RescueRequestController | RescueRequest |
+| R06, R06b · xử lý và phản hồi giá | RescueDispatchView, RescueDetailView | RescueDispatchController | RescueRequest |
+| R07 · xác nhận thanh toán | RescueDispatchView, RescueDetailView | PaymentController | RescueRequest |
+| R08 · đánh giá | ReviewForm | ReviewController | RescueRequest, Review, RescueCompany |
+
+**Cách đọc 25 liên kết.** Bảy hình trình tự có 18 cặp lớp trao đổi trực tiếp sau khi gộp các lượt lặp. Bước gợi ý trước khi tìm bổ sung một liên kết giữa MatchingController và AIServiceBoundary theo [phân loại qua S1](../../src/matching-ai/matching.api.ts). S1 hỗ trợ UC03. Dùng chung bộ điều khiển không buộc UC14 gọi lại S1.
+
+Sáu liên kết giữa các thực thể mô tả [các quan hệ nghiệp vụ](../contracts/schema.sql). Mỗi gói thuộc một công ty. Đơn gắn với công ty, gói đã chọn và kết quả phân loại sự cố. Mỗi đánh giá gắn với một đơn và công ty thực hiện. Một đơn có tối đa một đánh giá, kể cả khi nội dung đã bị xóa và chỉ còn dấu đã gửi. R09 dùng đường liên kết đơn như ví dụ hợp nhất ở slide 43. Chiều gọi xem trên trình tự, bội số dữ liệu đối chiếu khi dựng R22.
+
+**Từ phân tích sang thiết kế.** Cả R05 và R06 đều đọc đơn. Hai bộ điều khiển dùng chung [thao tác đọc chi tiết](../../src/rescue-request/rescue-store.ts) theo quyền của người xem. R05 phục vụ theo dõi và hủy, R06 phục vụ điều phối và phản hồi báo giá. [RescueDispatchController và PaymentController](uc09.md#các-lớp-cần-đối-chiếu-khi-dựng-r09) có trách nhiệm khác nhau dù cùng một router. Giá ước tính, báo giá của A3, quyết định duyệt của A2 và trạng thái thanh toán thuộc cùng RescueRequest. Bỏ thao tác nhận đơn trực tiếp và lớp PaymentRecord của [hình cũ](../report/diagrams/class-analysis-tong-the.puml). Khi dựng R17–R19, tách phần chuyển trạng thái và chiến lược xếp hạng theo mã triển khai.
