@@ -194,3 +194,23 @@ test('UC07 chat: hai bên của đơn gửi/nhận theo afterId, đánh dấu đ
   assert.equal((await call('POST', path, u.token, { content: 'Cảm ơn' })).body.error.code, 'CONFLICT');
   assert.equal((await call('GET', path, u.token)).body.items.length, 3);
 });
+
+test('UC07 Đã xem: cập nhật mốc qua polling rỗng, giới hạn theo người gửi và đơn', async () => {
+  const user = makeUser('USER');
+  const company = makeCompany();
+  const path = `/rescue-requests/${makeRequest(user.id, company, 'Accepted')}/messages`;
+  const otherPath = `/rescue-requests/${makeRequest(user.id, company, 'Accepted')}/messages`;
+  const sent = (await call('POST', path, user.token, { content: 'Tôi đang đợi' })).body.message;
+  const other = (await call('POST', otherPath, user.token, { content: 'Tin của đơn khác' })).body.message;
+  const poll = `${path}?afterId=${sent.id}`;
+
+  await call('GET', otherPath, company.token);
+  assert.deepEqual((await call('GET', poll, user.token)).body, { items: [], lastReadOutgoingId: null });
+  assert.deepEqual((await call('GET', `${otherPath}?afterId=${other.id}`, user.token)).body,
+    { items: [], lastReadOutgoingId: other.id });
+
+  const viewed = await call('GET', path, company.token);
+  assert.ok(viewed.body.items[0].readAt);
+  assert.equal(viewed.body.lastReadOutgoingId, null);
+  assert.deepEqual((await call('GET', poll, user.token)).body, { items: [], lastReadOutgoingId: sent.id });
+});

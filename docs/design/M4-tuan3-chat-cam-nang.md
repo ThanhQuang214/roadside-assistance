@@ -18,7 +18,7 @@ Sơ đồ viết bằng Mermaid (dán vào <https://mermaid.live> để xuất P
 | [`TrackRequestPage.tsx`](../../src/rescue-request/TrackRequestPage.tsx), [`DispatchPage.tsx`](../../src/rescue-request/DispatchPage.tsx), [`RescueHomePage.tsx`](../../src/rescue-request/RescueHomePage.tsx) | – | Gắn `ChatPanel` (S04, C-02) và lối vào cẩm nang (S01, S04) |
 | [`feedback.test.ts`](../../src/feedback-chat/feedback.test.ts), [`feedback.ui.test.tsx`](../../src/feedback-chat/feedback.ui.test.tsx) | Test | API chat; UI khung chat |
 
-Không dùng WebSocket: đúng Tech Stack (polling), chat polling **3 giây** (nhanh hơn 5 giây của trạng thái đơn vì hội thoại cần phản hồi nhanh), chỉ lấy tin mới (`afterId`) nên mỗi lượt rất nhẹ.
+Chat polling **3 giây**. Mỗi lượt lấy tin mới theo `afterId` và nhận `lastReadOutgoingId` để hiển thị “Đã xem” dưới tin gần nhất của mình mà bên kia đã đọc, kể cả khi không có tin mới.
 
 ---
 
@@ -185,6 +185,6 @@ flowchart LR
 
 ## 6. Việc còn mở
 
-1. Hiện "Đã xem" / số tin chưa đọc (dữ liệu `readAt` đã có, UI chưa dùng) – ví dụ chấm báo trên danh sách đơn C-02.
+1. Hiện số tin chưa đọc hoặc chấm báo trên danh sách đơn C-02.
 2. Gửi ảnh trong chat (dùng lại `POST /uploads`) – chưa có trong contract.
 3. Cập nhật Screen Transition Diagram (PDF) và Figma theo mục 4.3; chụp màn hình S05, AD-02, AD-03 cho chương Thiết kế giao diện (Tuần 4).
