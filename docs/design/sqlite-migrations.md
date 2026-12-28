@@ -19,7 +19,7 @@ Cách tổ chức lấy ý tưởng từ Flyway. Các tệp SQL có số thứ t
 
 ## Trách nhiệm và trình tự
 
-[server.ts](../../src/server.ts) gọi `getDb()` trước `listen()`. [db.ts](../../src/shared/db.ts) mở kết nối và chỉ giữ kết nối dùng chung nếu [migrate()](../../src/shared/migrations.ts) thành công. Seed, lệnh tạo Admin và kiểm thử dùng cùng cơ chế. [schema.sql](../contracts/schema.sql) mô tả cấu trúc nghiệp vụ đích để đối chiếu. Backend chạy các tệp trong [db/migrations](../../db/migrations/).
+[server.ts](../../src/server.ts) gọi `getDb()` trước `listen()`. [db.ts](../../src/shared/db.ts) mở kết nối và chỉ giữ kết nối dùng chung nếu [migrate()](../../src/shared/migrations.ts) thành công. Seed và kiểm thử dùng cùng cơ chế. [schema.sql](../contracts/schema.sql) mô tả cấu trúc nghiệp vụ đích để đối chiếu. Backend chạy các tệp trong [db/migrations](../../db/migrations/).
 
 ```mermaid
 sequenceDiagram

@@ -16,7 +16,7 @@ Sơ đồ viết bằng Mermaid (dán vào <https://mermaid.live> để xuất P
 | [`src/auth/auth-validation.ts`](../../src/auth/auth-validation.ts) | Control (dùng chung FE/BE) | `validateRegister()` – một bộ quy tắc cho cả form và API |
 | [`src/auth/session.tsx`](../../src/auth/session.tsx) | Boundary (client) | `AuthProvider`/`useAuth`, `apiFetch` (tự gắn token, chuẩn hóa lỗi), `<RequireRole>` chặn route theo vai trò |
 | [`src/auth/LoginPage.tsx`](../../src/auth/LoginPage.tsx), [`RegisterPage.tsx`](../../src/auth/RegisterPage.tsx), [`AccountPage.tsx`](../../src/auth/AccountPage.tsx) | Boundary (UI) | Màn hình A-01, A-02, A-03 (ô nhập/nút dùng chung ở [`src/shared/ui/form.tsx`](../../src/shared/ui/form.tsx)) |
-| [`src/auth/create-admin.ts`](../../src/auth/create-admin.ts) | Tiện ích | Tạo tài khoản ADMIN: `npm run create-admin -- <email> <matKhau>` (API không cho đăng ký ADMIN) |
+| [`scripts/seed-demo.ts`](../../scripts/seed-demo.ts) | Tiện ích | `npm run seed:demo` tạo sẵn `admin@roadside.test` cùng các tài khoản khách và công ty. |
 | [`src/auth/auth.test.ts`](../../src/auth/auth.test.ts) | Test | Đăng ký/đăng nhập/me, lỗi 400/401/403/409, công ty chưa duyệt, upload |
 
 ---
@@ -278,7 +278,7 @@ classDiagram
 - **Mật khẩu** băm bcrypt (cost 10), không bao giờ trả `passwordHash`; sai email hay sai mật khẩu đều trả cùng một thông báo để không lộ email nào đã đăng ký.
 - **Một bộ validation** (`validateRegister`) chạy ở cả form và API → thông báo lỗi FE/BE luôn khớp; server vẫn kiểm tra lại (không tin client).
 - **Đăng ký công ty trong 1 transaction** (users + rescue_companies) → không có tài khoản COMPANY thiếu hồ sơ.
-- **Không đăng ký ADMIN qua API**; ADMIN tạo bằng `npm run create-admin`.
+- **Không đăng ký ADMIN qua API**. Tài khoản quản trị dùng chung [mật khẩu demo](../../README.md#dữ-liệu-demo-để-kiểm-thử).
 - **Upload**: đuôi file lấy theo MIME (không theo tên gốc) + `X-Content-Type-Options: nosniff` để không upload được trang HTML chạy cùng origin.
 - **Phân quyền tập trung** trong `auth-middleware.ts`; module khác chỉ cần thêm `...requireRole('USER')` hoặc `...requireApprovedCompany` vào route.
 

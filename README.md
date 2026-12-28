@@ -31,30 +31,39 @@ Cần Node.js ≥ 22.18 (không cần cài DB – SQLite có sẵn trong Node, f
 
 ```bash
 npm install
+npm run seed:demo  # một lần nếu cần dữ liệu mẫu, đã gồm Admin
 npm run dev        # API http://localhost:3000  +  UI http://localhost:5173
 npm test           # unit test (node --test)
 npm run test:system   # 38 ca có ghi dữ liệu, chỉ chạy với DB demo riêng (xem đầu scripts/system-test.ts)
 npm run typecheck
-npm run create-admin -- admin@example.com matkhau123   # tạo tài khoản ADMIN
 ```
 
 ### Dữ liệu demo để kiểm thử
 
-Chạy `npm run seed:demo` để thêm dữ liệu vào `data/app.db` (hoặc cơ sở dữ liệu chỉ định bởi `DB_PATH`). Script chỉ thêm dữ liệu, không xóa hay sửa tài khoản và đơn đã có. Nếu bất kỳ email demo nào đã tồn tại, script dừng và không thêm gì; để có bộ mẫu mới, dùng một `DB_PATH` khác. Chỉ dùng bộ này trên môi trường phát triển vì các tài khoản có mật khẩu công khai **`123123123`**.
+Chạy `npm run seed:demo` một lần trên SQLite mới. [File seed duy nhất](scripts/seed-demo.ts) tạo đủ ba vai trò, bảng giá, phương tiện, 19 đơn mẫu, hội thoại và đánh giá. Tất cả dùng mật khẩu **`123123123`**, chỉ dùng khi phát triển. Nếu có email trùng, cả lần seed được hoàn tác. Các lần cập nhật sau chỉ cần khởi động lại backend.
 
-| Tài khoản | Vai trò / mục đích |
+| Tài khoản | Tình huống có thể thử ngay |
 |---|---|
-| `user@roadside.test` | Người dùng có đơn chờ thanh toán, chưa báo trả |
-| `customer@roadside.test` | Người dùng thứ hai có đơn đã báo trả, chờ công ty xác nhận |
-| `company1@roadside.test` | Công ty đã duyệt, có đơn mẫu để điều phối và chat |
-| `company2@roadside.test` | Công ty đã duyệt thứ hai để so sánh gợi ý |
-| `pending@roadside.test` | Công ty chờ duyệt |
-| `rejected@roadside.test` | Công ty bị từ chối |
-| `admin@roadside.test` | Quản trị: thẩm định, thống kê, kiểm duyệt |
+| `new@roadside.test` | Khách chưa có lịch sử, tạo yêu cầu đầu tiên |
+| `user@roadside.test` | Báo đã trả tiền tiếp xăng, đánh giá đơn hoàn tất, tìm công ty khác từ đơn đã hủy |
+| `customer@roadside.test` | Duyệt hoặc từ chối báo giá xe sàn, xem đơn đã báo trả, tìm công ty khác khi bị rút báo giá |
+| `driver@roadside.test` | Theo dõi đội kích bình đang trên đường, tiếp tục chat |
+| `company1@roadside.test` | Cứu hộ Tràng Tiền có đủ các bước điều phối, gói tạm dừng và xe bảo trì |
+| `company2@roadside.test` | Cứu hộ Tây Hà có lịch sử và đánh giá, hiện không có đơn mở |
+| `company3@roadside.test` | Trạm Bách Khoa chuyên vá lốp, kích bình và tiếp xăng |
+| `pending@roadside.test`, `rejected@roadside.test` | Công ty chờ thẩm định và công ty đã bị từ chối kèm lý do |
+| `locked@roadside.test` | Công ty đã duyệt nhưng bị khóa, Admin có thể mở khóa để đưa gói vá lốp trở lại danh sách |
+| `admin@roadside.test` | Duyệt hồ sơ, kiểm duyệt đánh giá, xem thống kê, thử khóa công ty còn đơn và công ty nhàn rỗi |
 
-Hai công ty đã duyệt có đủ sáu loại dịch vụ gần Hồ Hoàn Kiếm, Hà Nội (21.0285, 105.8542), bán kính 30 km. Chọn vị trí gần đó khi tạo đơn mới; tài khoản user đã có của bạn cũng tìm được các công ty này. Bộ mẫu có đơn ở cả bảy trạng thái, đánh giá hiển thị/đã ẩn, tin nhắn và thanh toán mẫu. Giấy phép là ảnh minh họa, không phải tài liệu thật.
+**Thử ba cách sắp xếp.** Dùng tài khoản `user`, chọn đơn vá lốp đã hủy ở Hồ Hoàn Kiếm rồi bấm “Tìm đơn vị cứu hộ khác”. Hoặc tạo đơn mới tại `21.0285, 105.8542`, chọn “Vá / thay lốp”. Với `MAPS_PROVIDER=offline` và dữ liệu vừa seed, kết quả đứng đầu thay đổi theo tiêu chí. Khi dùng bản đồ trực tuyến, quãng đường và ETA có thể khác.
 
-Để thử toàn bộ luồng, đăng nhập user và tạo đơn chọn công ty demo thứ nhất. Công ty báo giá kèm ETA, khách duyệt rồi công ty bắt đầu. “Đã xử lý xong” đưa đơn sang Chờ thanh toán. Khách có thể báo “Đã trả tiền”. Chỉ khi công ty xác nhận “Đã nhận đủ tiền” thì đơn hoàn tất và khách có thể đánh giá nếu muốn. Dùng hai trình duyệt hoặc cửa sổ riêng để giữ hai phiên. Dịch vụ AI khởi động riêng như hướng dẫn bên dưới.
+| Tiêu chí | Đơn vị đứng đầu | Giá niêm yết | ETA | Điểm |
+|---|---|---:|---:|---:|
+| Gần nhất | Cứu hộ Tràng Tiền | 160.000 đ | 13 phút | 4,0 |
+| Đánh giá cao nhất | Cứu hộ Tây Hà | 130.000 đ | 30 phút | 5,0 |
+| Cân bằng | Trạm Bách Khoa | 95.000 đ | 17 phút | 4,7 |
+
+**Thử báo giá và thanh toán.** Mở hai phiên riêng cho `customer` và `company1`. Đơn xe sàn 8 km có giá gói 550.000 đ cho 5 km đầu, báo giá 610.000 đ vì đi thêm 3 km. Khách duyệt, công ty bắt đầu rồi chọn “Đã xử lý xong”. Khách có thể báo “Đã trả tiền”. Khi công ty xác nhận “Đã nhận đủ tiền”, đơn hoàn tất và khách có thể đánh giá. Để thử nhanh bước thanh toán, dùng đơn tiếp xăng của `user` hoặc đơn mở khóa của `customer`. Mã đơn được in sau khi seed.
 
 **Dịch vụ AI phân loại sự cố (S1, tùy chọn – không chạy thì UI tự chuyển sang chọn dịch vụ thủ công).** Cần Python ≥ 3.10:
 

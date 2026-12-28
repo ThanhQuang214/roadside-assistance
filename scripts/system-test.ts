@@ -64,7 +64,9 @@ const r200 = await call(user, 'GET', `/matching/companies?lat=${HK.lat}&lng=${HK
 tc('TC11', 'Bán kính tìm kiếm 0 / 200 / 201 km (biên)', r0.status === 400 && r201.status === 400 && r200.status === 200, `0→${r0.status}, 200→${r200.status}, 201→${r201.status}`);
 
 // ---------- UC03 tạo đơn ----------
-const pick = items.find((x) => x.companyName.includes('1')) ?? items[0];
+const first = (await call(c1, 'GET', '/auth/me')).json;
+const second = (await call(c2, 'GET', '/auth/me')).json;
+const pick = items.find((x) => x.companyId === first.company.id);
 const body = (desc, extra = {}) => ({ companyId: pick.companyId, serviceId: pick.serviceId, vehicleTypeCode: 'MOTORBIKE', lat: HK.lat, lng: HK.lng,
   address: 'Hồ Hoàn Kiếm', description: desc, contactPhone: '0912345678', classification: cls, ...extra });
 const r9 = await call(user, 'POST', '/rescue-requests', body('123456789'));
@@ -79,7 +81,7 @@ tc('TC14', 'Tạo đơn hợp lệ (server tự tính giá, khoảng cách)', r.
   `${r.status} #${req1?.id} ${req1?.status}, client gửi giá 1/0 km → server lưu giá ${req1?.estimatedPrice} (niêm yết ${pick.price}), ${req1?.distanceKm} km`);
 
 // ---------- UC09 điều phối theo State Pattern ----------
-const owner = pick.companyName.includes('2') ? c2 : c1, other = owner === c1 ? c2 : c1;
+const owner = c1, other = c2;
 r = await call(other, 'GET', `/rescue-requests/${req1.id}`);
 tc('TC15', 'Công ty khác xem đơn không được giao (IDOR)', r.status === 404, err(r));
 const e0 = await call(owner, 'POST', `/rescue-requests/${req1.id}/quote`, { price: pick.price, etaMinutes: 0 });
@@ -201,7 +203,7 @@ tc('TC36', 'Từ chối báo giá làm đơn bị hủy, không thể duyệt l�
 // TC36 → S03: tìm lại từ sự cố cũ, chọn công ty demo thứ hai và gửi đơn mới.
 const { lat, lng, address, description, contactPhone, classification, vehicleType, service } = waiting;
 const options = await call(customer, 'GET', `/matching/companies?lat=${lat}&lng=${lng}&serviceTypeCode=${service.serviceTypeCode}`);
-const choice = options.json.items.find(x => x.companyId !== waiting.company.id);
+const choice = options.json.items.find(x => x.companyId === second.company.id);
 const retry = await call(customer, 'POST', '/rescue-requests', {
   lat, lng, address, description, contactPhone, classification, vehicleTypeCode: vehicleType.code,
   companyId: choice.companyId, serviceId: choice.serviceId,
@@ -215,7 +217,7 @@ tc('TC37', 'Đổi công ty sau khi từ chối giá, giữ đơn cũ và chờ 
   && ['lat', 'lng', 'address', 'description', 'contactPhone'].every(key => fresh[key] === waiting[key]),
   `#${waiting.id} → #${fresh?.id} ${fresh?.status}, giá niêm yết ${fresh?.estimatedPrice}`);
 
-const account = (await call(c2, 'GET', '/auth/me')).json.user;
+const account = second.user;
 const path = `/rescue-requests/${fresh.id}`;
 const offer = { price: choice.price + 10000, etaMinutes: 20 };
 const newQuote = await call(c2, 'POST', path + '/quote', offer);
@@ -227,7 +229,7 @@ tc('TC38', 'Chặn khóa khi chờ duyệt giá, khách vẫn duyệt và công 
   && accept.json?.request?.status === 'Accepted' && start.json?.request?.status === 'InProgress',
   `khóa → ${err(lock)}, duyệt → ${accept.status}, bắt đầu → ${start.json?.request?.status}`);
 
-// Công ty thứ hai chỉ có đơn vừa tạo nên kiểm tra được riêng tác động của UC15 lên UC13.
+// Đơn vừa tạo là đơn mở duy nhất của công ty thứ hai, các đơn lịch sử đều đã kết thúc.
 const lockCompany = () => call(admin, 'PATCH', `/admin/users/${account.id}`, { isLocked: true });
 const finish = await call(c2, 'POST', path + '/complete');
 const beforeReport = await lockCompany();
