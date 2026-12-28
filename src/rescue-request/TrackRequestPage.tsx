@@ -6,7 +6,6 @@ import { apiFetch, type ApiError } from '../auth/session.tsx';
 import { Alert, RescueStatusChip, useToast } from '../shared/ui/feedback.tsx';
 import { Button, CARD, InfoRow, buttonClass } from '../shared/ui/form.tsx';
 import { formatDateTime, formatTime, formatVnd } from '../shared/ui/format.ts';
-import { MarkersMap } from '../shared/ui/map.tsx';
 import { ConfirmDialog } from '../shared/ui/modal.tsx';
 import { usePolling } from '../shared/ui/use-polling.ts';
 import { INCIDENT_LABEL, URGENCY_LABEL } from '../matching-ai/incident-types.ts';
@@ -14,6 +13,7 @@ import { ChatPanel } from '../feedback-chat/ChatPanel.tsx';
 import { ReviewForm } from '../feedback-chat/reviews.tsx';
 import type { RescueRequest } from './rescue-store.ts';
 import { PaymentPanel } from './PaymentPanel.tsx';
+import { RescueTrackingMap } from './RescueTrackingMap.tsx';
 import { ACTIVE_STATUSES } from './rescue-validation.ts';
 
 const CANCEL_REASONS = ['Đã tự khắc phục được', 'Đã tìm được cứu hộ khác', 'Chờ quá lâu', 'Gửi nhầm thông tin'];
@@ -130,10 +130,7 @@ function RequestDetail({ id }: { id: string }) {
         ? <Alert tone="info">Bạn đã đánh giá đơn này. Cảm ơn góp ý của bạn!</Alert>
         : <ReviewForm requestId={req.id} companyName={c.name} onDone={() => { showToast('Đã gửi đánh giá. Cảm ơn bạn!'); load(); }} />)}
 
-      <MarkersMap height={220} markers={[
-        { id: 'incident', lat: req.lat, lng: req.lng, label: 'Vị trí sự cố', tone: 'danger' },
-        { id: 'station', lat: c.stationLat, lng: c.stationLng, label: `Trạm ${c.name}`, tone: 'primary' },
-      ]} />
+      <RescueTrackingMap request={req} />
 
       <section className={CARD} aria-label="Đơn vị cứu hộ">
         <div className="flex items-center justify-between gap-3">

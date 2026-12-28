@@ -118,6 +118,14 @@ export function LocationPicker({ value, onChange, label = 'Vị trí', error, di
 
 export type MapMarker = LatLng & { id: string | number; label: string; tone?: PinTone };
 
+const vehicleIcon = L.divIcon({
+  className: '',
+  html: '<span aria-hidden="true" style="display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--color-success);border:2px solid var(--color-surface);box-shadow:0 1px 4px rgb(0 0 0 / .4);font-size:17px">🚗</span>',
+  iconSize: [32, 32],
+  iconAnchor: [16, 36],
+  popupAnchor: [0, -38],
+});
+
 function FitMarkers({ markers }: { markers: MapMarker[] }) {
   const map = useMap();
   const key = markers.map((m) => `${m.lat},${m.lng}`).join('|');
@@ -129,7 +137,12 @@ function FitMarkers({ markers }: { markers: MapMarker[] }) {
 }
 
 /** Hiển thị điểm (sự cố = danger, công ty = primary…), tự căn khung cho vừa mọi điểm; chạm ghim để xem nhãn. */
-export function MarkersMap({ markers, height = 280 }: { markers: MapMarker[]; height?: number }) {
+export function MarkersMap({ markers, vehicle, height = 280 }: {
+  markers: MapMarker[];
+  /** Ghim xe riêng để thay đổi vị trí mà không căn lại khung theo xe. */
+  vehicle?: LatLng & { label: string };
+  height?: number;
+}) {
   return (
     <div className="overflow-hidden rounded-control border border-border" style={{ height }}>
       <MapContainer center={markers[0] ?? DEFAULT_CENTER} zoom={13} className="h-full w-full">
@@ -140,6 +153,11 @@ export function MarkersMap({ markers, height = 280 }: { markers: MapMarker[]; he
             <Popup>{m.label}</Popup>
           </Marker>
         ))}
+        {vehicle && (
+          <Marker position={vehicle} icon={vehicleIcon} title={vehicle.label} zIndexOffset={1000}>
+            <Popup>{vehicle.label}</Popup>
+          </Marker>
+        )}
       </MapContainer>
     </div>
   );
