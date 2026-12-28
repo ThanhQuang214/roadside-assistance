@@ -11,6 +11,7 @@ import { validateMessage } from './feedback-validation.ts';
 export const chatRouter = Router();
 
 export type Message = { id: number; requestId: number; senderUserId: number; content: string; createdAt: string; readAt: string | null };
+export type MessageList = { items: Message[]; lastReadOutgoingId: number | null };
 
 const MESSAGE_SELECT = `SELECT id, request_id AS requestId, sender_user_id AS senderUserId, content, created_at AS createdAt, read_at AS readAt
   FROM messages`;
@@ -22,9 +23,14 @@ chatRouter.get('/rescue-requests/:id/messages', ...requireRequestViewer, (req, r
   const afterId = Number(req.query.afterId ?? 0);
   if (!Number.isInteger(afterId) || afterId < 0) throw new HttpError(400, 'VALIDATION_ERROR', 'afterId không hợp lệ.', { field: 'afterId' });
   const db = getDb();
+  const userId = getAuth(res).userId;
   db.prepare(`UPDATE messages SET read_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-    WHERE request_id = ? AND sender_user_id <> ? AND read_at IS NULL`).run(id, getAuth(res).userId);
-  res.json({ items: db.prepare(`${MESSAGE_SELECT} WHERE request_id = ? AND id > ? ORDER BY id`).all(id, afterId) });
+    WHERE request_id = ? AND sender_user_id <> ? AND read_at IS NULL`).run(id, userId);
+  const items = db.prepare(`${MESSAGE_SELECT} WHERE request_id = ? AND id > ? ORDER BY id`).all(id, afterId);
+  // Mốc đã đọc độc lập với afterId để thấy cập nhật của tin đã tải trước đó.
+  const lastRead = db.prepare(`SELECT id FROM messages
+    WHERE request_id = ? AND sender_user_id = ? AND read_at IS NOT NULL ORDER BY id DESC LIMIT 1`).get(id, userId);
+  res.json({ items, lastReadOutgoingId: lastRead?.id ?? null });
 });
 
 // Còn được gửi khi chờ thanh toán. Sau khi kết thúc chỉ xem lại lịch sử.

@@ -231,7 +231,7 @@ Stats = {
 |---|---|---|---|
 | POST | `/rescue-requests/:id/review` | USER (chủ đơn) | `{ stars, comment? }` → `201 { review }`; đơn chưa Completed → `409 INVALID_STATE_TRANSITION` (State Pattern `canReview`); đã đánh giá → `409 CONFLICT`; cập nhật `ratingAvg`, `ratingCount` của công ty trong cùng transaction |
 | GET | `/companies/:id/reviews` | đăng nhập | `{ items: Review[] }` mới nhất trước (ẩn `isHidden`, trừ ADMIN); công ty không tồn tại → 404 |
-| GET | `/rescue-requests/:id/messages` | chủ đơn / công ty được giao | query `afterId?` (số nguyên ≥ 0, polling 3 giây) → `{ items: Message[] }` có `id > afterId`, tăng dần; đồng thời gán `readAt` cho tin của bên kia |
+| GET | `/rescue-requests/:id/messages` | chủ đơn / công ty được giao | query `afterId?` (số nguyên ≥ 0, polling 3 giây) → `{ items: Message[], lastReadOutgoingId: number \| null }`. `items` có `id > afterId`, tăng dần. Đồng thời gán `readAt` cho tin của bên kia. `lastReadOutgoingId` là ID lớn nhất trong các tin của người đang gọi đã được bên kia đọc trong đơn này, kể cả khi `items` rỗng. |
 | POST | `/rescue-requests/:id/messages` | chủ đơn / công ty được giao | `{ content }` → `201 { message }`; đơn đã kết thúc (Completed/Cancelled/Rejected) → `409 CONFLICT` (vẫn xem lại được) |
 
 ```ts

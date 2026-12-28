@@ -78,13 +78,35 @@ describe('Tuần 3 – đánh giá, chat, quản trị', () => {
     expect(screen.queryByRole('textbox', { name: 'Tin nhắn' })).toBeNull();
   });
 
+  it('UC07: hiện Đã xem dưới đúng tin đã đọc khi polling không trả tin mới', async () => {
+    vi.useFakeTimers();
+    mocks.apiFetch
+      .mockResolvedValueOnce({ items: [msg(1, 1, 'Tôi đứng cạnh cây xăng'), msg(2, 1, 'Tôi mặc áo xanh')], lastReadOutgoingId: null })
+      .mockResolvedValueOnce({ items: [], lastReadOutgoingId: 1 })
+      .mockResolvedValueOnce({ items: [], lastReadOutgoingId: 2 });
+    const chat = render(<ChatPanel requestId={12} otherName="Công ty" canSend />);
+    try {
+      await act(async () => {});
+      expect(screen.queryByText('Đã xem')).toBeNull();
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+      expect(mocks.apiFetch).toHaveBeenLastCalledWith('/rescue-requests/12/messages?afterId=2');
+      expect(within(screen.getByText('Tôi đứng cạnh cây xăng').parentElement!).getByText('Đã xem')).toBeTruthy();
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+      expect(within(screen.getByText('Tôi mặc áo xanh').parentElement!).getByText('Đã xem')).toBeTruthy();
+      expect(screen.getAllByText('Đã xem')).toHaveLength(1);
+    } finally {
+      chat.unmount();
+      vi.useRealTimers();
+    }
+  });
+
   it('UC07: gộp tin theo ID khi lượt tải trước trả về muộn, giữ bản nháp đang gõ', async () => {
     let finishLoad!: (value: unknown) => void;
     let finishSend!: () => void;
     mocks.apiFetch
       .mockImplementationOnce(() => new Promise((resolve) => { finishLoad = resolve; }))
       .mockImplementationOnce(() => new Promise<void>((resolve) => { finishSend = resolve; }))
-      .mockResolvedValueOnce({ items: [msg(2, 1, 'Tin mới')] });
+      .mockResolvedValueOnce({ items: [msg(2, 1, 'Tin mới')], lastReadOutgoingId: 2 });
     const user = userEvent.setup();
     render(<ChatPanel requestId={12} otherName="Công ty" canSend />);
     const input = screen.getByRole('textbox', { name: 'Tin nhắn' }) as HTMLInputElement;
@@ -93,10 +115,11 @@ describe('Tuần 3 – đánh giá, chat, quản trị', () => {
     await user.clear(input);
     await user.type(input, 'Bản nháp');
     await act(async () => finishSend());
-    await act(async () => finishLoad({ items: [msg(1, 2, 'Tin trước'), msg(2, 1, 'Tin mới')] }));
+    await act(async () => finishLoad({ items: [msg(1, 2, 'Tin trước'), msg(2, 1, 'Tin mới')], lastReadOutgoingId: null }));
     expect(input.value).toBe('Bản nháp');
     const messages = screen.getByRole('log').querySelectorAll('p');
     expect(Array.from(messages, (node) => node.textContent)).toEqual(['Tin trước', 'Tin mới']);
+    expect(within(screen.getByText('Tin mới').parentElement!).getByText('Đã xem')).toBeTruthy();
   });
 
   it('UC12: trang thống kê hiện số liệu chính và bảng phân bố', async () => {

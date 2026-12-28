@@ -6,12 +6,13 @@ import { Alert } from '../shared/ui/feedback.tsx';
 import { Button, CARD, Field } from '../shared/ui/form.tsx';
 import { formatTime } from '../shared/ui/format.ts';
 import { usePolling } from '../shared/ui/use-polling.ts';
-import type { Message } from './chat.api.ts';
+import type { Message, MessageList } from './chat.api.ts';
 import { MAX_MESSAGE, validateMessage } from './feedback-validation.ts';
 
 export function ChatPanel({ requestId, otherName, canSend }: { requestId: number; otherName: string; canSend: boolean }) {
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
+  const [lastReadOutgoingId, setLastReadOutgoingId] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [sendError, setSendError] = useState('');
   const [loadError, setLoadError] = useState('');
@@ -24,7 +25,9 @@ export function ChatPanel({ requestId, otherName, canSend }: { requestId: number
   async function load() {
     const loadId = ++latestLoad.current;
     try {
-      const items: Message[] = (await apiFetch(`/rescue-requests/${requestId}/messages?afterId=${lastId.current}`)).items;
+      const { items, lastReadOutgoingId: readId } = await apiFetch<MessageList>(`/rescue-requests/${requestId}/messages?afterId=${lastId.current}`);
+      // Lượt tải cũ có thể về sau lượt tải mới. Mốc đã xem chỉ tiến lên.
+      if (readId != null) setLastReadOutgoingId((previous) => Math.max(previous ?? 0, readId));
       if (items.length) {
         for (const item of items) lastId.current = Math.max(lastId.current, item.id);
         setMessages((prev) => {
@@ -76,7 +79,10 @@ export function ChatPanel({ requestId, otherName, canSend }: { requestId: number
               <p className={`whitespace-pre-line break-words rounded-card px-3 py-2 text-body-sm ${mine ? 'bg-primary text-surface' : 'border border-border bg-surface'}`}>
                 {m.content}
               </p>
-              <span className="text-caption text-text-sub">{mine ? 'Bạn' : otherName} · {formatTime(m.createdAt)}</span>
+              <span className="text-caption text-text-sub">
+                {mine ? 'Bạn' : otherName} · {formatTime(m.createdAt)}
+                {mine && m.id === lastReadOutgoingId && <span> · <span className="font-medium text-primary">Đã xem</span></span>}
+              </span>
             </div>
           );
         })}
