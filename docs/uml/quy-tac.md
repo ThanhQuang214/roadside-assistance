@@ -60,12 +60,13 @@ UC-01 xác định biên và cấu trúc actor, UC-02 xác định cách tách m
 | [SEQ-03 · trả về](#seq-03-thông-điệp-trả-về) | AD tr. 8 s. 32, tr. 12 s. 45, IF tr. 13–14 s. 50–54, quy ước dự án | Mặc định vẽ phản hồi nét đứt cho từng lời gọi đồng bộ giữa các đường sống. Ghép từng cặp đúng chiều, đúng lần gọi và đúng nhánh. Có thể để trống nhãn trung gian. | Có thể lược phản hồi của lời gọi nội bộ. Với thông điệp bất đồng bộ, theo đúng tương tác thực tế. |
 | [CLS-01 · quan hệ](#cls-01-hợp-nhất-lớp-phân-tích) | AD tr. 11 s. 41–43, CD tr. 12 s. 45, tr. 15 s. 57, tr. 22, W3-05 | Mỗi liên kết tương tác cần được giải thích ở mô hình lớp. Xét quan hệ lâu dài hay sử dụng tạm thời khi thiết kế. Nhiều lời gọi có thể dùng chung một liên kết. | Không tự gán bội số, hình thoi hoặc một association cho mỗi message. Kiểm tra vòng đời và quyền sở hữu. |
 | [CLS-02 · lớp thiết kế](#cls-02-lớp-thiết-kế-và-giao-diện) | CD tr. 12 s. 45, 48, tr. 15 s. 57–59, IF tr. 7 s. 27–28 | Đối chiếu tham chiếu được giữ, lớp cha và giao diện theo mã triển khai. | Kiểm tra từng đầu nối khi các nhánh dùng chung đoạn đường. Phân biệt thao tác kế thừa và ghi đè. |
-| [DM-01 · mô hình quan hệ](#dm-01-mô-hình-quan-hệ-trong-astah-uml) | DM tr. 2–3 s. 5–7, tr. 8–11 s. 29–43, schema và migration | Bảng là thực thể, cột là thuộc tính, khóa ngoại giải thích quan hệ và bội số. Giá, thanh toán và mốc hoàn tất phải nằm trên `rescue_requests` theo schema hiện tại. | Astah UML 11 edition không có ER Model API, nên R22 dùng Class Diagram chỉnh sửa được với nhãn PK/FK. Không gọi đây là native ER Diagram hoặc thêm `payment_records`. |
+| [DM-01 · mô hình quan hệ](#dm-01-mô-hình-quan-hệ-trong-astah-uml) | DM tr. 2–3 s. 5–7, tr. 8–11 s. 29–43, schema và migration | Bảng là thực thể, cột là thuộc tính, khóa ngoại giải thích quan hệ và bội số. Giá, thanh toán và mốc hoàn tất phải nằm trên `rescue_requests` theo schema hiện tại. | Với bản Astah UML 11 đang dùng, R22 dùng Class Diagram chỉnh sửa được với nhãn PK/FK/UQ. Không gọi đây là native ER Diagram hoặc thêm `payment_records`. |
+| [PKG-01 · package theo import](#pkg-01-package-theo-import) | DE tr. 3–4 s. 11–16, mã nguồn `src` | Package là nhóm module, mũi tên đi từ package sử dụng đến package được dùng. Chỉ giữ phụ thuộc có import hoặc hợp đồng thiết kế được dẫn rõ. | Không thêm nhãn dài trên mọi đường nối. Với R11, nhãn được chuyển sang phần mô tả để hình đọc được khi thu nhỏ. `docs/contracts` là artifact, không phải module runtime. |
 | [ARCH-01 · thành phần](#arch-01-sơ-đồ-thành-phần) | AP tr. 8–9, 14, 22–23, 32–36 | Xác định góc nhìn, ranh giới và bên sử dụng từng dịch vụ. Đối chiếu tên, loại phần tử, chiều phụ thuộc và nguồn thực tế. | R10 mô tả phụ thuộc giữa các thành phần. Khi cần chỉ rõ tiến trình chạy trên máy nào, xét sơ đồ triển khai. |
 | ACT-01 · quy trình | UC+ tr. 21 s. 84–87 | Đặt hành động vào làn của bên thực hiện. Kiểm tra điều kiện trên từng nhánh và lần theo tới đích. Trên [R02](exports/R02-quy-trinh-cuu-ho.png), hai thứ tự xác nhận cùng đi qua bước công ty xác nhận đủ tiền. | Dùng nút hợp nhất (merge) cho các nhánh loại trừ. Dùng fork/join khi có luồng đồng thời cần tách và đồng bộ. Chờ cả khách và công ty cùng bấm sẽ làm sai UC15. |
 | STM-01 · trạng thái | CD tr. 16–18 s. 61–70, [vòng đời đơn](../../src/shared/state/rescue-request-state.ts) | Theo dõi một đối tượng. Kiểm tra điểm đầu từng vùng, trạng thái nguồn, sự kiện và đích. Thêm điều kiện trong ngoặc vuông hoặc hành động sau dấu `/` khi cần. Trên [R20](exports/R20-vong-doi-don.png), hai bước chờ cùng thuộc Pending. | Khi khách báo đã trả, chỉ trạng thái thanh toán đổi trên [R21](exports/R21-UC15.png). Đơn vẫn chờ thanh toán. Chỉ công ty xác nhận đã nhận đủ mới đưa đơn sang Hoàn tất. |
 
-**Chưa bao phủ chi tiết** package, subsystem, interface, ERD, bố cục và tiêu chí in. Dùng CD, DE, IF, DM cùng hợp đồng dự án khi đến từng nhóm. Không dùng bảng này làm bộ kiểm định tự động.
+**Chưa bao phủ chi tiết** subsystem, interface, bố cục và tiêu chí in. Dùng CD, DE, IF, DM cùng hợp đồng dự án khi đến từng nhóm. Không dùng bảng này làm bộ kiểm định tự động.
 
 ## SEQ-03 Thông điệp trả về
 
@@ -93,17 +94,26 @@ UC-01 xác định biên và cấu trúc actor, UC-02 xác định cách tách m
 
 1. Xác định lớp giữ tham chiếu và lớp chỉ dùng tham số trong một lời gọi. Với trường được lưu, xét liên kết có hướng và bội số tại đầu được tham chiếu. Với tham số tạm thời, xét phụ thuộc nếu cần thể hiện. Chỉ thêm hình thoi khi giải thích được quan hệ toàn thể và bộ phận. Ở R18 và R19, nhiều đối tượng có thể dùng chung một trạng thái hoặc chiến lược.
 2. Đối chiếu hướng tam giác rỗng với khai báo trong mã. Đường liền đi từ lớp con về lớp cha. Đường đứt đi từ lớp thực thi về giao diện. Ví dụ, PendingState kế thừa BaseState, còn BaseState thực thi RescueState. Ba chiến lược ở R19 cùng thực thi IMatchingStrategy.
-3. Đối chiếu thao tác và kiểu dữ liệu ở mức thiết kế. Nếu lược phần lặp trên hình, ghi rõ phạm vi và giữ chữ ký của thao tác được vẽ trong mô hình. Ở R18 và R19, kiểu tham số được ẩn khi xuất. R19 hiển thị kiểu trả về của rank ở giao diện. Giá trị name ở ba lớp cụ thể giúp đối chiếu với tham số tìm kiếm.
+3. Đối chiếu thao tác và kiểu dữ liệu ở mức thiết kế. Nếu lược phần lặp trên hình, ghi rõ phạm vi và giữ chữ ký của thao tác được vẽ trong mô hình. Ở R18 và R19, kiểu tham số được ẩn khi xuất. R19 ẩn cả kiểu trả về và kiểu thuộc tính. Trong mô hình, rank nhận và trả về CompanyCandidate[]. Giá trị name ở ba lớp cụ thể giúp đối chiếu với tham số tìm kiếm.
 4. Mở lại Astah và kiểm tra loại liên kết, hai đầu, bội số, phương thức và hướng mũi tên trên ảnh. Khi các nhánh chung một đoạn như CD s. 59, kiểm tra từng lớp con vẫn có quan hệ riêng. Thử một luồng hợp lệ và một ngoại lệ để phát hiện gán sai trách nhiệm, chẳng hạn đặt confirmPayment ở CompletedState.
 
 ## DM-01 Mô hình quan hệ trong Astah UML
 
 **Phạm vi áp dụng cho R22.** DM tr. 2–3 s. 5–7 giới thiệu E-R gồm thực thể, quan hệ và thuộc tính. DM tr. 8–11 s. 29–43 ánh xạ lớp bền vững sang bảng, thuộc tính sang cột, liên kết sang khóa ngoại và bội số. Đối chiếu trực tiếp với [schema](../contracts/schema.sql) và [migration](../../db/migrations/V1__initial_schema.sql).
 
-1. Mỗi bảng quan trọng xuất hiện một lần. Ghi `PK` cho khóa chính, `FK` cho khóa ngoại và kiểu dữ liệu khi cần đọc quyết định thiết kế. Giữ các cột giải thích nghiệp vụ gồm giá niêm yết, giá đã duyệt, trạng thái thanh toán, thời điểm hoàn tất, đánh giá và dấu đã xóa.
-2. Đọc bội số từ ràng buộc SQL. `UNIQUE` trên khóa ngoại tạo quan hệ tối đa một ở phía con, còn khóa ngoại thông thường tạo quan hệ nhiều. Trường có thể rỗng phải cho phép `0..1` khi biểu diễn kết quả tùy chọn.
-3. Không tạo bảng hoặc quan hệ không có trong schema. Đặc biệt, không thêm `payment_records` vì phiên bản hiện tại lưu giá và trạng thái thanh toán trực tiếp trên `rescue_requests`.
-4. Astah UML 11 edition không cung cấp ER Model API. R22 vì vậy dùng Class Diagram chỉnh sửa được với nhãn cột `PK` và `FK`, các bảng màu xanh nhạt và bội số ở đầu liên kết. Khi báo cáo gọi là ERD, ghi chú đây là mô hình quan hệ biểu diễn bằng Class Diagram để tránh nhầm với native ER Diagram của Astah Professional.
+1. Tạo riêng hai cơ sở dữ liệu trống từ schema và migration. So sánh tên cột, kiểu, tính bắt buộc, khóa chính, khóa ngoại và các nhóm duy nhất qua `table_info`, `foreign_key_list`, `index_list` và `index_info`. Đối chiếu theo tên sau khi mở lại mô hình. Khi đếm cột, loại thuộc tính do hai đầu Association tạo ra (`getAssociation() != null`).
+2. Từ một dòng con, khóa ngoại bắt buộc trỏ tới đúng một dòng cha. Khóa ngoại cho phép NULL trỏ tới `0..1`. Từ cha sang con, kiểm tra khóa ngoại có phải khóa chính hoặc duy nhất riêng lẻ hay không. UNIQUE theo cặp không làm từng cột duy nhất. Ví dụ, một công ty vẫn có thể có nhiều xe.
+3. Đối chiếu từng khóa ngoại với một liên kết và bội số ở cả hai đầu. Khi có hai liên kết cùng cặp bảng, ghi tên khóa để phân biệt. R22 phân biệt user_id và approved_by, giữ giá và thanh toán trên rescue_requests. Kiểm tra thêm điều kiện CHECK và quy tắc của ứng dụng trước khi diễn giải.
+4. DM slide 41 minh họa sơ đồ E-R. Với bản Astah UML 11 đang dùng, API từ chối tạo mô hình ER. [R22](pham-vi.md#đối-chiếu-r11-và-r22) dùng Class Diagram để biểu diễn mô hình quan hệ bằng bội số UML và nhãn PK, FK, UQ. Khi xuất, kiểm tra đường xuyên bảng, nhãn trùng, tên cột xuống dòng và chữ ở cỡ chèn.
+
+## PKG-01 Package theo import
+
+**Phạm vi áp dụng cho [R11](pham-vi.md#đối-chiếu-r11-và-r22).** DE tr. 3–4 s. 11–16 minh họa cách nhóm lớp và phụ thuộc giữa các gói. Dự án chọn góc nhìn mã nguồn của cả React và Node.js.
+
+1. Dùng phần tử Package trên Class Diagram trong Astah. Mỗi thư mục cấp một trong src ứng với một gói. Hai điểm vào main.tsx và server.ts nằm ngoài sáu gói. Loại các tệp kiểm thử và tài liệu hợp đồng.
+2. Đọc khai báo import và export lại giữa các thư mục, gồm cả kiểu dữ liệu. Gộp theo cặp có hướng. Ghi tệp sử dụng và tệp cung cấp trong Definition của Dependency. Hai gói cùng truy cập một bảng chưa đủ để suy ra phụ thuộc.
+3. Đối chiếu client là bên sử dụng và supplier là bên cung cấp. Mũi tên nét đứt trỏ về supplier. Khi có phụ thuộc hai chiều, dùng hai mũi tên tách rời và kiểm từng chiều trên PNG. Phân biệt phụ thuộc mã nguồn với luồng gọi khi chạy.
+4. Mở lại dự án và đối chiếu từng cặp qua getClient() và getSupplier(). Với API Astah đang dùng, đầu getSource() của hình Dependency trên R11 ứng với supplier. Không suy chiều từ thứ tự tọa độ. Kiểm tra cả đường xuyên gói và mũi tên chạm đúng viền.
 
 ## ARCH-01 Sơ đồ thành phần
 
