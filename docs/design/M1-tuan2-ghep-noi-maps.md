@@ -11,7 +11,7 @@ Sơ đồ viết bằng Mermaid (dán vào <https://mermaid.live> để xuất P
 
 | File | Lớp thiết kế | Nội dung |
 |---|---|---|
-| [`src/matching-ai/maps-subsystem.ts`](../../src/matching-ai/maps-subsystem.ts) | `IMapsSubsystem`, `OsrmMapsSubsystem`, `MapsEtaEstimator`, `getEtaEstimator()` | Phân hệ giao tiếp S2 (thay lớp phân tích `MapsBoundary`) |
+| [`src/matching-ai/maps-subsystem.ts`](../../src/matching-ai/maps-subsystem.ts) | `IMapsSubsystem`, `OsrmMapsSubsystem`, `MapsEtaEstimator`, `getEtaEstimator()`, `getRescueRoute()` | Phân hệ giao tiếp S2 (thay lớp phân tích `MapsBoundary`) |
 | [`src/matching-ai/matching.api.ts`](../../src/matching-ai/matching.api.ts) | `MatchingController`, `findCandidates()` | `GET /matching/companies`; `POST /ai/classify` tạm trả 503 tới Tuần 3 |
 | [`src/matching-ai/incident-types.ts`](../../src/matching-ai/incident-types.ts) | – | 7 nhãn sự cố, mức khẩn cấp, bảng §4 nhãn → dịch vụ đề xuất (dùng chung API + UI, Tuần 3 AI trả đúng nhãn này) |
 | [`src/shared/strategy/eta-estimator.ts`](../../src/shared/strategy/eta-estimator.ts) | `IEtaEstimator`, `AverageSpeedEtaEstimator` | Thêm `estimateMany()` để gọi Maps 1 lần cho cả danh sách |
@@ -30,9 +30,9 @@ Cấu hình (biến môi trường):
 ## 2. Thiết kế giao diện hệ thống ngoài – MapsSubsystem (báo cáo 3.3.1)
 
 **Vấn đề:** lớp phân tích `MapsBoundary` gọi thẳng dịch vụ bản đồ. Nếu viết lời gọi HTTP trong controller thì đổi nhà cung cấp (OSRM → Google/Mapbox) hoặc dịch vụ bị lỗi sẽ kéo theo sửa controller của M1 và M2.
-**Giải pháp:** đóng gói S2 thành một phân hệ có **interface** `IMapsSubsystem`. Nơi khác chỉ biết `IEtaEstimator` (Strategy Pattern Tuần 1) qua `getEtaEstimator()`. `MapsEtaEstimator` là cầu nối: lấy quãng đường/thời gian từ phân hệ, áp công thức ETA, và tự chuyển sang ước tính đường chim bay khi phân hệ lỗi.
+**Giải pháp.** Đóng gói S2 thành một phân hệ có giao diện `IMapsSubsystem`. Khi ghép nối và tạo đơn, `getEtaEstimator()` cung cấp `IEtaEstimator`. `MapsEtaEstimator` lấy quãng đường và thời gian từ phân hệ, áp công thức ETA và tự chuyển sang ước tính đường chim bay khi phân hệ lỗi. Khi theo dõi xe, `getRescueRoute()` lấy các điểm trên tuyến để vẽ bản đồ. ETA trên đường do công ty nhập.
 
-### 2.1 Biểu đồ lớp
+### 2.1 Biểu đồ lớp cho ghép nối và tạo đơn
 
 ```mermaid
 classDiagram
@@ -97,10 +97,15 @@ classDiagram
 | Thao tác | Vào | Ra | Lỗi / ngoại lệ |
 |---|---|---|---|
 | `IMapsSubsystem.routeMany(origins, destination)` | Danh sách trạm công ty, điểm sự cố (WGS84) | Mảng cùng thứ tự `origins`: `{ distanceKm, durationMinutes }` hoặc `null` nếu không có đường lái xe | Ném lỗi khi mạng lỗi, HTTP ≠ 200, `code ≠ "Ok"` hoặc quá `timeoutMs` (3 giây) |
+| `IMapsSubsystem.routeGeometry(from, to)` | Trạm của công ty được giao và điểm sự cố | Danh sách `{ lat, lng }` theo chiều lái xe | `getRescueRoute()` trả `null` khi offline, hết thời gian chờ, dịch vụ lỗi hoặc tuyến không hợp lệ |
 | `IEtaEstimator.estimateMany(from, to)` | Như trên | `{ distanceKm (làm tròn 0,1), etaMinutes (làm tròn lên) }[]` | **Không ném lỗi do Maps**: Maps lỗi → fallback cả danh sách; `null` → fallback cho trạm đó |
 
 Cài đặt OSRM: một request Table API cho cả danh sách, điểm sự cố là `destinations=0`, các trạm là `sources=1..n`:
 `GET {OSRM_URL}/table/v1/driving/{lngSựCố},{latSựCố};{lng1},{lat1};…?sources=1;…;n&destinations=0&annotations=duration,distance`.
+
+Khi mở [bản đồ theo dõi](M3-tuan2-dieu-phoi.md#eta-trên-đường), backend gọi `GET {OSRM_URL}/route/v1/driving/{lngTrạm},{latTrạm};{lngSựCố},{latSựCố}?overview=full&geometries=geojson&steps=false`. Backend đổi từng cặp `[lng, lat]` của GeoJSON LineString sang `{ lat, lng }`. Yêu cầu đến OSRM chỉ chứa tọa độ và tùy chọn định tuyến.
+
+Backend dùng chung kết quả đang chờ và tuyến đã tải theo mã đơn cùng tọa độ hai đầu, tối đa 100 mục trong bộ nhớ. Nếu tải lỗi, backend bỏ mục đó để lần mở sau thử lại. Giao diện tạm dùng đường thẳng. Với [máy chủ demo](https://routing.openstreetmap.de/about.html), mỗi tiến trình giãn cách các lần gọi Table và Route ít nhất một giây.
 
 ### 2.3 Công thức ETA
 

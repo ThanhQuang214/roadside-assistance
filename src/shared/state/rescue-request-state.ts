@@ -6,6 +6,8 @@
  * Kiểm tra dữ liệu đầu vào (ETA > 0, lý do không rỗng) do controller làm trước khi gọi (api-contract §1.4).
  */
 
+import { journeyAt, type RescueEta } from '../rescue-eta.ts';
+
 export const RESCUE_STATUSES = ['Pending', 'Accepted', 'InProgress', 'AwaitingPayment', 'Completed', 'Cancelled', 'Rejected'] as const;
 export type RescueStatus = (typeof RESCUE_STATUSES)[number];
 export type RescueAction = 'quote' | 'approve' | 'decline' | 'reject' | 'cancel' | 'start' | 'complete' | 'updateEta' | 'reportPayment' | 'confirmPayment' | 'review';
@@ -34,7 +36,7 @@ export class InvalidTransitionError extends Error {
 }
 
 /** Các trường của rescue_requests mà vòng đời được phép thay đổi. */
-export interface RescueLifecycleData {
+export interface RescueLifecycleData extends RescueEta {
   id: number;
   status: RescueStatus;
   userId: number;
@@ -43,11 +45,9 @@ export interface RescueLifecycleData {
   quotedPrice: number | null;
   quotedAt: string | null;
   approvedBy: number | null;
-  etaMinutes: number | null;
   cancelReason: string | null;
   rejectReason: string | null;
   acceptedAt: string | null;
-  startedAt: string | null;
   completedAt: string | null;
   cancelledAt: string | null;
   rejectedAt: string | null;
@@ -138,6 +138,12 @@ export class InProgressState extends BaseState {
     ctx.transitionTo('AwaitingPayment');
   }
   override updateEta(ctx: RescueRequestContext, etaMinutes: number): void {
+    const time = Date.now();
+    const journey = journeyAt(ctx.data, time);
+    if (journey) {
+      ctx.data.etaProgress = journey.progress;
+      ctx.data.etaUpdatedAt = new Date(time).toISOString();
+    }
     ctx.data.etaMinutes = etaMinutes;
   }
 }

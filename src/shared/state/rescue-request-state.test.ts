@@ -5,6 +5,7 @@ import { InvalidTransitionError, RESCUE_STATUSES, RescueRequestContext, type Res
 import { loadRescueRequest, saveRescueRequest } from './rescue-request-store.ts';
 
 const ctxAt = (status: RescueStatus) => new RescueRequestContext({
+  etaProgress: 0, etaUpdatedAt: null,
   id: 1, userId: 1, revision: 0, status, paymentStatus: status === 'AwaitingPayment' ? 'Unconfirmed' : status === 'Completed' ? 'Paid' : null,
   quotedPrice: status === 'Pending' ? null : 150000, quotedAt: status === 'Pending' ? null : '2026-01-01',
   approvedBy: status === 'Pending' ? null : 1, etaMinutes: null, cancelReason: null, rejectReason: null,

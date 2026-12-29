@@ -105,7 +105,7 @@ function RequestDetail({ id }: { id: string }) {
         <section className={`${CARD} flex flex-col gap-3`} aria-label="Báo giá cứu hộ">
           <h2 className="text-heading">Báo giá của {c.name}</h2>
           <p className="text-title text-primary">{formatVnd(req.quotedPrice)}</p>
-          <p>Đã gồm phụ phí. Dự kiến đến sau {req.etaMinutes} phút kể từ khi bạn duyệt.</p>
+          <p>Đã gồm phụ phí. Dự kiến đến sau {req.etaMinutes} phút kể từ khi đội cứu hộ lên đường.</p>
           <Button disabled={busy} onClick={() => setDecision('approve')}>Duyệt giá</Button>
           <Button variant="secondary" disabled={busy} onClick={() => setDecision('decline')}>Từ chối giá</Button>
           {decision && <ConfirmDialog danger={decision === 'decline'}
@@ -122,15 +122,15 @@ function RequestDetail({ id }: { id: string }) {
       {req.paymentStatus !== null && (
         <PaymentPanel request={req} busy={busy} onConfirm={() => act('payment', 'PUT', 'Đã ghi nhận thông báo trả tiền')} />
       )}
-      {ACTIVE_STATUSES.includes(req.status) && req.status !== 'AwaitingPayment' && (
-        <Link to={`/guide${req.classification && req.classification.incidentType !== 'OTHER' ? `#${req.classification.incidentType}` : ''}`}
-          className="text-body-sm font-medium text-primary">Trong lúc chờ: xem cẩm nang tự xử lý an toàn →</Link>
-      )}
       {req.status === 'Completed' && (req.reviewed
         ? <Alert tone="info">Bạn đã đánh giá đơn này. Cảm ơn góp ý của bạn!</Alert>
         : <ReviewForm requestId={req.id} companyName={c.name} onDone={() => { showToast('Đã gửi đánh giá. Cảm ơn bạn!'); load(); }} />)}
 
       <RescueTrackingMap request={req} />
+      {ACTIVE_STATUSES.includes(req.status) && req.status !== 'AwaitingPayment' && (
+        <Link to={`/guide${req.classification && req.classification.incidentType !== 'OTHER' ? `#${req.classification.incidentType}` : ''}`}
+          className="text-body-sm font-medium text-primary">Trong lúc chờ: xem cẩm nang tự xử lý an toàn →</Link>
+      )}
 
       <section className={CARD} aria-label="Đơn vị cứu hộ">
         <div className="flex items-center justify-between gap-3">
@@ -186,15 +186,16 @@ function StatusPanel({ req }: { req: RescueRequest }) {
     case 'Pending':
       if (req.quotedPrice != null) return <Alert tone="warning">Công ty chỉ lên đường khi bạn duyệt giá. Báo giá không tự hết hạn.</Alert>;
       return <Alert tone="warning">Đang chờ {req.company.name} báo giá. Trang tự cập nhật mỗi 5 giây.</Alert>;
-    case 'Accepted':
     case 'InProgress':
+      return null; // ETA đếm ngược và xe dùng chung đồng hồ trong RescueTrackingMap.
+    case 'Accepted':
       return (
         <section className={`${CARD} flex items-center justify-between gap-3 border-primary`} aria-live="polite">
           <div>
-            <p className="text-body-sm text-text-sub">{req.status === 'Accepted' ? 'Đã duyệt giá, chờ công ty lên đường' : 'Đội cứu hộ đang xử lý'}</p>
-            <p className="text-title text-primary">~{req.etaMinutes} phút</p>
+            <p className="text-body-sm text-text-sub">Đã duyệt giá, chờ công ty lên đường</p>
+            <p className="text-title text-primary">ETA {req.etaMinutes} phút</p>
           </div>
-          <p className="text-right text-caption text-text-sub">ETA cập nhật<br />lúc {formatTime(req.updatedAt)}</p>
+          <p className="text-right text-caption text-text-sub">Đã duyệt lúc<br />{formatTime(req.acceptedAt)}</p>
         </section>
       );
     case 'AwaitingPayment':

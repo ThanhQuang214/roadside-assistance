@@ -2,7 +2,7 @@
 
 Hệ thống hỗ trợ sự cố xe trên đường · Người phụ trách: M3 · Use Case: **UC09 Tiếp nhận và điều phối cứu hộ**, **UC15 Xác nhận thanh toán cứu hộ**.
 Hợp đồng: [api-contract.md §2, §3.4](../contracts/api-contract.md) · Bảng `rescue_requests` trong [schema.sql](../contracts/schema.sql).
-Quy tắc hiện hành nằm ở mục 1 và [hợp đồng API 2.2](../contracts/api-contract.md). Hai sơ đồ Mermaid tại mục 2–3 dưới đây lưu thiết kế tuần 2 để đối chiếu với mốc `b271abe`.
+Quy tắc hiện hành nằm ở mục 1 và [hợp đồng API 2.3](../contracts/api-contract.md). Hai sơ đồ Mermaid tại mục 2–3 dưới đây lưu thiết kế tuần 2 để đối chiếu với mốc `b271abe`.
 
 ---
 
@@ -25,9 +25,15 @@ Danh sách/chi tiết đơn dùng chung `GET /rescue-requests` và `GET /rescue-
 3. “Đã xử lý xong” gọi `POST …/complete` từ InProgress sang AwaitingPayment với Unconfirmed. [PaymentPanel](../../src/rescue-request/PaymentPanel.tsx) ở C-02 và S04 chỉ hiển thị giá đã duyệt. A2 báo trả thì hiện Reported và đơn vẫn mở. A3 xác nhận nhận đủ ở một trong hai bước chờ thì một lần ghi chuyển Paid, Completed và đặt thời điểm hoàn tất. Không tự kết thúc theo thời gian.
 4. UC15 đọc và ghi trong cùng một giao dịch SQLite. PUT lặp trả kết quả hiện hành. Hai trang bỏ qua kết quả cũ theo revision và tải lại khi mất phản hồi. UC06 chỉ mở sau Completed và hoàn toàn tùy chọn.
 
+### ETA trên đường
+
+[C-02 và S04](../../src/rescue-request/RescueTrackingMap.tsx) dùng chung bản đồ và đồng hồ ETA. Trước khi lên đường, ETA là số phút dự kiến tính từ lúc chọn “Bắt đầu xử lý”. Sau đó ô nhập của công ty là số phút **còn lại**. [Hàm tính tiến độ](../../src/shared/rescue-eta.ts) dùng chung ở máy chủ và giao diện. Ví dụ, đi được 2 phút trong hành trình 5 phút rồi cập nhật ETA thành 10 phút thì xe tiếp tục từ 40% và cần 10 phút cho 60% còn lại. Mốc nằm trong đơn nên có thể mở lại ở máy khác. Khi xe đã đến đích, cập nhật ETA không đưa xe quay lại trạm.
+
+[Tuyến mô phỏng](../../src/rescue-request/tracking-route.ts) lấy từ [OSRM Route API](M1-tuan2-ghep-noi-maps.md#22-đặc-tả-interface) qua `GET /rescue-requests/:id/route`. Hai đầu tuyến được nối tới ghim trạm và sự cố nếu lệch đường. Giao diện cộng dồn chiều dài các đoạn một lần, sau đó mỗi giây tìm đoạn chứa xe và nội suy ngay trên đoạn đó. Mốc 40% tương ứng 40% chiều dài tuyến, kể cả khi các khúc rẽ phân bố không đều. Nét xanh lá liền và nét xanh dương đứt gặp nhau ở ghim xe. Nếu không có tuyến, xe chạy thẳng giữa hai ghim theo cùng đồng hồ ETA.
+
 ### Khởi tạo SQLite
 
-Nhóm thống nhất bắt đầu từ SQLite mới theo [schema 2.2](../contracts/schema.sql). Dùng `npm run seed:demo` một lần nếu cần tài khoản mẫu. S01 có đơn chờ thanh toán ở cả hai tình huống. Dùng `user@roadside.test` để thử báo trả, `customer@roadside.test` để xem đơn đã báo trả và `company1@roadside.test` để xác nhận nhận đủ. Đơn đã hoàn tất luôn có Paid và thời điểm hoàn tất.
+Backend tự áp dụng [migration](sqlite-migrations.md) cho các mốc ETA theo [schema 2.3](../contracts/schema.sql). Tuyến đường chỉ lưu tạm trong bộ nhớ. Dùng `npm run seed:demo` một lần trên SQLite mới nếu cần tài khoản mẫu. S01 có đơn chờ thanh toán ở cả hai tình huống. Dùng `user@roadside.test` để thử báo trả, `customer@roadside.test` để xem đơn đã báo trả và `company1@roadside.test` để xác nhận nhận đủ. Đơn đã hoàn tất luôn có Paid và thời điểm hoàn tất.
 
 ---
 
@@ -160,7 +166,7 @@ Các lớp PaymentForm và PaymentRecord trong sơ đồ lịch sử đã ngừn
 | Thanh trên | "Điều phối đơn" (đang chọn), "Hồ sơ & dịch vụ" → C-01, "Tài khoản" | Điều hướng (C-01 có link ngược "Điều phối đơn cứu hộ" khi đã duyệt) |
 | Bộ lọc | `SelectField` Trạng thái (Tất cả + 7 trạng thái); banner vàng "N yêu cầu đang chờ tiếp nhận" | Đổi lọc → tải lại ngay |
 | Bảng đơn | Mã, Gửi lúc, Dịch vụ, Phương tiện, Khoảng cách, chip trạng thái; dòng đang chọn tô xanh | Polling 5 s; đơn Pending mới → toast; chạm mã → mở chi tiết |
-| Chi tiết | Khách, SĐT (bấm gọi), loại xe, dịch vụ + giá, phân loại sự cố (AI / khách tự chọn), khoảng cách, địa chỉ, tọa độ, mô tả, ảnh (mở tab mới), ETA, lý do hủy/từ chối, thanh toán; `MarkersMap` sự cố + trạm | Tự làm mới cùng polling |
+| Chi tiết | Khách, SĐT (bấm gọi), loại xe, dịch vụ + giá, phân loại sự cố (AI / khách tự chọn), khoảng cách, địa chỉ, tọa độ, mô tả, ảnh (mở tab mới), ETA, lý do hủy/từ chối, thanh toán và bản đồ theo dõi | Tải lại đơn mỗi 5 giây. Khi đang di chuyển, cập nhật ETA và ghim xe mỗi giây |
 | Thao tác | Tổng giá và ETA 1–600 phút khi báo giá. Chỉ cho rút và nêu lý do khi chờ khách. Mở thao tác bắt đầu sau duyệt. | Lỗi theo ô hiện dưới ô; 409 / lỗi mạng → banner đỏ + nút "Tải lại"; thành công → toast |
 | Hộp thoại | Từ chối hoặc rút kèm lý do. “Đã xử lý xong” mở UC15. “Đã nhận đủ tiền” hoàn tất đơn. “Chưa” giữ nguyên dữ liệu. | Esc / Quay lại để đóng |
 

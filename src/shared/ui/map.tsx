@@ -4,7 +4,7 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useState } from 'react';
-import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { Alert } from './feedback.tsx';
 import { Button } from './form.tsx';
 
@@ -13,6 +13,7 @@ export const DEFAULT_CENTER: LatLng = { lat: 21.0285, lng: 105.8542 }; // Hồ H
 
 const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const ROUTE_ATTRIBUTION = '<a href="https://project-osrm.org/">OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">Sửa bản đồ</a>';
 const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
 type PinTone = 'danger' | 'primary' | 'success';
@@ -120,19 +121,27 @@ export type MapMarker = LatLng & { id: string | number; label: string; tone?: Pi
 
 const vehicleIcon = L.divIcon({
   className: '',
-  html: '<span aria-hidden="true" style="display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--color-success);border:2px solid var(--color-surface);box-shadow:0 1px 4px rgb(0 0 0 / .4);font-size:17px">🚗</span>',
-  iconSize: [32, 32],
-  iconAnchor: [16, 36],
-  popupAnchor: [0, -38],
+  html: `<svg aria-hidden="true" viewBox="0 0 40 46" style="filter:drop-shadow(0 2px 3px rgb(0 0 0 / .3))">
+    <path fill="var(--color-success)" stroke="var(--color-surface)" stroke-width="2" d="M20 44 14 37a18 18 0 1 1 12 0Z"/>
+    <g fill="none" stroke="var(--color-surface)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 23H8v-9h14v9h-6m6-6h5l4 4v2h-1m-5 0h-3M13 14v-3h4v3"/>
+      <circle cx="13.5" cy="24" r="2.5"/><circle cx="27.5" cy="24" r="2.5"/>
+    </g>
+  </svg>`,
+  iconSize: [40, 46],
+  iconAnchor: [20, 45],
+  popupAnchor: [0, -44],
 });
 
-function FitMarkers({ markers }: { markers: MapMarker[] }) {
+function FitMarkers({ markers, route }: { markers: MapMarker[]; route?: LatLng[] }) {
   const map = useMap();
   const key = markers.map((m) => `${m.lat},${m.lng}`).join('|');
   useEffect(() => {
     if (markers.length === 1) map.setView(markers[0], 15);
-    else if (markers.length > 1) map.fitBounds(L.latLngBounds(markers.map((m) => [m.lat, m.lng])), { padding: [32, 32] });
-  }, [key, map]);
+    else if (markers.length > 1) map.fitBounds(L.latLngBounds((route ?? markers).map((m) => [m.lat, m.lng])), {
+      paddingTopLeft: [32, 52], paddingBottomRight: [32, 32], maxZoom: 17,
+    });
+  }, [key, map, route]);
   return null;
 }
 
@@ -140,24 +149,29 @@ function FitMarkers({ markers }: { markers: MapMarker[] }) {
 export function MarkersMap({ markers, vehicle, height = 280 }: {
   markers: MapMarker[];
   /** Ghim xe riêng để thay đổi vị trí mà không căn lại khung theo xe. */
-  vehicle?: LatLng & { label: string };
+  vehicle?: LatLng & { label: string; route: LatLng[]; traveled: LatLng[]; remaining: LatLng[]; hasRoad: boolean };
   height?: number;
 }) {
   return (
     <div className="overflow-hidden rounded-control border border-border" style={{ height }}>
       <MapContainer center={markers[0] ?? DEFAULT_CENTER} zoom={13} className="h-full w-full">
         <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
-        <FitMarkers markers={markers} />
+        <FitMarkers markers={markers} route={vehicle?.route} />
         {markers.map((m) => (
           <Marker key={m.id} position={m} icon={pin(m.tone ?? 'primary')} title={m.label}>
             <Popup>{m.label}</Popup>
           </Marker>
         ))}
-        {vehicle && (
-          <Marker position={vehicle} icon={vehicleIcon} title={vehicle.label} zIndexOffset={1000}>
+        {vehicle && <>
+          <Polyline positions={vehicle.traveled} interactive={false}
+            attribution={vehicle.hasRoad ? ROUTE_ATTRIBUTION : 'Đường chim bay'}
+            pathOptions={{ color: 'var(--color-success)', weight: 5 }} />
+          <Polyline positions={vehicle.remaining} interactive={false}
+            pathOptions={{ color: 'var(--color-primary)', weight: 4, dashArray: '7 8' }} />
+          <Marker key={vehicle.label} position={vehicle} icon={vehicleIcon} title={vehicle.label} zIndexOffset={1000}>
             <Popup>{vehicle.label}</Popup>
           </Marker>
-        )}
+        </>}
       </MapContainer>
     </div>
   );

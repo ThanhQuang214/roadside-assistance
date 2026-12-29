@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { openDb } from './db.ts';
 import { migrate, schemaDefinition } from './migrations.ts';
+import { seed } from '../../scripts/seed-demo.ts';
 
 const sql = (file: string) => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 const history = (db: DatabaseSync) => db.prepare('SELECT * FROM schema_migrations ORDER BY version').all();
@@ -49,7 +50,31 @@ test('Khởi tạo SQLite mới đúng hợp đồng và danh mục, mở lại 
   }
 });
 
-test('V1 → V2 thay đổi tại chỗ một lần, sắp xếp theo số và giữ dữ liệu khi khởi động lại', t => {
+test('V1 có dữ liệu lên V2 giữ nguyên đơn, dùng mốc xuất phát cho hành trình cũ', t => {
+  const { file, dir } = fixture(t);
+  const v1 = new DatabaseSync(file);
+  let old;
+  try {
+    migrate(v1, dir);
+    seed(v1);
+    old = v1.prepare('SELECT * FROM rescue_requests ORDER BY id').all();
+  } finally {
+    v1.close();
+  }
+  const db = openDb(file);
+  try {
+    assert.deepEqual(history(db).map(row => row.version), [1, 2]);
+    const rows = db.prepare('SELECT * FROM rescue_requests ORDER BY id').all();
+    assert.ok(rows.some(r => r.status === 'InProgress' && r.started_at));
+    assert.deepEqual(rows.map(r => ({ ...r })), old.map(r => ({ ...r, eta_updated_at: null, eta_progress: 0 })));
+    assert.throws(() => db.exec('UPDATE rescue_requests SET eta_progress = 1.1'), /CHECK/);
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+  } finally {
+    db.close();
+  }
+});
+
+test('Các phiên bản giả lập V1 → V10 chạy theo thứ tự số và giữ dữ liệu khi khởi động lại', t => {
   const { file, dir, write } = fixture(t);
   const first = new DatabaseSync(file);
   try {

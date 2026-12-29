@@ -63,6 +63,12 @@ Chạy `npm run seed:demo` một lần trên SQLite mới. [File seed duy nhất
 | Đánh giá cao nhất | Cứu hộ Tây Hà | 130.000 đ | 30 phút | 5,0 |
 | Cân bằng | Trạm Bách Khoa | 95.000 đ | 17 phút | 4,7 |
 
+**Thử xe di chuyển theo đường phố.** Kết nối Internet và để trống `MAPS_PROVIDER` khi khởi động backend. Mở đơn đã tiếp nhận ở chợ Đồng Xuân bằng hai phiên đăng nhập `user` và `company1`. Trên trang điều phối, đặt ETA 1 phút, bấm “Cập nhật ETA” rồi “Bắt đầu xử lý”. Khách thấy xe sau lần tải lại đơn kế tiếp và khi bản đồ tải xong tuyến.
+
+Xe mô phỏng đi từ trạm Tràng Tiền theo tuyến lái xe của OSRM. Nét xanh lá liền là đoạn đã đi, nét xanh dương đứt là đoạn còn lại. Thử đổi ETA giữa đường để thay đổi thời gian còn lại. Hết ETA, xe dừng tại ghim sự cố và công ty vẫn cần chọn “Đã xử lý xong”. Ứng dụng không theo dõi GPS của xe.
+
+Nếu góc bản đồ hiện “Đường chim bay”, backend đang dùng `MAPS_PROVIDER=offline` hoặc không lấy được tuyến. Sau khi có mạng trở lại, mở lại đơn để thử tải tuyến. Ở chế độ mặc định, backend gửi tọa độ trạm và sự cố đến máy chủ OSRM công khai. Dùng dữ liệu mẫu khi demo.
+
 **Thử báo giá và thanh toán.** Mở hai phiên riêng cho `customer` và `company1`. Đơn xe sàn 8 km có giá gói 550.000 đ cho 5 km đầu, báo giá 610.000 đ vì đi thêm 3 km. Khách duyệt, công ty bắt đầu rồi chọn “Đã xử lý xong”. Khách có thể báo “Đã trả tiền”. Khi công ty xác nhận “Đã nhận đủ tiền”, đơn hoàn tất và khách có thể đánh giá. Để thử nhanh bước thanh toán, dùng đơn tiếp xăng của `user` hoặc đơn mở khóa của `customer`. Mã đơn được in sau khi seed.
 
 **Dịch vụ AI phân loại sự cố (S1, tùy chọn – không chạy thì UI tự chuyển sang chọn dịch vụ thủ công).** Cần Python ≥ 3.10:

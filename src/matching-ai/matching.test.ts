@@ -7,7 +7,7 @@ import { errorHandler } from '../shared/http.ts';
 import { getDb, openDb } from '../shared/db.ts';
 import { AverageSpeedEtaEstimator } from '../shared/strategy/eta-estimator.ts';
 import { signToken } from '../auth/auth-middleware.ts';
-import { MapsEtaEstimator, OsrmMapsSubsystem, type IMapsSubsystem } from './maps-subsystem.ts';
+import { getRescueRoute, MapsEtaEstimator, OsrmMapsSubsystem, type IMapsSubsystem } from './maps-subsystem.ts';
 import { findCandidates, matchingAiRouter } from './matching.api.ts';
 import { HttpAiSubsystem } from './ai-subsystem.ts';
 
@@ -18,12 +18,12 @@ const incident = { lat: 21.0285, lng: 105.8542 };
 const fallback = new AverageSpeedEtaEstimator(30, 1, 10);
 
 test('MapsEtaEstimator: ETA = ceil(10 + phút lái × 1.5); không có đường → fallback cho trạm đó; Maps lỗi → fallback cả danh sách', async () => {
-  const ok: IMapsSubsystem = { routeMany: async (o) => o.map((_, i) => (i === 1 ? null : { distanceKm: 8.12, durationMinutes: 12 })) };
+  const ok: Pick<IMapsSubsystem, 'routeMany'> = { routeMany: async (o) => o.map((_, i) => (i === 1 ? null : { distanceKm: 8.12, durationMinutes: 12 })) };
   const [a, b] = await new MapsEtaEstimator(ok, fallback).estimateMany([incident, { lat: 21.1185, lng: 105.8542 }], incident);
   assert.deepEqual(a, { distanceKm: 8.1, etaMinutes: 28 });
   assert.deepEqual(b, { distanceKm: 10, etaMinutes: 31 }); // fallback: 10 km chim bay / 30 km/h + 10 phút
 
-  const down: IMapsSubsystem = { routeMany: async () => { throw new Error('timeout'); } };
+  const down: Pick<IMapsSubsystem, 'routeMany'> = { routeMany: async () => { throw new Error('timeout'); } };
   assert.deepEqual(await new MapsEtaEstimator(down, fallback).estimate(incident, incident), { distanceKm: 0, etaMinutes: 10 });
 });
 
@@ -42,6 +42,34 @@ test('OsrmMapsSubsystem: gọi Table API đúng tọa độ (lng,lat; điểm s�
   assert.deepEqual(routes, [{ distanceKm: 5, durationMinutes: 10 }, null]);
   assert.deepEqual(await new OsrmMapsSubsystem(base).routeMany([], incident), []);
   await assert.rejects(new OsrmMapsSubsystem(`${base}/slow`, 50).routeMany([incident], incident));
+});
+
+test('OSRM Route bỏ qua tuyến không hợp lệ, báo timeout khi máy chủ treo', async t => {
+  const osrm = createServer((req, res) => {
+    if (req.url?.startsWith('/slow/')) return;
+    if (req.url?.startsWith('/missing/')) return res.end(JSON.stringify({ code: 'NoRoute' }));
+    res.end(JSON.stringify({ code: 'Ok', routes: [{ geometry: {
+      type: 'LineString', coordinates: [[105, 21], [106, 91]],
+    } }] }));
+  }).listen(0);
+  t.after(() => { osrm.close(); });
+  const base = `http://localhost:${(osrm.address() as AddressInfo).port}`;
+  const from = { lat: 21, lng: 105 };
+  assert.equal(await new OsrmMapsSubsystem(base).routeGeometry(from, incident), null);
+  assert.equal(await new OsrmMapsSubsystem(base + '/missing').routeGeometry(from, incident), null);
+  await assert.rejects(new OsrmMapsSubsystem(base + '/slow', 50).routeGeometry(from, incident));
+});
+
+test('Mở lại đơn sau lỗi mạng sẽ lấy lại tuyến và dùng chung kết quả thành công', async t => {
+  process.env.MAPS_PROVIDER = 'osrm';
+  t.after(() => { process.env.MAPS_PROVIDER = 'offline'; });
+  const from = { lat: 21, lng: 105 };
+  const load = t.mock.method(OsrmMapsSubsystem.prototype, 'routeGeometry', async () => [from, incident]);
+  load.mock.mockImplementationOnce(async () => { throw new Error('timeout'); });
+  assert.equal(await getRescueRoute(1, from, incident), null);
+  assert.deepEqual(await getRescueRoute(1, from, incident), [from, incident]);
+  assert.deepEqual(await getRescueRoute(1, from, incident), [from, incident]);
+  assert.equal(load.mock.callCount(), 2);
 });
 
 function seed(db = getDb()) {

@@ -33,6 +33,8 @@ const request = {
   updatedAt: '2026-11-27T02:00:00.000Z',
   acceptedAt: null,
   startedAt: null,
+  etaUpdatedAt: null,
+  etaProgress: 0,
   completedAt: null,
   cancelledAt: null,
   rejectedAt: null,

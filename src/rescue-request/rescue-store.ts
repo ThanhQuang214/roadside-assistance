@@ -8,6 +8,7 @@ import type { FieldError } from '../auth/auth-validation.ts';
 import { InvalidTransitionError, type RescueAction, type RescueRequestContext, type RescueStatus } from '../shared/state/rescue-request-state.ts';
 import { loadRescueRequest, saveRescueRequest } from '../shared/state/rescue-request-store.ts';
 import type { Classification } from '../matching-ai/incident-types.ts';
+import type { RescueEta } from '../shared/rescue-eta.ts';
 
 type ApprovedQuote = { quotedPrice: number; quotedAt: string; approvedBy: number; acceptedAt: string };
 type RequestProgress =
@@ -17,15 +18,15 @@ type RequestProgress =
   | (ApprovedQuote & { status: 'AwaitingPayment'; paymentStatus: 'Unconfirmed' | 'Reported'; completedAt: null })
   | (ApprovedQuote & { status: 'Completed'; paymentStatus: 'Paid'; completedAt: string });
 
-export type RescueRequest = RequestProgress & {
+export type RescueRequest = RequestProgress & RescueEta & {
   id: number; createdAt: string; updatedAt: string;
-  startedAt: string | null; completedAt: string | null; cancelledAt: string | null; rejectedAt: string | null;
+  completedAt: string | null; cancelledAt: string | null; rejectedAt: string | null;
   lat: number; lng: number; address: string | null; description: string; contactPhone: string; photoUrl: string | null;
   vehicleType: { code: string; name: string };
   service: { id: number; name: string; serviceTypeCode: string };
   company: { id: number; name: string; phone: string; stationLat: number; stationLng: number };
   user: { id: number; fullName: string };
-  distanceKm: number | null; estimatedPrice: number | null; etaMinutes: number | null; cancelReason: string | null; rejectReason: string | null;
+  distanceKm: number | null; estimatedPrice: number | null; cancelReason: string | null; rejectReason: string | null;
   classification: Classification | null;
   revision: number;
   reviewed: boolean;
@@ -48,6 +49,7 @@ const SELECT = `
          vt.code AS vtCode, vt.name AS vtName, s.id AS sId, s.name AS sName, st.code AS sType,
          c.id AS cId, c.name AS cName, c.phone AS cPhone, c.station_lat AS cLat, c.station_lng AS cLng, u.id AS uId, u.full_name AS uName,
          r.distance_km AS distanceKm, r.estimated_price AS estimatedPrice, r.eta_minutes AS etaMinutes,
+         r.eta_updated_at AS etaUpdatedAt, r.eta_progress AS etaProgress,
          r.cancel_reason AS cancelReason, r.reject_reason AS rejectReason,
          ic.incident_type AS icType, ic.urgency AS icUrgency, ic.confidence AS icConfidence, ic.source AS icSource,
          r.quoted_price AS quotedPrice, r.quoted_at AS quotedAt, r.approved_by AS approvedBy, r.revision,

@@ -1,7 +1,7 @@
 -- =====================================================================
 -- CONTRACT 1/3 – schema.sql  (Single Source of Truth – do M1 quản lý)
 -- Hệ thống hỗ trợ sự cố xe trên đường – SQLite 3 (node:sqlite)
--- Phiên bản 2.2 – Hoàn tất đơn khi công ty xác nhận đã nhận đủ tiền.
+-- Phiên bản 2.3 – Mốc tiến độ khi điều chỉnh ETA trên đường.
 --
 -- Quy ước:
 --   * Bảng/cột snake_case; JSON API dùng camelCase tương ứng.
@@ -131,6 +131,8 @@ CREATE TABLE IF NOT EXISTS rescue_requests (
   completed_at     TEXT,
   cancelled_at     TEXT,
   rejected_at      TEXT,
+  eta_updated_at   TEXT,  -- lần cập nhật ETA gần nhất trong InProgress, NULL thì dùng started_at
+  eta_progress     REAL NOT NULL DEFAULT 0 CHECK (eta_progress BETWEEN 0 AND 1),
 
   -- Một báo giá luôn đi cùng ETA. Chỉ chủ đơn được duyệt trước khi công ty lên đường.
   CHECK ((quoted_price IS NOT NULL) = (quoted_at IS NOT NULL)),

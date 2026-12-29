@@ -7,7 +7,7 @@ import { RESCUE_STATUSES, type RescueStatus } from '../shared/state/rescue-reque
 import { Alert, RESCUE_STATUS_UI, RescueStatusChip, useToast } from '../shared/ui/feedback.tsx';
 import { Button, CARD, Field, InfoRow, SelectField } from '../shared/ui/form.tsx';
 import { formatDateTime, formatVnd } from '../shared/ui/format.ts';
-import { MarkersMap } from '../shared/ui/map.tsx';
+import { RescueTrackingMap } from './RescueTrackingMap.tsx';
 import { ConfirmDialog } from '../shared/ui/modal.tsx';
 import { usePolling } from '../shared/ui/use-polling.ts';
 import { INCIDENT_LABEL, URGENCY_LABEL } from '../matching-ai/incident-types.ts';
@@ -196,7 +196,7 @@ function RequestInfo({ r }: { r: RescueRequest }) {
         {r.address && <InfoRow label="Địa chỉ" value={r.address} />}
         <InfoRow label="Tọa độ" value={`${r.lat}, ${r.lng}`} />
         <InfoRow label="Gửi lúc" value={formatDateTime(r.createdAt)} />
-        {r.paymentStatus === null && r.etaMinutes != null && <InfoRow label="ETA đã phản hồi" value={`${r.etaMinutes} phút`} />}
+        {r.paymentStatus === null && r.status !== 'InProgress' && r.etaMinutes != null && <InfoRow label="ETA đã phản hồi" value={`${r.etaMinutes} phút`} />}
         {r.cancelReason && <InfoRow label="Lý do khách hủy" value={r.cancelReason} />}
         {r.rejectReason && <InfoRow label={r.quotedAt ? 'Lý do rút báo giá' : 'Lý do từ chối'} value={r.rejectReason} />}
         {r.completedAt && <InfoRow label="Hoàn tất lúc" value={formatDateTime(r.completedAt)} />}
@@ -205,10 +205,7 @@ function RequestInfo({ r }: { r: RescueRequest }) {
       {r.photoUrl && (
         <a href={r.photoUrl} target="_blank"><img src={r.photoUrl} alt="Ảnh hiện trường" className="max-h-56 w-full rounded-control border border-border object-cover" /></a>
       )}
-      <MarkersMap height={220} markers={[
-        { id: 'incident', lat: r.lat, lng: r.lng, label: 'Vị trí sự cố', tone: 'danger' },
-        { id: 'station', lat: r.company.stationLat, lng: r.company.stationLng, label: 'Trạm của công ty', tone: 'primary' },
-      ]} />
+      <RescueTrackingMap key={r.id} request={r} />
     </>
   );
 }
@@ -233,7 +230,8 @@ function Actions({ r, busy, act, onReject, onComplete }: { r: RescueRequest; bus
     case 'InProgress':
       return (
         <div className="flex flex-col gap-3 border-t border-border pt-4">
-          <EtaForm label="Cập nhật ETA (phút)" initial={r.etaMinutes} submitLabel="Cập nhật ETA" secondary busy={busy}
+          <EtaForm key={r.revision} label={r.status === 'Accepted' ? 'ETA khi lên đường (phút)' : 'Thời gian còn lại (phút)'}
+            initial={r.status === 'Accepted' ? r.etaMinutes : null} submitLabel="Cập nhật ETA" secondary busy={busy}
             onSubmit={(etaMinutes) => act('eta', 'PATCH', { etaMinutes }, 'Đã cập nhật ETA', true)} />
           {r.status === 'Accepted'
             ? <Button size="sm" className="self-start" loading={busy} onClick={() => act('start', 'POST', undefined, 'Đã chuyển sang Đang xử lý')}>Bắt đầu xử lý</Button>

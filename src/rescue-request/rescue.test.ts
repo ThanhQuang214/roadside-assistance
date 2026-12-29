@@ -1,6 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
+import { createServer } from 'node:http';
 import express from 'express';
 import { errorHandler } from '../shared/http.ts';
 import { getDb } from '../shared/db.ts';
@@ -230,6 +231,77 @@ async function pendingQuote() {
   };
   return { user, c, id, post, read, quote, approve, complete };
 }
+
+test('S04 và C-02 chỉ lấy một tuyến OSRM cho đúng đơn, không gọi lại khi sửa ETA', async t => {
+  const { id, user, c, quote, approve, post } = await pendingQuote();
+  const path = `/${id}/route`;
+  const get = (token: string) => call('GET', path, token);
+  const calls: string[] = [];
+  const osrm = createServer((req, res) => {
+    calls.push(req.url!);
+    res.end(JSON.stringify({ code: 'Ok', routes: [{ geometry: {
+      type: 'LineString', coordinates: [[105.8542, 21.0375], [105.85, 21.03], [105.8542, 21.0285]],
+    } }] }));
+  }).listen(0);
+  const original = process.env.OSRM_URL;
+  t.after(() => {
+    osrm.close();
+    process.env.MAPS_PROVIDER = 'offline';
+    if (original === undefined) delete process.env.OSRM_URL;
+    else process.env.OSRM_URL = original;
+  });
+  process.env.OSRM_URL = `http://localhost:${(osrm.address() as AddressInfo).port}`;
+  process.env.MAPS_PROVIDER = 'osrm';
+  await quote();
+  await approve();
+  assert.deepEqual((await get(user.token)).body, { points: null });
+  await post('start', {}, c.token);
+  assert.equal((await get(makeUser('USER').token)).status, 404);
+  assert.equal((await get(makeCompany().token)).status, 404);
+  assert.equal((await get(makeUser('ADMIN').token)).status, 403);
+  assert.equal(calls.length, 0);
+  const [customer, team] = await Promise.all([get(user.token), get(c.token)]);
+  assert.deepEqual(customer.body.points, [
+    { lat: 21.0375, lng: 105.8542 }, { lat: 21.03, lng: 105.85 }, { lat: 21.0285, lng: 105.8542 },
+  ]);
+  assert.deepEqual(team, customer);
+  assert.equal((await call('PATCH', `/${id}/eta`, c.token, { etaMinutes: 6 })).status, 200);
+  assert.deepEqual(await get(c.token), customer);
+  assert.deepEqual(calls, ['/route/v1/driving/105.8542,21.0375;105.8542,21.0285?overview=full&geometries=geojson&steps=false']);
+  process.env.MAPS_PROVIDER = 'offline';
+  assert.deepEqual((await get(user.token)).body, { points: null });
+  await post('complete', {}, c.token);
+  process.env.MAPS_PROVIDER = 'osrm';
+  assert.deepEqual((await get(c.token)).body, { points: null });
+});
+
+test('UC09 đổi ETA theo thời gian còn lại, giữ tiến độ qua nhiều lần sửa và đọc lại ở hai phía', async t => {
+  const { id, c, post, read, quote, approve } = await pendingQuote();
+  await quote();
+  await approve();
+  const change = async (etaMinutes: number) => {
+    const r = await call('PATCH', `/${id}/eta`, c.token, { etaMinutes });
+    assert.equal(r.status, 200);
+    assert.deepEqual(await read(), r.body.request);
+    return r.body.request;
+  };
+  const waiting = await change(5);
+  assert.deepEqual([waiting.etaUpdatedAt, waiting.etaProgress, waiting.startedAt], [null, 0, null]);
+  const { startedAt } = (await post('start', {}, c.token)).body.request;
+  const start = Date.parse(startedAt);
+  const clock = t.mock.method(Date, 'now', () => start + 120_000);
+  const slower = await change(10);
+  assert.equal(slower.etaProgress, 0.4);
+  assert.equal(Date.parse(slower.etaUpdatedAt), start + 120_000);
+  clock.mock.mockImplementation(() => start + 420_000);
+  const faster = await change(1);
+  assert.equal(faster.etaProgress, 0.7);
+  assert.equal(faster.startedAt, startedAt);
+  assert.equal(faster.etaMinutes, 1);
+  assert.equal(faster.status, 'InProgress');
+  const other = (await call('GET', '', c.token)).body.items.find((r: any) => r.id === id);
+  assert.deepEqual(other, faster);
+});
 
 test('S04 → S03: đổi công ty sau khi từ chối/rút giá, giữ sự cố và duyệt lại trên đơn mới', async () => {
   for (const withdraw of [false, true]) {

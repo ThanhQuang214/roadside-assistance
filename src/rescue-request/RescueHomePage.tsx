@@ -1,5 +1,7 @@
 // UC03/UC04 – HomeBoundary, màn hình S01 Trợ giúp khi xe gặp sự cố (docs/design/M2-tuan2-yeu-cau-cuu-ho.md §3).
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { usePolling } from '../shared/ui/use-polling.ts';
+import { RequestEta } from './RescueTrackingMap.tsx';
 import { Link } from 'react-router';
 import { apiFetch, useAuth } from '../auth/session.tsx';
 import { Alert, RescueStatusChip } from '../shared/ui/feedback.tsx';
@@ -23,9 +25,9 @@ export default function RescueHomePage() {
     }
   }
 
-  useEffect(() => { load(); }, []);
-
   const active = items?.filter((r) => ACTIVE_STATUSES.includes(r.status)) ?? [];
+  const watch = !items || active.some(r => r.status !== 'AwaitingPayment');
+  usePolling(load, watch ? 5000 : null, []);
   const history = items?.filter((r) => !ACTIVE_STATUSES.includes(r.status)) ?? [];
 
   return (
@@ -70,7 +72,8 @@ function RequestCard({ r, highlight }: { r: RescueRequest; highlight?: boolean }
       </div>
       <span className="text-body-sm text-text-sub">{r.company.name} · {formatDateTime(r.createdAt)}</span>
       {r.paymentStatus === 'Reported' && <span className="text-body-sm text-text-sub">Chờ công ty xác nhận</span>}
-      {(r.status === 'Accepted' || r.status === 'InProgress') && r.etaMinutes != null && <span className="text-body-sm font-medium text-primary">Dự kiến đến trong ~{r.etaMinutes} phút</span>}
+      {(r.status === 'Accepted' || r.status === 'InProgress') && r.etaMinutes != null &&
+        <span className="text-body-sm font-medium tabular-nums text-primary"><RequestEta request={r} /></span>}
     </Link>
   );
 }

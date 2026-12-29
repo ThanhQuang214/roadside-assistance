@@ -1,6 +1,8 @@
 # CONTRACT 2/3 – api-contract.md (Single Source of Truth – do M1 quản lý)
 
-**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 2.2 · Chờ thanh toán trước khi hoàn tất.
+**Hệ thống hỗ trợ sự cố xe trên đường** · Phiên bản 2.3 · Theo dõi ETA và vị trí xe mô phỏng.
+
+**2.3** bổ sung mốc tính ETA trong `RescueRequest` và API đọc tuyến lái xe (§3.4). Các thao tác cập nhật đơn của UC09 giữ nguyên.
 
 **2.2** thêm `AwaitingPayment`, bỏ xác nhận nhận dịch vụ và thay đổi thời điểm hoàn tất (§2). Cập nhật cả API, UI và [khởi tạo SQLite theo nghiệp vụ mới](../design/M3-tuan2-dieu-phoi.md#khởi-tạo-sqlite).
 
@@ -144,6 +146,7 @@ Chỉ công ty được giao xác nhận đủ tiền. Một UPDATE ghi Paid, Co
 | POST | `/rescue-requests` | USER | `{ companyId, serviceId, vehicleTypeCode, lat, lng, address?, description, contactPhone, photoUrl?, classification: { incidentType, urgency, confidence?, source: "AI"\|"MANUAL" } }` | `201 { request: RescueRequest }` – server tự tính lại `distanceKm`, `estimatedPrice`. Công ty phải `Approved`, tài khoản đang hoạt động, gói thuộc công ty và `isActive`. `photoUrl` phải là URL do `POST /uploads` trả về (`/api/uploads/…jpg\|png\|webp`) |
 | GET | `/rescue-requests` | USER (đơn của mình) / COMPANY (đơn giao cho mình) | query `status?` | `{ items: RescueRequest[] }` mới nhất trước |
 | GET | `/rescue-requests/:id` | chủ đơn / công ty được giao | – | `{ request: RescueRequest }` – client polling 5 giây/lần |
+| GET | `/rescue-requests/:id/route` | chủ đơn / công ty được giao | – | `200 { points: Array<{ lat: number, lng: number }> \| null }` – các điểm theo thứ tự từ trạm đến sự cố |
 | POST | `/rescue-requests/:id/cancel` | USER | `{ reason }` | `200 { request }` |
 | POST | `/rescue-requests/:id/quote` | COMPANY | `{ price, etaMinutes }` | `200 { request }` |
 | POST | `/rescue-requests/:id/approve-quote` | USER | `{ price }` | `200 { request }` |
@@ -153,6 +156,12 @@ Chỉ công ty được giao xác nhận đủ tiền. Một UPDATE ghi Paid, Co
 | PATCH | `/rescue-requests/:id/eta` | COMPANY | `{ etaMinutes }` | `200 { request }` |
 | POST | `/rescue-requests/:id/complete` | COMPANY | – | `200 { request }` |
 | PUT | `/rescue-requests/:id/payment` | USER hoặc COMPANY | – | `200 { request }` |
+
+**ETA và hành trình mô phỏng.** Khi Accepted, `etaMinutes` là thời gian từ khi đội cứu hộ lên đường. Chỉ InProgress mới tính tiến độ. Ban đầu dùng `startedAt` với tiến độ 0. Khi công ty PATCH ETA trên đường, máy chủ tính phần đường đã đi tại thời điểm ghi theo ETA cũ, lưu `etaProgress` (0–1), `etaUpdatedAt` (UTC) và số phút còn lại mới trong cùng lần ghi có kiểm tra revision. Không đổi `startedAt`. Hai trường mới do máy chủ quản lý, phía gửi chỉ nhập `etaMinutes`.
+
+S01, S04 và C-02 tính thời gian còn lại theo mốc mới nhất cộng số phút đã nhập. S04 và C-02 tính vị trí xe theo tỉ lệ chiều dài tuyến đã đi. Khi hết ETA, xe dừng ở đích. Mô phỏng không ghi GPS, không tự đổi trạng thái đơn hay xác nhận hoàn tất. Sang AwaitingPayment thì ngừng hiển thị ETA và xe.
+
+**Tuyến đường.** Khi mở bản đồ của đơn `InProgress`, S04 và C-02 gọi `GET /rescue-requests/:id/route` riêng một lần. Máy chủ lấy tọa độ từ đơn và trạm của công ty được giao. Đơn của người khác trả 404 như API chi tiết. Đơn ngoài `InProgress`, hai ghim trùng nhau, chế độ offline hoặc không lấy được tuyến đều trả `{ points: null }`. Khi đang di chuyển mà thiếu tuyến, giao diện nối thẳng hai ghim. Tải lại chi tiết đơn định kỳ và đổi ETA không yêu cầu tải lại tuyến.
 
 **Tìm đơn vị khác từ S04.** Client đọc lại đơn qua `GET /rescue-requests/:id` (khách khác nhận 404). Chỉ dùng thông tin sự cố từ đơn của chính khách đã `Cancelled` hoặc `Rejected`. S03 gọi lại `GET /matching/companies`. Sau khi chọn gói và bấm gửi, khách tạo một đơn `Pending` bằng POST như bình thường. Đơn cũ giữ nguyên. Đơn mới cần báo giá, ETA và duyệt giá riêng.
 
@@ -167,7 +176,7 @@ RescueRequest = {
   service: { id, name, serviceTypeCode },
   company: { id, name, phone, stationLat, stationLng },
   user: { id, fullName },                       // COMPANY thấy thêm contactPhone ở trên
-  distanceKm, estimatedPrice, etaMinutes, cancelReason, rejectReason,
+  distanceKm, estimatedPrice, etaMinutes, etaUpdatedAt, etaProgress, cancelReason, rejectReason,
   classification: { incidentType, urgency, confidence, source } | null,
   quotedPrice: number | null, quotedAt: string | null, approvedBy: number | null,
   paymentStatus: "Unconfirmed" | "Reported" | "Paid" | null,

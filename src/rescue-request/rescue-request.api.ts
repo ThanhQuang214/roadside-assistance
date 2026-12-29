@@ -6,7 +6,7 @@ import { HttpError } from '../shared/http.ts';
 import { RESCUE_STATUSES, type RescueStatus } from '../shared/state/rescue-request-state.ts';
 import { getAuth, requireActiveAccount, requireRole } from '../auth/auth-middleware.ts';
 import { haversineKm } from '../shared/strategy/eta-estimator.ts';
-import { getEtaEstimator } from '../matching-ai/maps-subsystem.ts';
+import { getEtaEstimator, getRescueRoute } from '../matching-ai/maps-subsystem.ts';
 import { SUGGESTED_SERVICE_TYPE } from '../matching-ai/incident-types.ts';
 import { check, findRequest, listRequests, requireRequestViewer, transition } from './rescue-store.ts';
 import { validateCreateRequest, validateReason } from './rescue-validation.ts';
@@ -73,6 +73,14 @@ rescueRouter.get('/', ...requireRequestViewer, (req, res) => {
 // UC04: client polling 5 giây/lần.
 rescueRouter.get('/:id', ...requireRequestViewer, (req, res) => {
   res.json({ request: findRequest(res, Number(req.params.id)) });
+});
+
+// Chỉ tải tuyến khi mở bản đồ. Polling chi tiết đơn không mang theo danh sách tọa độ.
+rescueRouter.get('/:id/route', ...requireRequestViewer, async (req, res) => {
+  const r = findRequest(res, Number(req.params.id));
+  const station = { lat: r.company.stationLat, lng: r.company.stationLng };
+  const points = r.status === 'InProgress' ? await getRescueRoute(r.id, station, { lat: r.lat, lng: r.lng }) : null;
+  res.set('Cache-Control', 'no-store').json({ points });
 });
 
 // UC05: chỉ hủy được khi Pending – State Pattern chặn, công ty vừa nhận → 409 (UC05-4.1).

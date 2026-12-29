@@ -2,7 +2,7 @@
 
 ## Phạm vi
 
-Dự án dùng một database SQLite cho các phân hệ. Từ API 2.2, nhóm bắt đầu với [V1](../../db/migrations/V1__initial_schema.sql) đã bao gồm bước chờ thanh toán. Số migration độc lập với phiên bản API. Tệp tiếp theo là V2 khi có thay đổi dữ liệu hoặc cấu trúc cần triển khai. Không có migration ngược về các phiên bản nghiệp vụ trước mốc này.
+Dự án dùng một database SQLite cho các phân hệ. Từ API 2.2, nhóm bắt đầu với [V1](../../db/migrations/V1__initial_schema.sql) đã bao gồm bước chờ thanh toán. Số migration độc lập với phiên bản API. [V2](../../db/migrations/V2__rescue_eta_progress.sql) bổ sung `eta_updated_at` và `eta_progress` trên `rescue_requests`. Đơn cũ giữ nguyên ETA, dùng thời điểm xuất phát với tiến độ ban đầu bằng 0 vì chưa có mốc chỉnh ETA trên đường. Không có migration ngược về các phiên bản nghiệp vụ trước mốc này.
 
 Cách tổ chức lấy ý tưởng từ Flyway. Các tệp SQL có số thứ tự và lịch sử riêng trong từng database. Một bộ chạy dùng `node:sqlite` đáp ứng nhu cầu hiện tại với một tệp dữ liệu và một thứ tự triển khai chung. Dự án không cần JVM hay dịch vụ quản lý migration riêng.
 
@@ -66,7 +66,7 @@ SQLite yêu cầu bật hoặc tắt kiểm tra khóa ngoại bên ngoài giao d
 Ví dụ minh họa cho một thay đổi tương lai, chưa đưa vào thư mục chạy.
 
 ```sql
--- V2__index_requests_by_created_at.sql
+-- V3__index_requests_by_created_at.sql
 CREATE INDEX idx_requests_created_at ON rescue_requests(created_at);
 ```
 
@@ -75,5 +75,5 @@ CREATE INDEX idx_requests_created_at ON rescue_requests(created_at);
 - Sai checksum, thiếu phiên bản hoặc code cũ hơn database thì khôi phục bộ tệp đúng từ Git. Không xóa dòng trong lịch sử để chạy lại.
 - Nếu SQL hoặc khóa ngoại lỗi, xem tên tệp và lỗi SQLite. Xác minh dữ liệu đầu vào và sửa migration chưa phát hành trên database thử nghiệm trước khi chạy lại.
 - [Bộ test](../../src/shared/migrations.test.ts) đối chiếu schema và danh mục, mô phỏng các phiên bản kế tiếp trên SQLite tạm, kiểm tra thứ tự số, chạy lặp, lỗi SQL, khóa ngoại và lịch sử bị sửa. Các phiên bản giả lập chỉ tồn tại trong kiểm thử.
-- Để kiểm tra cạnh tranh, có thể chạy hai backend ở hai cổng với cùng `DB_PATH` thử nghiệm đã có V1 và một V2 tăng bộ đếm. Sau khi cả hai trả lời `/api/health`, kiểm tra chỉ có một dòng V2 và bộ đếm chỉ tăng một lần. Thêm V3 có lệnh ghi rồi lệnh SQL sai, khởi động lại và xác minh cổng không mở, dữ liệu và lịch sử vẫn ở V2.
+- Để kiểm tra cạnh tranh, có thể chạy hai backend ở hai cổng với cùng `DB_PATH` thử nghiệm đã có V2 và một V3 tăng bộ đếm. Sau khi cả hai trả lời `/api/health`, kiểm tra chỉ có một dòng V3 và bộ đếm chỉ tăng một lần. Thêm V4 có lệnh ghi rồi lệnh SQL sai, khởi động lại và xác minh cổng không mở, dữ liệu và lịch sử vẫn ở V3.
 - Khi trình bày thiết kế, có thể dùng sơ đồ trên cho phần khởi động và nhất quán dữ liệu. Phân biệt 11 bảng nghiệp vụ ở mốc V1 với bảng lịch sử kỹ thuật. Migration là trách nhiệm hạ tầng, không phát sinh thêm Use Case của người dùng.
