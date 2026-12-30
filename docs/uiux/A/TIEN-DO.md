@@ -1,5 +1,42 @@
 # A · Nghiên cứu, luồng và báo cáo
 
+## Mốc 17 · Kiểm tra trước khi chốt bài và bàn giao Figma
+
+**B bắt đầu ở [bảng giao việc Figma](figma-flows/README.md).** B chủ động dàn lại các luồng, kiểm tra tương tác và xuất ảnh. A giữ Word, kiểm tra nội dung và tổng hợp kết quả. Dùng [bộ 18 slide](ResQRoad-P1-P6.pptx) làm nguồn duy nhất để tập. Bản 10 slide là bản cũ. Chỉ một người sửa mỗi tệp tại một thời điểm.
+
+**Mốc đối chiếu.** Khi rà, máy và GitHub cùng ở `0a8e25c`. [Word](../BAO-CAO-RESQROAD.docx) chưa có trong commit đó. Đã kiểm tra gói Word và PowerPoint, các ảnh nhúng, đích liên kết trong gói và ảnh xem trước của 18 slide. Chưa kiểm tra lại liên kết Figma trực tuyến hoặc phân trang Word. Không dùng PDF cũ.
+
+| Nguồn đối chiếu | Đã có | Việc còn lại |
+|---|---|---|
+| Thực hành UX, bài 1 mục 3–5. P1 Problem discovery, slide 55 | Chương 1, slide 2–3 có vấn đề, nguồn công khai và các cách tìm trợ giúp. | Phỏng vấn ít nhất 3 người dùng mục tiêu. Dùng Phụ lục A.1, nhóm các quan sát thành nhu cầu và ghi cả bằng chứng trái với M1–M3. |
+| Bài 2 mục 1–3. HCI 07, slide 80, 86, 93 | Hai chân dung giả định, hai hành trình ở bảng 1.4–1.5 và sáu màn hình minh họa ở hình 1.1–1.2. Slide 4–5 kể tình huống. | Kiểm chứng Mai và Nam. Gắn chú thích cho từng cảnh. Nên thể hiện trên slide điểm vướng, cảm xúc và thay đổi khi có ứng dụng cho mỗi người. Đề yêu cầu một hành trình, ghi chú buổi báo cáo đề nghị mỗi người một hành trình. |
+| Bài 3–4. P3 Feature set – MVP, slide 74–77. P4 Flow IA design, slide 18, 26, 43 | Chương 2, slide 6–9 và 16–17 có 7 story, MVP, HTA, hai loại luồng, sitemap, điều hướng và truy vết. Bốn PNG trong [so-do](so-do/) trùng từng byte với ảnh ở hai tệp. | B trình bày U01, T01 và phóng to U02. U03 hỗ trợ câu hỏi điều hướng. Tách luồng trên Figma là lựa chọn trình bày của nhóm. |
+| Bài 5 mục 1–3. P5 UI design, slide 79 | Chương 3, slide 10–13 và [HTML](../B/demo.html). 14 cặp ảnh và wireframe. Theo [nguồn B](../B/THIET-KE.md), 6 ảnh màu từ Figma và 8 từ HTML. | B kiểm tra các lỗi và gửi ảnh UI Kit dự phòng. S02-P, S03-B, S03-C nằm ngoài bộ 14 cặp. Chỉ cần bổ sung nếu minh họa các nhánh đó. |
+| Bài 6 mục 1–5. P6 Evaluation UX UI, slide 30–39 | Chương 4, Phụ lục A.2, slide 14–15 có H1–H6 trong Word, K1 nội bộ và kế hoạch T1–T4. | Hai người trong nhóm cùng tổ chức thử với ít nhất 2 người dùng trên cùng phiên bản. Ghi hồ sơ ẩn danh, bối cảnh, thao tác, thời gian, lỗi, hỗ trợ, hài lòng. Tổng hợp số tự hoàn thành trên số được thử theo nhiệm vụ, phát hiện, nguyên tắc vi phạm, mức 0–4 và đề xuất sửa. Cập nhật Chương 4, kết luận và slide 14–15 theo dữ liệu thực. |
+
+**Trước khi trình bày.** A hoàn thiện bìa ba dòng, xử lý nhãn “Minh họa UX của nhóm” ở Phụ lục B khi có link chính thức, tạo mục lục trong Word sau khi chốt nội dung. B dùng tên học phần trên slide 1, đổi “Kế hoạch P6” ở slide 15, cập nhật nguồn trong ghi chú theo số hình và mục thay cho số trang cũ. Slide 8 cần phóng to để đọc. Slide 16–18 dự phòng khi hỏi về HTA, truy vết và AI. [Chia phần nói](NOI-DUNG-SLIDE.md).
+
+## Mốc 12–14 · Nguồn hình và quyết định cũ
+
+- Có bốn [ảnh tham khảo](figma-flows/preview/) cho U01–U03 và T01. Bản vẽ trực tuyến thử trong Drafts của A sai một số mã và phạm vi. Không dùng để trình bày. Việc dựng lại đã giao B.
+- Lần kiểm tra trước ghi nhận ba trang trong file nhóm gồm 01 · Hi-fi & Prototype, 02 · Wireframe. và 03 · UI Kit. A tự dọn vùng “A · Phân tích UX ResQRoad / P2–P4” nếu còn, chọn theo tên lớp cha trên trang 02. Tọa độ cũ thuộc ảnh S02. Giữ đủ 14 wireframe. Word đã gỡ liên kết đến 49:352.
+
+## Mốc 11 · Đối chiếu đầu ra và chuẩn bị demo
+
+**Tình trạng đồng bộ.** Commit `0a8e25c` đã có [18 slide](ResQRoad-P1-P6.pptx) và [4 PNG](so-do/), chưa có DOCX. Khi cập nhật báo cáo, kiểm tra tên tệp bằng `git diff --cached --name-only` trước khi commit. Không dùng PDF cũ. B dùng bản 18 slide để ghép, bản 10 slide trong B là bản nháp trước đó.
+
+**Bản Word.** [Hình 2.1–2.4](../BAO-CAO-RESQROAD.docx) đã dùng nguyên PNG ở các slide 16, 7, 8 và 9 theo thứ tự. Phụ lục B ghi cách dựng sơ đồ. Xem [bảng đối chiếu và ba tình huống demo](P3-P4-MVP-LUONG.md#nguồn-hình-cho-báo-cáo-và-trình-chiếu) khi chuẩn bị trả lời câu hỏi của giảng viên.
+
+| Hạng mục | Đã có | Việc cần chốt |
+|---|---|---|
+| Nghiên cứu và chân dung | [Ba nguồn công khai](P1-NGUON.md), ba tình huống, [hai chân dung giả định và hai hành trình](P2-HANH-TRINH.md), kịch bản sáu cảnh | A thu thập ít nhất ba phỏng vấn, nhóm các ý chính và đối chiếu lại Mai, Nam, hành trình và nhu cầu. Chú thích từng cảnh theo hành động và bối cảnh khi hoàn thiện. |
+| Phạm vi và luồng | [Bảy câu chuyện, bản đồ câu chuyện, MVP, bốn sơ đồ, danh mục màn hình và điều hướng](P3-P4-MVP-LUONG.md) | A và B tập giải thích một chuỗi từ nhu cầu đến ca sử dụng, màn hình và tiêu chí đánh giá. Dùng nguyên bộ ảnh màu cho Word và slide. |
+| Bản mẫu | Theo lần kiểm tra Figma ghi bên dưới, có ba trang, 17 khung hi-fi, 14 ảnh wireframe và 10 thành phần. Có [HTML ngoại tuyến](../B/demo.html). | B kiểm tra lại H1, H2, H5 và H6. Xem xét ba wireframe biến thể S02-P, S03-C, S03-B nếu cần minh họa. Không chạy lại plugin tạo hàng loạt trên vùng đã có ảnh. |
+| Đánh giá | [Sáu nhận xét nội bộ, một phép thử logic và bốn nhiệm vụ](P6-DANH-GIA.md) cùng phiếu trống | Hai người thống nhất phiên bản, thử với ít nhất hai người dùng, ghi lỗi, thời gian, tỷ lệ hoàn thành, mức hài lòng và đề xuất sửa. Cập nhật Chương 4 và slide 14–15 sau thử. |
+| Báo cáo và trình bày | Word bốn chương, kết luận, tài liệu tham khảo, hai phụ lục. Bài trình chiếu có 15 slide chính và 3 slide phụ lục. | A chốt bìa, mục lục và phân trang. B sửa dòng “Bài thực hành UX/UI” trên slide mở đầu cho thống nhất với tên học phần, thử liên kết slide 10–11 trên máy trình chiếu và rà số trang trong ghi chú. |
+
+**Đối chiếu đề.** Thực hành UX, phần 1 mục 3 và 5, phần 2 mục 1–3, phần 3 mục 1–3, phần 4 mục 1–4, phần 5 mục 1–3 và phần 6 mục 1–5. Xem thêm *P4 User Flow IA* slide 20, *P4 Flow IA design* slide 26, *P5 UI design* slide 79 và *P6 Evaluation UX UI* slide 39. Ưu tiên chứng minh được luồng trên bản mẫu và bổ sung bằng chứng nghiên cứu. Việc dựng lại bốn sơ đồ trên Figma là tùy chọn.
+
 ## Mốc 10 · Báo cáo cuối học phần
 
 - A phụ trách [bản Word dùng chung](../BAO-CAO-RESQROAD.docx). B đối chiếu theo chương và số hình khi ghép bài trình bày. Các mã P1–P6 chỉ dùng trong tài liệu điều phối.

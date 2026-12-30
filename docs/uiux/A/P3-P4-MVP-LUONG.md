@@ -131,4 +131,23 @@ Hai bước tạo yêu cầu có thứ tự phụ thuộc, nên dùng nút đi t
 
 Căn cứ phương pháp gồm *Thực hành UX.docx*, Bài 3 mục 2–3 và Bài 4 mục 1–4, *P3 Feature set – MVP*, slide 57, 74–75, 77, *P4 Flow IA design*, slide 18, 43, *P4 User Flow IA*, slide 20, 38–49 và *HCI 08 Task Analysis*, slide 24, 98.
 
-**Sơ đồ màu dùng trong PowerPoint.** [HTA](so-do/01-hta.png), [Task flow](so-do/02-task-flow.png), [User flow](so-do/03-user-flow.png) và [Sitemap](so-do/04-sitemap.png). Hình 2.1–2.4 ở Chương 2 trong [báo cáo Word](../BAO-CAO-RESQROAD.docx) dùng nét đen để in. User flow minh họa luồng #19, còn sơ đồ Mermaid phía trên ghi thêm nhánh đổi dịch vụ và xem Minh Long.
+### Nguồn hình cho báo cáo và trình chiếu
+
+Thống nhất dùng nguyên PNG màu từ [thư mục sơ đồ](so-do/) khi chèn vào [Word](../BAO-CAO-RESQROAD.docx) và [PowerPoint](ResQRoad-P1-P6.pptx). Chỉ áp dụng kiểu đen trắng cho phần trình bày văn bản và bảng. Nếu thay đổi luồng, cập nhật hình nguồn trước rồi thay cùng một ảnh ở cả hai tệp.
+
+| Ảnh đã xuất | Vị trí trong Word | Slide | Câu hỏi hình trả lời |
+|---|---|---|---|
+| [HTA](so-do/01-hta.png) | Hình 2.1 | 16 | Người lái phải làm những việc nào, khi nào được bỏ qua hoặc lặp lại? |
+| [Task flow](so-do/02-task-flow.png) | Hình 2.2 | 7 | Khi GPS đúng, người lái làm gì để gửi yêu cầu và biết đã gửi thành công? |
+| [User flow](so-do/03-user-flow.png) | Hình 2.3 | 8 | Khi mất GPS hoặc muốn xem lại giá, người lái đi theo nhánh nào để tiếp tục? |
+| [Sitemap](so-do/04-sitemap.png) | Hình 2.4 | 9 | Vì sao trang chính tách lối tạo yêu cầu và lối xem đơn đang xử lý? |
+
+**Cách tạo hình.** Đầu vào gồm mục tiêu người lái, ca sử dụng UC03, UC04, UC09, UC14, mã màn hình và các điều kiện chuyển bước của đơn #19. Codex hỗ trợ dựng hình bằng Python và ReportLab. Bốn bản vẽ vector được kết xuất ở tỷ lệ 2× thành PNG rộng 2.400 px. Sơ đồ Mermaid phía trên diễn tả thêm nhánh đổi dịch vụ và xem Minh Long, không phải tệp trực tiếp sinh ra PNG.
+
+**Vai trò của Figma.** Đề Thực hành UX, phần 4 mục 1–4 yêu cầu phân tích nhiệm vụ, luồng tác vụ, luồng người dùng và kiến trúc thông tin. Phần 5 mục 2–3 yêu cầu wireframe thể hiện luồng và phát triển bản mẫu. Phụ lục công cụ của phần 4 gợi ý FlowMapp AI và plugin Figma. Nhóm dùng Figma để trình diễn tương tác. Chưa thấy quy định phải dựng lại bốn hình trên trong Figma.
+
+**Khi demo.** Theo *P4 User Flow IA*, slide 20 và *P4 Flow IA design*, slide 26, cần chỉ ra luồng chính, luồng thay thế, lỗi, danh mục màn hình và cách điều hướng. Dùng ba tình huống dưới đây để kiểm tra bản mẫu trước khi báo cáo.
+
+1. GPS đúng, chọn An Phát rồi gửi. Chỉ vào mã #19 ở S04-W và giải thích vì sao đây là mốc kết thúc tác vụ gửi.
+2. Mất GPS ở S02-E, đặt ghim tại S02-G, xem lại ở S02-V và thử đặt lại trước khi xác nhận về S02-M. Dùng HTML nếu cần minh họa việc giữ dữ liệu nhập hoặc chặn mô tả quá ngắn.
+3. Từ S04-Q mở S04-D, quay lại để đối chiếu tổng tiền rồi mới duyệt. Phân biệt S04-A với S04-T, sau đó về S01-T và mở lại đúng đơn. Nút quay lại chỉ đóng hộp thoại. Bản mẫu chưa có nhánh từ chối báo giá.
