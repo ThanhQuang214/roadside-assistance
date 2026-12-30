@@ -1,23 +1,109 @@
-﻿// Local development plugin for the dedicated UI/UX file only.
-async function build(){
-const p=figma.currentPage;if(p.id!=='0:1')throw Error('page')
-const W='FFFFFF',B='2563EB',I='142641',M='526681',L='EAF1FF',G='F5F8FC',A='92400E',S='166534',E='D8E2EF'
-const color=h=>({r:parseInt(h.slice(0,2),16)/255,g:parseInt(h.slice(2,4),16)/255,b:parseInt(h.slice(4),16)/255}),paint=h=>[{type:'SOLID',color:color(h)}]
-for(let style of ['Regular','Semi Bold','Bold'])await figma.loadFontAsync({family:'Inter',style})
-function put(a,n,x,y,w,h,c,r=0){a.appendChild(n);n.x=x;n.y=y;n.resize(w,h);n.fills=paint(c);n.cornerRadius=r;return n}
-function box(a,x,y,w,h,c,r=0,name='Surface'){let n=put(a,figma.createRectangle(),x,y,w,h,c,r);n.name=name;return n}
-function t(a,s,x,y,z=15,c=I,b=0,align=0){let n=figma.createText();a.appendChild(n);n.fontName={family:'Inter',style:['Regular','Semi Bold','Bold'][b]};n.fontSize=z;n.characters=s;n.fills=paint(c);n.x=Math.round(x-n.width*align);n.y=y;if(align===.5){n.textAutoResize='HEIGHT';n.resize(a.width-16,n.height);n.x=8;n.textAlignHorizontal='CENTER'}n.name=s.split('\n')[0];return n}
-function frame(a,name,x,y,w,h,c,r=0,comp=false){let n=put(a,comp?figma.createComponent():figma.createFrame(),x,y,w,h,c,r);n.name=name;return n}
-function inst(a,k,x,y,labels=[]){let n=k.createInstance();a.appendChild(n);n.x=x;n.y=y;let ts=n.children.filter(q=>q.type==='TEXT');labels.forEach((s,i)=>{let v=ts[i];if(!v)throw Error(k.name);let mid=v.x+v.width/2;v.characters=s;});return n}
+﻿const names = ['01 · Hi-fi & Prototype', '02 · Wireframe', '03 · UI Kit']
+const codes = 'S01 S02 S03 S03-L S04-W S04-Q S04-D S04-A S04-T S01-T S02-E S02-G S02-V S02-M S02-P S03-C S03-B'.split(' ')
+const grey = value => [{type:'SOLID', color:{r:value,g:value,b:value}}]
 
-if(!p.name.startsWith('ResQRoad') || p.children.some(n=>n.name.startsWith('WF /')))throw Error('Kiểm tra đúng trang và các wireframe hiện có')
-let k=await figma.getNodeByIdAsync('2:128');if(!k||k.type!=='COMPONENT'||k.name!=='Map/LocationPicker'||!k.parent||k.parent.id!=='2:80')throw Error('map');k.clipsContent=true
-const ids={"S01":"3:4","S01-T":"3:49","S02":"3:93","S02-M":"3:152","S02-E":"3:209","S02-G":"3:266","S02-V":"3:310","S02-P":"3:354","S03":"3:369","S03-C":"3:402","S03-L":"3:435","S03-B":"3:464","S04-W":"3:484","S04-Q":"3:527","S04-D":"3:554","S04-A":"3:589","S04-T":"3:614"},out=[]
-let j=0;for(let id of ['S01','S02','S02-G','S03','S04-W','S04-Q','S04-D','S04-A','S04-T']){
-let src=await figma.getNodeByIdAsync(ids[id]);if(!src||src.type!=='FRAME'||src.parent!==p||!src.name.startsWith(id+' ·'))throw Error(id)
-let w=frame(p,'WF / '+id,j%5*450,2950+Math.floor(j/5)*940,390,844,W);j++
-for(let n of src.children){if(n.type==='TEXT'){let a=n.clone();w.appendChild(a);a.x=n.x;a.y=n.y;a.fills=paint('343434')}else if(n.type==='INSTANCE'||n.type==='FRAME'){let r=box(w,n.x,n.y,n.width,n.height,'EEEEEE',5);r.strokes=paint('ACACAC');let label=n.name.includes('Map')||n.name.includes('ghim')?'Bản đồ và ghim':n.findAll(v=>v.type==='TEXT').map(v=>v.characters).join('  ·  ');let a=t(w,label,12,n.y+6,13,'343434',1);a.textAutoResize='HEIGHT';a.resize(n.width-14,a.height);a.x=n.x+7;a.y=n.y+(n.height-a.height)/2;a.textAlignHorizontal='CENTER'}else if(n.width===390){let a=box(w,0,0,390,844,'333333');a.opacity=.6}}
-out.push(w.id)}
-return out.length
+function unique(list, label) {
+  if (list.length !== 1) throw Error('Cần đúng một ' + label + '. Kiểm tra lại file ResQRoad.')
+  return list[0]
 }
-build().then(count=>figma.closePlugin('Đã tạo '+count+' wireframe và giới hạn bản đồ.')).catch(e=>figma.closePlugin(String(e)))
+
+// Rebuild the layout using independent, editable layers without prototype links.
+function draw(src, parent) {
+  if (!src.visible) return
+  const isText = src.type === 'TEXT'
+  const isMap = src.name === 'Map/LocationPicker'
+  const group = 'children' in src && !isMap
+  const node = isText ? figma.createText() : group ? figma.createFrame() : figma.createRectangle()
+  parent.appendChild(node)
+  node.name = isMap ? 'Bản đồ và ghim' : src.name
+  node.opacity = src.opacity
+  if (isText) {
+    node.fontName = {family:'Inter',style:src.fontName !== figma.mixed && /Bold/.test(src.fontName.style) ? 'Bold' : 'Regular'}
+    node.fontSize = src.fontSize === figma.mixed ? 15 : src.fontSize
+    node.characters = src.characters
+    node.textAlignHorizontal = src.textAlignHorizontal
+    node.textAutoResize = 'HEIGHT'
+    node.resize(src.width,src.height)
+    node.fills = grey(.14)
+  } else {
+    node.resize(src.width,src.height)
+    const fill = src.fills !== figma.mixed && src.fills && src.fills[0]
+    const dark = fill && fill.type === 'SOLID' && fill.color.r < .3
+    node.fills = isMap ? grey(.87) : !fill ? [] : grey(dark ? (src.opacity < 1 ? .14 : .77) : fill.type === 'SOLID' && fill.color.r === 1 && fill.color.g === 1 ? 1 : .94)
+    if (isMap || src.type === 'INSTANCE' || src.strokes.length) node.strokes = grey(.56)
+    if (group) {
+      node.clipsContent = true
+      for (const child of src.children) draw(child,node)
+    }
+  }
+  node.relativeTransform = src.relativeTransform
+  if (isMap) {
+    const label = figma.createText()
+    parent.appendChild(label)
+    label.fontName = {family:'Inter',style:'Bold'}
+    label.characters = 'Bản đồ và ghim'
+    label.x = src.x + (src.width-label.width)/2
+    label.y = src.y + (src.height-label.height)/2
+  }
+}
+
+async function build() {
+  await figma.loadAllPagesAsync()
+  const pages = figma.root.children
+  const home = unique(pages.filter(p => p.children.some(n => n.type === 'FRAME' && n.name.startsWith('S01 ·'))),'trang S01')
+  const sources = codes.map(code => unique(home.children.filter(n => n.type === 'FRAME' && n.name.startsWith(code+' ·')),code))
+  const kit = unique(pages.flatMap(p => p.children).filter(n => n.type === 'FRAME' && n.name === '03   /   UI kit · ResQRoad'),'UI kit ResQRoad')
+  const map = unique(kit.children.filter(n => n.type === 'COMPONENT' && n.name === 'Map/LocationPicker'),'Map/LocationPicker')
+  const wf = pages.find(p => p.name === names[1])
+  const ui = pages.find(p => p.name === names[2])
+  if (pages.some(p => p !== home && p !== wf && p !== ui) || kit.parent !== home && kit.parent !== ui)
+    throw Error('Có trang khác. Giữ nguyên để tránh di chuyển nhầm.')
+  const old = new Map()
+  for (const p of [home,wf].filter(Boolean)) {
+    for (const n of p.children) {
+      if (n.type !== 'FRAME' || !n.name.startsWith('WF / ')) continue
+      const code = n.name.slice(5).split(' ')[0]
+      if (old.has(code)) throw Error('Wireframe trùng mã '+code)
+      old.set(code,n)
+    }
+  }
+  await Promise.all(['Regular','Bold'].map(style => figma.loadFontAsync({family:'Inter',style})))
+  const wire = wf || figma.createPage()
+  wire.name = names[1]
+  const library = ui || figma.createPage()
+  library.name = names[2]
+  if (!wf) wire.backgrounds = home.backgrounds
+  if (!ui) library.backgrounds = home.backgrounds
+  home.name = names[0]
+  if (kit.parent === home) {
+    library.appendChild(kit)
+    kit.x = 0
+    kit.y = 0
+  }
+  map.clipsContent = true
+  await figma.setCurrentPageAsync(wire)
+  let created = 0
+  for (const [i,src] of sources.entries()) {
+    const code = codes[i]
+    let frame = old.get(code)
+    if (frame && frame.parent === wire) continue
+    if (!frame) {
+      frame = figma.createFrame()
+      try {
+        frame.resize(src.width,src.height)
+        for (const child of src.children) draw(child,frame)
+        frame.name = 'WF / '+code
+      } catch (error) {
+        frame.remove()
+        throw error
+      }
+      created++
+    }
+    wire.appendChild(frame)
+    frame.x = i%5*470
+    frame.y = Math.floor(i/5)*960
+  }
+  figma.viewport.scrollAndZoomIntoView(wire.children.slice(0,3))
+  return 'Đã tách 3 trang. Thêm '+created+' wireframe.'
+}
+build().then(message => figma.closePlugin(message)).catch(error => figma.closePlugin(String(error)))

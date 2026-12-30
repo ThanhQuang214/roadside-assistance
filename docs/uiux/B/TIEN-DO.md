@@ -2,6 +2,10 @@
 
 [File Figma Design riêng](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV) · [Phạm vi](../PHAM-VI.md)
 
+## 30/12/2026 · Tách trang Figma
+
+Codex nhận yêu cầu “t cần chia làm nhiều tab chứ để chung rối quá” cùng ảnh canvas và danh sách frame v1. Đã cập nhật [plugin cục bộ](figma/manifest.json) để giữ nguyên trang Hi-fi & Prototype, tạo trang Wireframe và chuyển nguyên khung UI Kit sang trang riêng. Chạy theo [hướng dẫn](THIET-KE.md#chạy-thử-và-giới-hạn). Kiểm tra mô phỏng hai lần cho 17 wireframe, không sinh trùng. Figma MCP vẫn hết lượt, chưa áp dụng trên file thật. Sau khi chạy cần kiểm tra lại đường bấm và bố cục.
+
 ## 30/12/2026 · 20:22 · v1
 [PowerPoint nháp 10 slide](ResQRoad-v1.pptx) đã mở và kiểm tra trong PowerPoint. Codex dùng P1-NGUON, NOI-DUNG-SLIDE và ảnh B theo yêu cầu “Tạo sẵn khung slide trong khi chờ nội dung A”. Đã tách tình huống giả định ở slide 4 và kế hoạch P6 ở slide 10. Khi A có persona, hành trình, story map và quan sát thật, bổ sung vào slide 4–5 và 10. Bản demo ngoại tuyến trước P6 ở commit fe7a664. Vẫn cần kiểm tra quyền Figma của A, giới hạn nét bản đồ và đưa wireframe vào file online.
 
