@@ -2,6 +2,9 @@
 
 [File Figma Design riêng](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV) · [Phạm vi](../PHAM-VI.md)
 
+## 30/12/2026 · 20:22 · v1
+[PowerPoint nháp 10 slide](ResQRoad-v1.pptx) đã mở và kiểm tra trong PowerPoint. Codex dùng P1-NGUON, NOI-DUNG-SLIDE và ảnh B theo yêu cầu “Tạo sẵn khung slide trong khi chờ nội dung A”. Đã tách tình huống giả định ở slide 4 và kế hoạch P6 ở slide 10. Khi A có persona, hành trình, story map và quan sát thật, bổ sung vào slide 4–5 và 10. Bản demo ngoại tuyến trước P6 ở commit fe7a664. Vẫn cần kiểm tra quyền Figma của A, giới hạn nét bản đồ và đưa wireframe vào file online.
+
 ## 30/12/2026 · 20:20 · v1
 Đã có [demo ngoại tuyến](demo.html), [14 wireframe](wireframe/), [14 ảnh](anh/) và [phần viết P4–P5, nhật ký AI](THIET-KE.md). Tải demo.html rồi mở bằng trình duyệt. Đã thử bằng Edge qua Playwright từ S01, mất GPS, sửa và giữ mốc địa chỉ, quay lại khi duyệt, chờ xuất phát và mở lại đơn. Dùng commit này làm mốc ngoại tuyến trước P6. Chưa có kết quả người dùng. [Plugin cục bộ](figma/) đã kiểm cú pháp, chưa chạy trên file Figma. Còn ghép slide nháp.
 
