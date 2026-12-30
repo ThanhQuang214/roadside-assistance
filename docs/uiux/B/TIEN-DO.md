@@ -2,6 +2,9 @@
 
 [File Figma Design riêng](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV) · [Phạm vi](../PHAM-VI.md)
 
+## 30/12/2026 · 20:20 · v1
+Đã có [demo ngoại tuyến](demo.html), [14 wireframe](wireframe/), [14 ảnh](anh/) và [phần viết P4–P5, nhật ký AI](THIET-KE.md). Tải demo.html rồi mở bằng trình duyệt. Đã thử bằng Edge qua Playwright từ S01, mất GPS, sửa và giữ mốc địa chỉ, quay lại khi duyệt, chờ xuất phát và mở lại đơn. Dùng commit này làm mốc ngoại tuyến trước P6. Chưa có kết quả người dùng. [Plugin cục bộ](figma/) đã kiểm cú pháp, chưa chạy trên file Figma. Còn ghép slide nháp.
+
 ## 30/12/2026 · 20:15 · v1
 Figma Starter đã hết lượt MCP khi chuẩn bị ghi wireframe. Kiểm tra ảnh thấy nét bản đồ tràn qua chữ S01, S02-G/V và nhãn S04-W/T. Trong UI kit, bật **Clip content** cho [Map/LocationPicker](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV?node-id=2-128). Chưa dùng bản online cho P6 trước khi sửa. Ảnh Q/D/A và S02, S03 có thể dùng cho báo cáo. B đang làm bản ngoại tuyến và wireframe.
 

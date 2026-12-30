@@ -1,0 +1,15 @@
+﻿{
+  "name": "ResQRoad – Wireframe v1",
+  "id": "1599000000000019241",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}
