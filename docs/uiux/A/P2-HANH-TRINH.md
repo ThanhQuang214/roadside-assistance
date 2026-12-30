@@ -4,6 +4,15 @@
 
 Các chân dung dưới đây là **proto-persona**, xây từ [nghiên cứu tài liệu và tình huống M1–M3](P1-NGUON.md). Tên là hư cấu. Hành động, suy nghĩ và cảm xúc là giả thuyết phục vụ thiết kế. Phỏng vấn cần kiểm chứng cả trường hợp người lái nhờ bạn đồng hành tự xử lý được, vì khi ấy nhu cầu gọi dịch vụ có thể không xuất hiện.
 
+### Hình dùng trong báo cáo và khi tập nói
+
+| Nhân vật | Chân dung trong Word | Bản đồ hành trình để phóng to |
+|---|---|---|
+| Mai | [Hình 1.1](nguoi-dung/persona-mai.png) | [Bảng 1.4, ảnh dùng trên slide 4](nguoi-dung/hanh-trinh-mai.png) |
+| Nam | [Hình 1.2](nguoi-dung/persona-nam.png) | [Bảng 1.5, ảnh dùng trên slide 5](nguoi-dung/hanh-trinh-nam.png) |
+
+Giữ hành trình dạng bảng trong Word để sửa sau phỏng vấn. Slide 4 và 5 dùng phần avatar của từng thẻ cùng bản đồ hành trình ngang 16:9. [Mã dựng hình](nguoi-dung/dung-hinh.cjs) dùng Node.js, thư viện @napi-rs/canvas và phông Arial. Sau khi cập nhật nội dung, chạy `node dung-hinh.cjs` từ thư mục chứa mã, kiểm tra bốn PNG rồi thay các hình tương ứng trong tài liệu. Các minh họa do nhóm dựng từ kịch bản giả định, không đại diện cho người tham gia nghiên cứu.
+
 ## Mai · Người cần mô tả chỗ đứng bằng mốc quen thuộc
 
 **Bối cảnh M1–M2.** Trên đường về muộn, Mai nhận ra cổng trường gần chỗ xe hỏng nhưng không biết số nhà. Điện thoại chưa cấp quyền vị trí. Mục tiêu là hẹn đúng điểm và tránh phải đọc lại toàn bộ thông tin.
@@ -36,7 +45,7 @@ Các chân dung dưới đây là **proto-persona**, xây từ [nghiên cứu t�
 
 ## Kịch bản storyboard · Một lần gọi cứu hộ của Mai
 
-Bảng này là kịch bản cho sáu khung hình. Khi dàn trang cần minh họa cả bối cảnh và cảm xúc của Mai, nhất là cảnh 1. Các ảnh giao diện đính kèm minh họa điểm chạm. Theo [ghi chú của B](../B/THIET-KE.md), cảnh 2, 3, 6 dùng ảnh HTML, cảnh 4, 5 dùng ảnh Figma.
+Hình 1.3–1.4 trong Word trình bày sáu cảnh với chú thích riêng. Cảnh 1 dùng ảnh trang chính S01 kèm mô tả hoàn cảnh của Mai. Các ảnh giao diện đính kèm minh họa điểm chạm. Theo [ghi chú của B](../B/THIET-KE.md), cảnh 2, 3, 6 dùng ảnh HTML, cảnh 4, 5 dùng ảnh Figma.
 
 | Cảnh | Khung hình và hành động | Điểm cần truyền đạt |
 |---|---|---|

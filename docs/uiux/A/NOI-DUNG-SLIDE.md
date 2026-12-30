@@ -1,67 +1,137 @@
-# Trình bày ResQRoad
+# ResQRoad · Lời thuyết trình cho hai người
 
-## Bản ghép 18 slide
+Dùng [bản A gồm 18 slide](ResQRoad-P1-P6.pptx). A mở câu chuyện và giải thích phạm vi ở slide 1–8. B trình bày điều hướng và chạy demo ở slide 9–13. A trở lại ở slide 14–15 để kết luận. Giữ slide 15 trên màn hình khi mời đặt câu hỏi. Chỉ mở slide 16–18 khi cần.
 
-[Mở bản ghép](ResQRoad-P1-P6.pptx). Nhóm có thể trình chiếu trực tiếp hoặc B lấy các trang cần thiết vào bản đang chỉnh. Không ghép nối cả hai bộ vì đã có đủ nội dung bản v1. Nếu dùng bản ghép, đề xuất chia phần nói như sau.
+**Chuẩn bị trước buổi nói.** B mở sẵn [prototype từ S01](https://www.figma.com/proto/qpgIuNJpbUiclOk7iQfGLV/ResQRoad?page-id=0%3A1&node-id=3-4&starting-point-node-id=3%3A4&scaling=scale-down), [demo HTML cục bộ](../B/demo.html) và U02 nếu B đã bàn giao. Thử đường dẫn ở slide 10 trong chế độ trình chiếu. Slide 11 dẫn đến UI Kit, chỉ mở khi cần giải thích thành phần. Các chỉ dẫn in nghiêng dành cho người thao tác. Tên nút dưới đây theo HTML. Figma dùng dữ liệu cố định.
 
-| Người | Slide | Cách chuyển phần |
-|---|---|---|
-| A | 1–5 | Mở bằng câu hỏi xe thủng lốp lúc tiệm đã đóng cửa. Giới thiệu nguồn công khai, rồi hai tình huống giả định. Mai lo nhầm cổng, Nam muốn biết có đáng trả thêm để được hỗ trợ sớm hơn. |
-| A | 6–8 | Giải thích cách chọn MVP. Dừng task flow ở mã đơn, sau đó chỉ hai đường quay lại trong user flow. Chuyển cho B bằng câu “Vậy khi đã có đơn, người lái tìm lại nó ở đâu?” |
-| B | 9–13 | Chỉ hai lối vào ở trang chính. Slide 10 mở prototype từ S01, slide 11 có link UI kit. Trình diễn mất GPS, chọn An Phát, xem lại giá, duyệt và mở lại đơn. Nếu đã demo trực tiếp, chỉ dừng ở ảnh cần giải thích. |
-| A | 14–15 | Tách các lỗi nhóm tự phát hiện khỏi kế hoạch thử với ít nhất hai người. Dừng phần chính ở slide 15. |
-| Cả hai | 16–18 | Khi thầy hỏi, mở 16 cho HTA, 17 cho quan hệ giữa nhu cầu, yêu cầu, use case và phép thử, 18 cho đầu vào AI và cách kiểm tra. |
+## A · Từ một lần hỏng xe đến đơn cứu hộ
 
-**Trước khi trình chiếu**, mở sẵn [demo ngoại tuyến](../B/demo.html) và thử đường dẫn Figma từ chế độ trình chiếu. Nếu bản đồ online còn che chữ hoặc mạng yếu, dùng HTML và nêu rõ phiên bản. Đọc phần Notes của từng slide để xem lời dẫn và nguồn. Hai bạn chốt một tệp duy nhất trước khi nộp.
+### Slide 1 · ResQRoad
 
-## Đối chiếu với bản v1 của B
+“Nếu đang trên đường về nhà buổi tối mà xe bị thủng lốp, thầy và các bạn sẽ gọi cho ai? Giả sử đã có người nhận lời, làm sao mình biết họ sẽ đến đúng chỗ và mình cần trả bao nhiêu? Nhóm em sẽ đi từ hai câu hỏi đó đến một đơn cứu hộ mẫu.”
 
-Đã đối chiếu 10 slide ở `e82b176`. Số dưới đây theo bản đó. Giữ các slide 1–3 và 6–9 làm khung. Tách 4 và 5 thành các trang ngắn nếu cần, tránh thu nhỏ chữ. Phần 10 tách rà soát nội bộ khỏi thử nghiệm với người dùng.
+### Slide 2 · Khi tiệm sửa xe đã đóng cửa
 
-## Hình ghép sau slide 5 của bản v1
+“Trong phóng sự về đội SOS Bà Điểm của Báo Tin tức và Dân tộc, một người đi làm về bị nổ lốp, phải dắt xe cho đến khi có người đi đường giúp gọi đội SOS. Nếu hôm đó không gặp người giúp, người lái sẽ tìm ai còn nhận việc bằng cách nào?”
 
-- Đặt [task flow](so-do/02-task-flow.png) ở cuối trang phạm vi MVP. Nói “Khi thấy mã #19, khách đã gửi xong. Công ty vẫn chưa báo tổng tiền.”
-- Dành một trang cho [user flow](so-do/03-user-flow.png). Theo chiều mũi tên, chỉ hai vòng đặt lại ghim và quay lại từ hộp thoại. Đường đứt là phản hồi tự động. Phút di chuyển của đội tính từ lúc xuất phát.
-- Dùng [sitemap](so-do/04-sitemap.png) để giải thích hai lối vào, vì sao chọn nút theo bước và vì sao hộp thoại duyệt giá thuộc chi tiết đơn. Để [HTA](so-do/01-hta.png) trong phần dự phòng khi thầy hỏi cách phân rã nhiệm vụ.
-- Xem mục 1.4–1.5 về chân dung và kịch bản, mục 2.2 về MVP và mục 4.3 về kế hoạch thử trong [báo cáo Word](../BAO-CAO-RESQROAD.docx). PDF chỉ dùng để kiểm tra bố cục ở bước cuối.
+*Dừng một nhịp.* “Đây là một trường hợp báo chí ghi nhận. Nhóm em vẫn cần ba cuộc phỏng vấn để tìm hiểu người đi xe xử lý ra sao trong hoàn cảnh của họ.”
 
-## Slide 4 · Hai người lái có thể vướng ở hai thời điểm khác nhau
+### Slide 3 · Người lái biết giá ở bước nào?
 
-**Trên slide** · Hai chân dung giả định từ [tình huống M1–M3](P1-NGUON.md).
+“Theo quy trình ZuttoRide công bố, khách chọn sự cố và xác định vị trí để tổng đài điều phối. Với Hello Thợ, khách mô tả qua điện thoại rồi thợ đến kiểm tra và báo giá. Khi thiết kế ResQRoad, nhóm em đặt thêm một câu hỏi. Nếu giá thay đổi sau khi chọn đội, khách sẽ thấy khoản chênh lệch và quyết định ở đâu?”
 
-| Mai, đi làm về muộn | Nam, chạy xe qua nhiều khu vực |
-|---|---|
-| Nhận ra cổng trường nhưng không biết số nhà. Muốn thợ tìm đúng nơi khi GPS bị từ chối. | Muốn biết có đáng trả thêm để được hỗ trợ sớm hơn và khi nào phải có mặt ở điểm hẹn. |
-| Nhờ chỉ đường → mô tả qua điện thoại → lo thợ đến nhầm cổng. | Hỏi nhiều nơi → nhận giá khác nhau → gọi lại hỏi thợ đã đi chưa. |
-| Đề xuất đặt ghim, xem lại mốc và giữ thông tin đã nhập. | Đề xuất so sánh, duyệt tổng tiền và tách lúc nhận đơn khỏi lúc xuất phát. |
+### Slide 4 · Mai hẹn thợ ở cổng nào?
 
-**Lời nói.** “Hai người có thể cùng bị thủng lốp. Với Mai, một cuộc gọi vẫn chưa giải quyết được chuyện đứng ở cổng nào. Với Nam, có người nhận đơn rồi vẫn còn câu hỏi bao giờ đội xuất phát. Đây là hai giả thuyết thiết kế cần kiểm chứng.”
+*Chỉ vào cột “Hẹn chỗ”, sau đó sang “Xác nhận” và ảnh điểm hẹn bên trái. Khi cần phóng to, mở [chân dung](nguoi-dung/persona-mai.png) hoặc [hành trình của Mai](nguoi-dung/hanh-trinh-mai.png).*
 
-**Hình.** Dùng [S02-V](../B/anh/S02-V.png) cạnh Mai và [S04-A](../B/anh/S04-A.png) cạnh Nam. Nếu tách trang, dùng hành trình chi tiết tại [P2](P2-HANH-TRINH.md).
+“Mai và Nam là hai chân dung giả định của nhóm em. Nếu gọi điện, Mai có thể đọc tên trường nhưng thợ vẫn đến nhầm cổng. Điểm dễ nhầm nằm ở bước hẹn chỗ. Vì vậy, khi điện thoại chưa cho phép định vị, Mai có thể đặt ghim, xem lại tên cổng và sửa trước khi tìm đội. Khi thử bản mẫu, nhóm sẽ quan sát xem người dùng có tự phát hiện ghim sai hay không.”
 
-## Slide 5 · Chọn MVP theo ba quyết định của người lái
+### Slide 5 · Nam có nên trả thêm để thợ đến sớm?
 
-| Việc cần làm | Phần phải có | Cách nhận ra đã xong |
-|---|---|---|
-| Hẹn đúng chỗ | Kiểm tra ghim, xử lý mất GPS và mô tả sự cố | Có điểm hẹn đã xác nhận |
-| Chọn và gọi đội | So sánh dịch vụ, gửi một lần, nhận mã đơn | Có đơn #19 chờ công ty báo giá |
-| Duyệt và chờ | Xem tổng, kiểm tra lại, duyệt và theo dõi | Biết đội đã xuất phát hay còn chờ |
+*Đối chiếu cột “Nhận báo giá” với “Theo dõi”. Chỉ thẻ đơn #19 khi nói về việc mở lại đơn. Khi cần phóng to, mở [chân dung](nguoi-dung/persona-nam.png) hoặc [hành trình của Nam](nguoi-dung/hanh-trinh-nam.png).*
 
-**Lời nói.** “UC14 cho biết có những lựa chọn nào. Khách chọn đội và gửi ở UC03 mới có mã theo dõi. Trong UC09, công ty báo giá ở bước 3, khách đồng ý ở bước 4, đội báo xuất phát ở bước 5. Đóng hộp thoại chỉ quay lại xem giá. Khách theo dõi các thay đổi đó ở UC04.”
+“Nam đang vội. Khi gọi từng nơi, anh phải nhớ cả giá lẫn thời gian chờ. Đặt hai đội cạnh nhau, Nam thấy An Phát đắt hơn 15.000 đồng nhưng dự kiến đến sớm hơn 10 phút. Sau khi gửi đơn, anh còn hai câu hỏi. Tổng tiền có thay đổi không? Và khi thấy ‘Đã tiếp nhận’, anh đã nên bắt đầu tính 20 phút chưa?”
 
-**Trang bổ sung sau slide 5.** Đặt đường chính S01 → S02 → S03 → S04 theo hàng ngang. Bên dưới vẽ vòng đặt ghim quay lại S02 và vòng xem lại giá S04-D → S04-Q. Trang chủ có lối mở lại đơn. Giải thích vì sao dùng nút theo bước và hộp thoại tại chỗ. Dùng [story map và sơ đồ](P3-P4-MVP-LUONG.md).
+### Slide 6 · Chọn phạm vi MVP
 
-## Slide 6–9 · Kịch bản demo
+*Chỉ theo hàng đầu của bảng, từ trái sang phải.* “Với Mai, mục tiêu là hẹn đúng chỗ. Việc cô làm là kiểm tra vị trí. Chi tiết giao diện giúp cô làm được việc đó là nút đặt lại ghim. Cũng theo cách này, nhóm chọn những việc Nam cần làm tiếp theo, từ so sánh đội, gửi yêu cầu đến duyệt giá và theo dõi. Bản mẫu mô phỏng phản hồi của công ty. Thanh toán và đánh giá sau dịch vụ nằm ngoài phạm vi này.”
 
-- Chạy [prototype S01](https://www.figma.com/proto/qpgIuNJpbUiclOk7iQfGLV/ResQRoad?page-id=0%3A1&node-id=3-4&starting-point-node-id=3%3A4&scaling=scale-down) sau khi sửa phần bản đồ. Nếu cần, mở [demo ngoại tuyến](../B/demo.html) trên máy đã tải tệp. Ghi rõ phiên bản đang dùng.
-- Mô phỏng mất GPS, đặt và xác nhận ghim. Ở S03 hỏi “Phương án nào rẻ hơn, phương án nào dự kiến đến sớm hơn?”. Minh Long rẻ hơn 15.000 đ theo ước tính. An Phát dự kiến sớm hơn 10 phút. Đơn #19 chỉ gửi được cho An Phát.
-- Ở Q mở hộp thoại rồi quay lại. Hỏi “Tổng nào sẽ được duyệt?”. Ước tính 160.000 đ cộng 30.000 đ phụ phí thành 190.000 đ. Duyệt lần nữa. Đọc ngay “Đã tiếp nhận” trước khi tự chuyển sang “Đang xử lý”. Về trang chính rồi mở lại đơn.
-- Gắn liên kết chạy vào nút hoặc ảnh trên slide 6, kiểm tra khi trình chiếu. Bản PPTX v1 chưa có liên kết ngoài. Ghi xuất xứ ảnh trong ghi chú thuyết trình theo [THIET-KE.md](../B/THIET-KE.md).
+### Slide 7 · Khi nào coi như đã gửi xong?
 
-## Slide 10 · Người thử có hiểu đúng điểm hẹn, giá và lúc xuất phát?
+*Theo [task flow, Hình 2.2](so-do/02-task-flow.png) từ S01 đến S04-W. Nếu dùng T01 của B, dừng ở cùng điểm.*
 
-**Trên slide.** Kế hoạch thử với ít nhất hai người đi xe máy. Bốn nhiệm vụ gồm xác nhận điểm hẹn, so sánh và gửi yêu cầu, kiểm tra báo giá, mở lại đơn. Ghi số người tự hoàn thành trên tổng số thực hiện, thời gian, lỗi và hỗ trợ. Xem [phiếu P6](P6-DANH-GIA.md).
+“Giả sử vị trí đã đúng. Người lái mở biểu mẫu, kiểm tra sự cố, chọn An Phát và gửi một lần. Khi thấy mã #19, người lái biết yêu cầu đã được gửi. Đến đây nhiệm vụ gửi đã xong. Công ty vẫn chưa báo tổng tiền.”
 
-**Lời nói.** “Chúng em đã tự chạy luồng và phát hiện nét bản đồ che chữ. Với người dùng, chúng em cần kiểm tra liệu họ có hiểu thời điểm tính 20 phút và số tiền thực sự đồng ý trả hay không. Người chọn Minh Long vẫn có thể so sánh đúng, dù bản mẫu chỉ mô phỏng gửi cho An Phát.”
+### Slide 8 · Khi phải quay lại
 
-Khi đã thử thật, thay phần kế hoạch bằng kết quả theo từng nhiệm vụ và một thay đổi có ảnh trước/sau. Số liệu cần đi cùng phiên bản và mẫu số thực tế.
+*Trên [user flow, Hình 2.3](so-do/03-user-flow.png) hoặc U01 đã đối chiếu, chỉ hai vòng quay lại.*
+
+“Ở vòng đầu, Mai đặt lại ghim nếu thấy sai cổng. Ở vòng sau, Nam đóng hộp thoại để xem lại phụ phí mà vẫn giữ đơn #19. Nét liền là thao tác của khách, nét đứt là phản hồi tự động trong bản mẫu.”
+
+**A chuyển cho B.** “Nếu Nam về trang chính trong lúc chờ, anh tìm lại đơn ấy ở đâu?”
+
+## B · Từ sơ đồ đến thao tác trên bản mẫu
+
+### Slide 9 · Hai lối vào từ trang chính
+
+*Chỉ hai nhánh trên [sitemap](so-do/04-sitemap.png).*
+
+“Nam có thể mở thẳng thẻ đơn #19 để xem tiến độ. Còn nếu bắt đầu một yêu cầu mới, anh chọn ‘Gọi cứu hộ ngay’. Em sẽ đi từ lối thứ hai, rồi quay về đây để mở lại đúng đơn vừa gửi.”
+
+### Slide 10 · Phóng to U02 rồi chuyển sang demo
+
+*Đưa U02 của B lên toàn màn hình nếu đã có. Phóng to cặp S02-E và S02-G, sau đó dịch sang S02-V và S02-M. Nếu chưa có U02, dùng lần lượt các ảnh [thiếu vị trí](../B/anh/S02-E.png), [đặt ghim](../B/anh/S02-G.png), [kiểm tra](../B/anh/S02-V.png) và [đã xác nhận](../B/anh/S02-M.png).*
+
+“Đây là chỗ Mai có thể phát hiện sai cổng. Khi chưa có vị trí, Mai chọn đặt ghim rồi chạm vào bản đồ. Ở hình thứ ba, Mai đã chọn một điểm nhưng vẫn có thể đổi ý.” *Chỉ đường từ V về G.* “Nếu mốc sai, Mai đặt lại. Khi xác nhận, cô thấy điểm hẹn trên biểu mẫu và có thể tìm đội.”
+
+**Chuyển sang cửa sổ demo tại S01.** “Bây giờ em sẽ thử đặt sai một lần rồi sửa ngay trên bản mẫu.” *Nêu rõ đang dùng Figma hay HTML. Chọn Gọi cứu hộ ngay → Mất GPS → Đặt ghim → chạm bản đồ → Đặt lại → chọn lại → Xác nhận điểm. Chỉ mốc trên biểu mẫu rồi chọn Tìm cứu hộ. Với Figma, giải thích rằng thao tác chuyển giữa các điểm mẫu cố định.*
+
+### Slide 11 · So sánh rồi gửi một lần
+
+*Từ đây đến hết slide 13, ưu tiên chạy liên tục trên cửa sổ demo. Các slide tương ứng là hình dừng nếu cần giải thích. Ở S03, chỉ cùng vị trí của giá và thời gian trên hai thẻ.*
+
+“Minh Long rẻ hơn 15.000 đồng theo ước tính. An Phát dự kiến đến sớm hơn 10 phút. Từ khung phác thảo sang giao diện màu, nhóm giữ hai thông tin này cùng vị trí để Nam dễ đối chiếu. Viền xanh và dấu chọn cho biết yêu cầu sẽ gửi cho ai.”
+
+*Chọn An Phát → Gửi yêu cầu một lần. Chỉ mã #19 ngay khi hiện.* “Trong bản mẫu, Minh Long dùng để so sánh. Chỉ nhánh An Phát đi tiếp. Đây là mã đơn mình đã thấy ở cuối task flow.”
+
+### Slide 12 · Nam đồng ý trả bao nhiêu?
+
+*Chờ báo giá S04-Q. Chọn Duyệt giá 190.000 đ → Quay lại.*
+
+“Lúc chọn đội, Nam thấy 160.000 đồng. Bây giờ có thêm 30.000 đồng phụ phí. Em vừa quay lại để kiểm tra khoản này. Đơn #19 vẫn còn và Nam chưa đồng ý trả tiền.”
+
+*Mở lại hộp thoại. Chỉ tổng tiền trước khi bấm.* “Số tiền Nam sắp duyệt là 190.000 đồng.” *Chọn Đồng ý giá và đọc ngay trạng thái tiếp theo.*
+
+### Slide 13 · Bắt đầu tính 20 phút
+
+“Đã tiếp nhận. Lúc này đội chưa đi.” *Chờ S04-T, chỉ dòng Đội đã lên đường.* “Bây giờ mới bắt đầu tính 20 phút dự kiến. Nếu Nam quay về trang chính…” *Chọn Về trang chính → Xem đơn #19.* “…anh vẫn xem được đúng đơn này mà không phải gửi lại.”
+
+**B chuyển cho A.** “Em vừa làm theo một kịch bản đã biết trước. Nếu không có người hướng dẫn, người lái có tự nhận ra hai mốc này không?”
+
+## A · Điều nhóm đã thấy và điều cần kiểm chứng
+
+### Slide 14 · Nhóm tự rà bản Figma
+
+“Đó là điều nhóm em cần thử với người dùng. Khi tự rà bản Figma, nhóm thấy nét đường tràn ra che chữ và chấm vị trí vẫn hiện khi màn hình báo chưa có vị trí. Với Mai, hai tín hiệu đó có thể khiến cô tưởng ứng dụng đã biết mình ở đâu. Nhóm đề xuất giới hạn nét đường trong bản đồ và chỉ hiện chấm khi có vị trí.”
+
+*Chỉ hai hàng cuối.* “Nhóm cũng cần kiểm tra tên dịch vụ sau khi gửi và nguồn vị trí khi quay lại sửa. Đây là các điểm ghi nhận ở lần rà nội bộ.” *Nếu demo khác phiên bản, nêu rõ sự khác biệt. Chỉ xác nhận đã sửa khi có bằng chứng kiểm tra lại.*
+
+### Slide 15 · Kết thúc
+
+“Nhóm em dự kiến mời ít nhất hai người đi xe máy thử cùng một phiên bản. Mỗi người sẽ đặt ghim, so sánh và gửi yêu cầu, xem báo giá rồi tìm lại đơn. Nhóm sẽ ghi việc họ tự làm được, thời gian, lỗi và lần cần hỗ trợ.”
+
+“Quay lại câu chuyện của Mai và Nam, nhóm muốn biết ba điều. Người lái có hẹn đúng cổng, biết mình đồng ý trả bao nhiêu và biết lúc nào bắt đầu chờ 20 phút không? Nhóm em xin cảm ơn và mời thầy cùng các bạn đặt câu hỏi.”
+
+## Nếu demo gặp trục trặc
+
+- **Figma không tải hoặc bản đồ che chữ.** B nói “Em chuyển sang bản HTML chạy trên máy để minh họa cùng tình huống. Phản hồi của công ty được mô phỏng.” Mở [HTML](../B/demo.html) và chọn Mất GPS nếu cần vào thẳng nhánh của Mai.
+- **Trạng thái chuyển quá nhanh.** Dừng ở slide 13, chỉ [Đã tiếp nhận](../B/anh/S04-A.png) trước rồi đến [Đội đã lên đường](../B/anh/S04-T.png). Nếu bỏ lỡ mã đơn, dùng [Chờ báo giá](../B/anh/S04-W.png).
+- **Cả hai bản không chạy.** B nói “Em xin dùng ảnh chụp để minh họa từng bước.” Dùng slide 10–13 theo thứ tự, kết bằng thẻ #19 trên [trang chính](../B/anh/S01-T.png). Chuyển cho A ở slide 14.
+
+## Hỏi đáp · Chỉ mở phần liên quan
+
+### Slide 16 · A giải thích HTA, B bổ sung điều hướng
+
+**Vì sao cần HTA khi đã có hai luồng?** “HTA chia mục tiêu gọi cứu hộ thành những việc nhỏ và cho biết khi nào cần làm lại. Chẳng hạn, sai cổng thì quay lại đặt ghim. Task flow chỉ đi một đường đến mã đơn. User flow cho thấy người lái có thể rẽ nhánh ở đâu.”
+
+**Vì sao duyệt giá bằng hộp thoại?** *B trở về slide 9 hoặc mở U03 nếu đã có.* “Khách đang xem đơn #19. Hộp thoại nhắc lại tổng tiền ngay tại đơn đó. Đóng hộp thoại đưa khách từ S04-D về S04-Q để kiểm tra giá. Khi đội đã đi, thẻ S01-T mở lại S04-T.”
+
+### Slide 17 · A nối nhu cầu với use case và phép thử
+
+**Làm sao biết một yêu cầu có ích?** “Mai cần hẹn đúng cổng, nên US1 dẫn đến R1 trong UC03. Ở T1, nhóm sẽ quan sát xem người thử có tự đặt và xác nhận đúng điểm hẹn khi thiếu GPS hay không. K1 kiểm tra logic giữ dữ liệu trên HTML, không tính vào kết quả thử với người dùng.”
+
+**Ai quyết định ở mỗi bước?** “UC14 trả về các lựa chọn. Trong UC03, khách chọn đội, gửi và nhận mã. Ở UC09, công ty báo giá tại bước 3, khách duyệt tại bước 4 và công ty báo xuất phát tại bước 5. Khách theo dõi qua UC04. T2 kiểm tra so sánh và gửi, T3 kiểm tra cách hiểu tổng tiền, T4 kiểm tra mốc xuất phát và tìm lại đơn.”
+
+**Nếu người thử không chọn An Phát hoặc từ chối giá?** “Nhóm ghi riêng cách họ so sánh và giới hạn nhánh gửi của bản mẫu. Nếu họ hiểu đúng tổng nhưng thấy giá cao, đó là quyết định của họ. Để thử tiếp T4, nhóm báo trước và chuyển sang một đơn mẫu đã duyệt.”
+
+### Slide 18 · Hai người giải thích cách dùng AI
+
+**A nói về phân tích.** “Nhóm dùng Codex để phác thảo hành trình từ đề thực hành, nguồn công khai và đặc tả nghiệp vụ. Nhóm đối chiếu từng yêu cầu với use case. Mai và Nam vẫn là hai chân dung giả định.”
+
+**B nói về bản mẫu.** “Theo nhật ký nhóm, Codex hỗ trợ dựng thành phần từ UI Kit M4 và nối các màn hình S01–S04 qua Figma MCP. Khi xem ảnh và chạy thử các nhánh, nhóm phát hiện lỗi bản đồ. Với HTML, nhóm kiểm tra dữ liệu khi quay lại biểu mẫu. Kết quả kiểm tra đó chỉ áp dụng cho HTML.”
+
+## Tài liệu để tra khi tập nói
+
+- **Tình huống và giả định** · [P1, M1–M3](P1-NGUON.md), [P2, hành trình Mai và Nam](P2-HANH-TRINH.md), [báo cáo, mục 1.4–1.5](../BAO-CAO-RESQROAD.docx).
+- **Phạm vi và luồng** · [Báo cáo, mục 2.2 và Hình 2.2–2.3](../BAO-CAO-RESQROAD.docx), [P3–P4, US1–US7 và danh mục màn hình](P3-P4-MVP-LUONG.md), [bàn giao U01, T01, U02, U03](figma-flows/README.md). T01 là sơ đồ tác vụ, T1 là nhiệm vụ thử.
+- **Bản mẫu và đánh giá** · [Thiết kế và nhật ký của B](../B/THIET-KE.md), [P6, H1–H6, K1 và T1–T4](P6-DANH-GIA.md), [báo cáo, mục 4.3](../BAO-CAO-RESQROAD.docx). Nguồn theo từng slide có trong Notes.

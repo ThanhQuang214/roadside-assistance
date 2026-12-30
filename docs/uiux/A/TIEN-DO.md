@@ -1,5 +1,18 @@
 # A · Nghiên cứu, luồng và báo cáo
 
+## Mốc 19 · Đồng bộ chân dung và hành trình với PowerPoint
+
+- Đã sửa nét viền má của Mai và Nam tại [nguồn Canvas](nguoi-dung/dung-hinh.cjs), dựng lại ảnh và thay trực tiếp vào [báo cáo](../BAO-CAO-RESQROAD.docx). So sánh ảnh 20 trang bằng Microsoft Word cho thấy chỉ khuôn mặt ở trang 4 và 5 thay đổi.
+- [PowerPoint](ResQRoad-P1-P6.pptx) giữ 18 slide. Trang 1 dùng tên học phần. Trang 4–5 có avatar mới, hành trình và ảnh ứng dụng. Trang 15 chốt câu hỏi về điểm hẹn, tổng tiền và lúc đội lên đường. Đã rà ảnh, ghi chú, bốn bảng và đích liên kết. Chưa thử bấm trực tuyến. [Lời nói](NOI-DUNG-SLIDE.md) đã đồng bộ với hình.
+- A giữ bản PowerPoint này trong lúc B hoàn thiện Figma. B gửi link và ảnh qua thư mục B. A và B cần thu thập dữ liệu theo [phiếu thực địa](PHIEU-THUC-DIA.md) trước khi đưa kết quả vào bài.
+
+## Mốc 18 · Chân dung, kịch bản sáu cảnh và chuẩn bị đánh giá
+
+- [Báo cáo](../BAO-CAO-RESQROAD.docx) đã thêm hai chân dung, giữ hai hành trình ở Bảng 1.4–1.5. Hình 1.3–1.4 có chú thích cho từng cảnh. Bảng 4.1 liên hệ nguyên tắc tương tác với sáu vấn đề nội bộ. Đã kiểm tra 20 trang bằng Word trước khi thêm mục lục. Không dùng PDF cũ.
+- [Nguồn và bốn hình](P2-HANH-TRINH.md#hình-dùng-trong-báo-cáo-và-khi-tập-nói) được dựng bằng JavaScript và Canvas từ M1–M3. [Lời trình bày](NOI-DUNG-SLIDE.md) chia vai A và B, có phương án dự phòng. Bản PowerPoint vẫn giữ nguyên 18 slide. Các ảnh mới có thể mở riêng ở slide 4 và 5.
+- A và B dùng [phiếu thực địa](PHIEU-THUC-DIA.md) để ghi phỏng vấn và thử bản mẫu trên một phiên bản thống nhất. Chưa có dữ liệu thực. B tiếp tục [phần Figma](figma-flows/README.md). A cập nhật mục 1.4, Chương 4 và kết luận khi có bằng chứng. Chờ xác định người ghép slide trước khi thay PPTX.
+- Nhật ký AI. Theo đề nghị tiếp tục phần A, Codex hỗ trợ minh họa, dàn trang, soạn kịch bản và phiếu trống. Đầu vào gồm hướng dẫn thực hành, tài liệu A, bộ 18 slide, ghi chú bảo vệ và các ảnh của B. Nhóm cần đối chiếu lại giả định qua các phiên thực tế.
+
 ## Mốc 17 · Kiểm tra trước khi chốt bài và bàn giao Figma
 
 **B bắt đầu ở [bảng giao việc Figma](figma-flows/README.md).** B chủ động dàn lại các luồng, kiểm tra tương tác và xuất ảnh. A giữ Word, kiểm tra nội dung và tổng hợp kết quả. Dùng [bộ 18 slide](ResQRoad-P1-P6.pptx) làm nguồn duy nhất để tập. Bản 10 slide là bản cũ. Chỉ một người sửa mỗi tệp tại một thời điểm.
@@ -9,7 +22,7 @@
 | Nguồn đối chiếu | Đã có | Việc còn lại |
 |---|---|---|
 | Thực hành UX, bài 1 mục 3–5. P1 Problem discovery, slide 55 | Chương 1, slide 2–3 có vấn đề, nguồn công khai và các cách tìm trợ giúp. | Phỏng vấn ít nhất 3 người dùng mục tiêu. Dùng Phụ lục A.1, nhóm các quan sát thành nhu cầu và ghi cả bằng chứng trái với M1–M3. |
-| Bài 2 mục 1–3. HCI 07, slide 80, 86, 93 | Hai chân dung giả định, hai hành trình ở bảng 1.4–1.5 và sáu màn hình minh họa ở hình 1.1–1.2. Slide 4–5 kể tình huống. | Kiểm chứng Mai và Nam. Gắn chú thích cho từng cảnh. Nên thể hiện trên slide điểm vướng, cảm xúc và thay đổi khi có ứng dụng cho mỗi người. Đề yêu cầu một hành trình, ghi chú buổi báo cáo đề nghị mỗi người một hành trình. |
+| Bài 2 mục 1–3. HCI 07, slide 80, 86, 93 | Hai chân dung giả định, hai hành trình ở bảng 1.4–1.5 và sáu màn hình minh họa ở hình 1.3–1.4 sau mốc 18. Slide 4–5 kể tình huống. | Kiểm chứng Mai và Nam. Gắn chú thích cho từng cảnh. Nên thể hiện trên slide điểm vướng, cảm xúc và thay đổi khi có ứng dụng cho mỗi người. Đề yêu cầu một hành trình, ghi chú buổi báo cáo đề nghị mỗi người một hành trình. |
 | Bài 3–4. P3 Feature set – MVP, slide 74–77. P4 Flow IA design, slide 18, 26, 43 | Chương 2, slide 6–9 và 16–17 có 7 story, MVP, HTA, hai loại luồng, sitemap, điều hướng và truy vết. Bốn PNG trong [so-do](so-do/) trùng từng byte với ảnh ở hai tệp. | B trình bày U01, T01 và phóng to U02. U03 hỗ trợ câu hỏi điều hướng. Tách luồng trên Figma là lựa chọn trình bày của nhóm. |
 | Bài 5 mục 1–3. P5 UI design, slide 79 | Chương 3, slide 10–13 và [HTML](../B/demo.html). 14 cặp ảnh và wireframe. Theo [nguồn B](../B/THIET-KE.md), 6 ảnh màu từ Figma và 8 từ HTML. | B kiểm tra các lỗi và gửi ảnh UI Kit dự phòng. S02-P, S03-B, S03-C nằm ngoài bộ 14 cặp. Chỉ cần bổ sung nếu minh họa các nhánh đó. |
 | Bài 6 mục 1–5. P6 Evaluation UX UI, slide 30–39 | Chương 4, Phụ lục A.2, slide 14–15 có H1–H6 trong Word, K1 nội bộ và kế hoạch T1–T4. | Hai người trong nhóm cùng tổ chức thử với ít nhất 2 người dùng trên cùng phiên bản. Ghi hồ sơ ẩn danh, bối cảnh, thao tác, thời gian, lỗi, hỗ trợ, hài lòng. Tổng hợp số tự hoàn thành trên số được thử theo nhiệm vụ, phát hiện, nguyên tắc vi phạm, mức 0–4 và đề xuất sửa. Cập nhật Chương 4, kết luận và slide 14–15 theo dữ liệu thực. |
