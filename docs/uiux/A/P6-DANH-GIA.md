@@ -19,9 +19,19 @@ Mức độ 0–4 là ước lượng của người rà trên bản mẫu, cầ
 | H3 · 2 | Thẻ Minh Long có vẻ chọn được nhưng chỉ cho xem và chuyển về An Phát. Điều này có thể làm sai phép đo lựa chọn tự do. | Quyền kiểm soát của người dùng | Tách câu hỏi so sánh khỏi thao tác gửi đơn mẫu. Khi mở rộng prototype, thêm luồng gửi cho đội thứ hai hoặc ghi rõ giới hạn trước khi gửi. |
 | H4 · 2 | S04-W và S04-A tự chuyển sau khoảng 5 và 6 giây theo tài liệu B. Người đọc chậm có thể bỏ qua trạng thái. | Nhận biết trạng thái hệ thống | Giữ lịch sử mốc “Đã tiếp nhận” và “Đã xuất phát” ở T. Kiểm tra xem khách có phân biệt được hai mốc sau khi màn hình đã đổi. |
 
+### K1 · Kiểm tra chức năng giữ dữ liệu trước khi thử người dùng
+
+Đây là kiểm tra nội bộ cho R2, tách khỏi bốn nhiệm vụ của người tham gia. Codex chạy JavaScript của [demo HTML](../B/demo.html) tại `fe7a664` trong Node.js với DOM và sự kiện bấm mô phỏng. Mã giữ ba trường và ghim thủ công khi trở về từ S03, cập nhật tọa độ sau lần đặt lại, chặn cả ba trường hợp dữ liệu sai bên dưới và cho đi tiếp khi phục hồi. Phép kiểm tra chỉ xác nhận logic xử lý. Cần kiểm tra hiển thị và thao tác trực tiếp trên bản dùng cho P6.
+
+1. Nhập mốc “Cổng chính, phía Đại Cồ Việt”, mô tả “Xe máy xẹp lốp sau” và giữ số mẫu. Mô phỏng mất GPS, đặt và xác nhận ghim. Tìm đội rồi chọn “Sửa thông tin”. Đối chiếu cả ba trường, dấu ghim và nguồn vị trí với trước khi rời S02-M.
+2. Đổi riêng vị trí và xác nhận. Kiểm tra mô tả và liên hệ còn nguyên. Lần lượt để trống mốc, nhập mô tả ngắn hơn 10 ký tự hoặc bỏ số liên hệ, phục hồi trường trước khi kiểm tra trường kế. Mỗi lần thử tìm đội phải ở lại biểu mẫu với thông báo lỗi. Khôi phục đủ dữ liệu phải đi tiếp được.
+3. Ghi phiên bản, kết quả từng bước và ảnh khi sai. Với Figma dùng dữ liệu cố định, chỉ ghi nhận đường chuyển màn hình.
+
 ## Kịch bản thử với người dùng
 
 **Mục tiêu.** Đánh giá khả năng xác nhận nơi hẹn, so sánh phương án, nhận biết cam kết về tiền và hiểu thời gian đến. Mời ít nhất hai người đi xe máy có thể dùng dịch vụ, ưu tiên người từng gặp sự cố và người ít quen gọi thợ. Ghi kinh nghiệm theo lời họ. Một người đọc nhiệm vụ, người kia ghi thao tác. Cho cả hai người thử dùng cùng một bản. Nếu bản đồ Figma chưa sửa, dùng [demo HTML](../B/demo.html) cho cả hai và ghi rõ kết quả áp dụng cho bản đó.
+
+**Sàng lọc.** Hỏi “Bạn đi xe máy với tần suất nào?”, “Nếu xe hỏng dọc đường, bạn có trực tiếp tìm người hỗ trợ không?” và “Bạn đã từng gọi thợ qua điện thoại hay ứng dụng chưa?”. Chọn người đi xe máy có khả năng tự tìm trợ giúp. Kinh nghiệm gọi thợ dùng để mô tả mẫu.
 
 **Lời mở đầu.** “Hãy tưởng tượng xe máy của bạn bị thủng lốp gần cổng chính Đại học Bách khoa Hà Nội. Đây là mô hình, các thao tác gửi và duyệt chỉ diễn ra trong bản mẫu. Bạn có thể nói điều đang nghĩ, dùng thông tin có sẵn và dừng bất cứ lúc nào. Chúng tôi đang tìm chỗ giao diện gây khó hiểu.”
 
@@ -31,8 +41,10 @@ Chỉ đọc cột tình huống. Đặt sẵn trạng thái đầu mỗi nhiệ
 |---|---|---|
 | T1 · S02-E | “Điện thoại không lấy được vị trí. Hãy cho thợ biết bạn đang ở cổng chính và kiểm tra thông tin trước khi tìm người giúp.” | Đến S02-M với mốc đã xác nhận. Ghi lần đặt lại, do dự và việc kiểm tra mốc. Chỉ đo cách thao tác trên bản đồ minh họa. |
 | T2 · S03 | “Hãy cho biết bên nào tiết kiệm hơn và bên nào dự kiến đến sớm hơn. Bạn cần đi gấp, hãy gửi yêu cầu cho bên đến sớm.” | Ghi câu trả lời trước lần gửi. Minh Long rẻ hơn 15.000 đ, An Phát sớm hơn 10 phút. Dừng tại mã đơn. Nếu bản thử ép đổi đội, ghi riêng giới hạn mẫu. |
-| T3 · S04-Q | “Bạn muốn xem lại các khoản một lần nữa trước khi đồng ý. Hãy cho biết bạn sẽ trả bao nhiêu, rồi xác nhận nếu thấy phù hợp.” | Quan sát Q → D → Q → D → A. Ghi riêng khả năng quay lại, đọc đúng 190.000 đ gồm 30.000 đ phụ phí và hiểu hệ quả. Không đồng ý vì thấy đắt là một quyết định, cần hỏi lý do. |
-| T4 · S04-A rồi S04-T | “Hãy cho biết đội đã đi chưa, bạn dựa vào đâu để biết và bao giờ dự kiến gặp thợ. Sau đó hãy về trang chính rồi tìm lại đơn.” | Hỏi ngay khi A xuất hiện. Sau khi T hiện, kiểm tra người thử có hiểu 20 phút tính từ lúc xuất phát và mở lại đúng #19. Nếu A trôi qua trước câu hỏi, ghi thiếu quan sát. |
+| T3 · S04-Q | “Bạn vừa nhận báo giá. Hãy cho biết bạn sẽ trả bao nhiêu, vì sao và quyết định xem bạn có muốn tiếp tục không.” | Ghi riêng hiểu đúng 190.000 đ gồm 30.000 đ phụ phí, quyết định và khả năng xác nhận nếu đồng ý. Q → D → A hợp lệ. Ghi thêm nếu tự quay lại Q. Từ chối vì giá cao là lựa chọn, tách khỏi lỗi thao tác. |
+| T4 · S04-A rồi S04-T | “Đội đang làm gì? Bạn dựa vào đâu để biết khi nào sẽ gặp thợ?” Khi đã ở T, đọc tiếp “Bạn vừa quay về trang chính. Hãy tìm lại yêu cầu vừa gửi.” | Chuẩn bị câu đầu trước khi A xuất hiện. Khi chuyển sang T, hỏi điều gì đã thay đổi. Ghi riêng nhận biết A, mốc 20 phút từ lúc xuất phát và mở lại #19 từ S01-T. Nếu A trôi qua, ghi thiếu quan sát ở A. |
+
+**Cách chuyển nhiệm vụ.** Nếu T3 kết thúc mà chưa duyệt, báo sẽ chuyển sang một đơn mẫu đã đồng ý, rồi điều phối viên đặt trạng thái A cho T4. Sau câu hỏi ở T, đưa bản mẫu về S01-T trước khi đọc phần tìm lại đơn. Các bước chuẩn bị này nằm ngoài thời gian và số trợ giúp. Nếu cần kiểm tra riêng đường quay lại D → Q, nhóm tự chạy sau buổi thử. Đường này không bắt buộc để đạt T3.
 
 ### Phiếu cho mỗi người
 
@@ -45,7 +57,7 @@ Sao chép một phiếu trống cho mỗi phiên. Dùng mã ẩn danh. Ghi ngày
 | T3 | | | | |
 | T4 | | | | |
 
-**Sau thử.** Hỏi “Bước nào khiến bạn muốn gọi điện để hỏi lại? Lúc đó bạn còn thiếu thông tin gì?”. Ghi riêng câu trả lời và cách diễn giải của nhóm.
+**Sau thử.** Hỏi “Bước nào khiến bạn muốn gọi điện để hỏi lại? Lúc đó bạn còn thiếu thông tin gì?” và “Bạn hài lòng ở mức nào với trải nghiệm vừa rồi, từ 1 rất không hài lòng đến 5 rất hài lòng? Vì sao?”. Ghi riêng câu trả lời và cách diễn giải của nhóm. Dùng lần thao tác đầu để xem khả năng tự học, thời gian để xem hiệu quả, số lần bấm nhầm và cách phục hồi để phân tích lỗi. Một lần mở lại đơn trong cùng buổi chỉ đo khả năng tìm lại. Chưa đủ dữ liệu đánh giá khả năng ghi nhớ sau thời gian gián đoạn.
 
 **Tổng hợp.** Từng nhiệm vụ có ba kết quả quan sát được gồm tự hoàn thành, hoàn thành có hỗ trợ hoặc chưa hoàn thành. Báo số tự hoàn thành trên số người thực sự có cơ hội làm, kèm từng thời gian và số lần lỗi. Tách lượt không quan sát được hoặc bị chặn bởi giới hạn prototype và nêu rõ lý do. Ghi riêng câu trả lời về tổng tiền và thời điểm tính 20 phút. Với mỗi vấn đề, lưu mã người, bước, hành vi, mức độ và lý do, đề xuất, ảnh trước/sau và kết quả thử lại nếu có.
 

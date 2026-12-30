@@ -1,5 +1,18 @@
 # A · Nghiên cứu, luồng và báo cáo
 
+## Đối chiếu bài giảng sau bbdf7e3
+
+**B lưu ý khi ghép slide.** A xem được bản Figma v1 trên Chrome. Thanh công cụ hiện “Ask to edit”. Nếu cần A cùng sửa, chủ file cấp Can edit cho tài khoản A. B vẫn phụ trách Figma. Slide 5 dùng [lời giải thích đã sửa](NOI-DUNG-SLIDE.md) về UC09 bước 3–5 và UC04. Slide 10 giữ nhãn kế hoạch thử.
+
+| Đối chiếu | Thay đổi và phần chưa hoàn tất |
+|---|---|
+| P1 mục 3–5 và *P1 Problem discovery* slide 55 | [P1](P1-NGUON.md) thêm phát biểu vấn đề, hai dịch vụ trực tiếp và một phương án gián tiếp. Cần phỏng vấn tối thiểu ba người và tổng hợp bằng chứng. |
+| P2 mục 1–3 và *HCI 07* slide 80, 86, 93 | [P2](P2-HANH-TRINH.md) có hai hành trình theo hai giả thuyết. Đề yêu cầu ít nhất hai persona từ dữ liệu thật và một journey map. Cần kiểm chứng chân dung và minh họa sáu cảnh khi dàn trang. |
+| P3 mục 1–3, *HCI 08* slide 24, 98 và *P4 User Flow IA* slide 20, 43–49 | [P3–P4](P3-P4-MVP-LUONG.md) có 7 story, bản đồ ba cấp, HTA, luồng, sitemap, danh mục frame và quy tắc điều hướng. Logic K1 của HTML đạt khi chạy mô phỏng trong Node.js. Cần đối chiếu S03-C và nhánh sửa thông tin sau khi ghim trên Figma. |
+| P6 mục 1–5 và *P6 Evaluation UX UI* slide 30–33, 39 | [P6](P6-DANH-GIA.md) tách K1 khỏi T1, sửa tiêu chí T3 và cách chuyển T4. Chưa có dữ liệu người dùng. Chốt bản thử, tổ chức ít nhất hai phiên với hai người khác nhau rồi tổng hợp. |
+
+**Nhật ký AI.** Theo yêu cầu “double check về tính đúng đắn qua các file bài giảng, hướng dẫn thực hành”, Codex đối chiếu đề Word, PDF học phần, nội dung commit, đặc tả use case, mã HTML, danh sách frame và ba nguồn công khai P1. Đã sửa cách gán bước duyệt giá và cách đo R2 vì T1 kết thúc trước khi quay về biểu mẫu. Đã chạy K1 với DOM mô phỏng. Trên Chrome chỉ xem quyền, chưa thay đổi Figma.
+
 ## Bàn giao sau khi rà bản B ở e82b176
 
 **B có thể ghép ngay** [nội dung slide 4, 5, 10 và lời demo](NOI-DUNG-SLIDE.md). Đã kiểm tra trực tiếp ở chế độ khách. File Figma và prototype S01 đều mở được. Đường mất GPS, xem Minh Long, gửi qua An Phát, quay lại trước khi duyệt, chờ xuất phát và mở lại #19 chạy được.

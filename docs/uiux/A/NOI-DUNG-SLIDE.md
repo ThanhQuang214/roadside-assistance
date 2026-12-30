@@ -24,7 +24,7 @@
 | Chọn và gọi đội | So sánh dịch vụ, gửi một lần, nhận mã đơn | Có đơn #19 chờ công ty báo giá |
 | Duyệt và chờ | Xem tổng, kiểm tra lại, duyệt và theo dõi | Biết đội đã xuất phát hay còn chờ |
 
-**Lời nói.** “Tìm được đội ở UC14 chưa tạo đơn. Gửi ở UC03 mới có mã theo dõi. Công ty gửi báo giá trong UC09, khách quyết định và xem tiến độ ở UC04. Đóng hộp thoại chỉ quay lại xem giá. Đội xuất phát là sự kiện tiếp theo của công ty.”
+**Lời nói.** “UC14 cho biết có những lựa chọn nào. Khách chọn đội và gửi ở UC03 mới có mã theo dõi. Trong UC09, công ty báo giá ở bước 3, khách đồng ý ở bước 4, đội báo xuất phát ở bước 5. Đóng hộp thoại chỉ quay lại xem giá. Khách theo dõi các thay đổi đó ở UC04.”
 
 **Trang bổ sung sau slide 5.** Đặt đường chính S01 → S02 → S03 → S04 theo hàng ngang. Bên dưới vẽ vòng đặt ghim quay lại S02 và vòng xem lại giá S04-D → S04-Q. Trang chủ có lối mở lại đơn. Giải thích vì sao dùng nút theo bước và hộp thoại tại chỗ. Dùng [story map và sơ đồ](P3-P4-MVP-LUONG.md).
 

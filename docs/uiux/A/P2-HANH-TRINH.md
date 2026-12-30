@@ -34,7 +34,9 @@ Các chân dung dưới đây là **proto-persona**, xây từ [nghiên cứu t�
 
 **Cơ hội thiết kế.** Đặt câu hỏi về thời gian ngay sau khi khách duyệt, rồi sau khi đội xuất phát. Nếu người thử tính từ lúc duyệt, thử hiển thị mốc xuất phát cụ thể cạnh dự kiến đến.
 
-## Storyboard · Một lần gọi cứu hộ của Mai
+## Kịch bản storyboard · Một lần gọi cứu hộ của Mai
+
+Bảng này là kịch bản cho sáu khung hình. Khi dàn trang cần minh họa cả bối cảnh và cảm xúc của Mai, nhất là cảnh 1. Các ảnh giao diện đính kèm minh họa điểm chạm. Theo [ghi chú của B](../B/THIET-KE.md), cảnh 2, 3, 6 dùng ảnh HTML, cảnh 4, 5 dùng ảnh Figma.
 
 | Cảnh | Khung hình và hành động | Điểm cần truyền đạt |
 |---|---|---|
