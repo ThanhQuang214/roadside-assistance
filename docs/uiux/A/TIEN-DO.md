@@ -1,15 +1,18 @@
-# A · Nghiên cứu, luồng và báo cáo Word
+# A · Nghiên cứu, luồng và báo cáo
 
-**Đã giao B** · [Phạm vi thiết kế v1](../PHAM-VI.md) có thể dùng ngay. A tiếp tục hoàn thiện nội dung trong lúc B dựng Figma. B cập nhật [tiến độ riêng](../B/TIEN-DO.md).
+## Bàn giao sau khi rà bản B ở e82b176
 
-| Việc | Trạng thái | Việc tiếp |
+**B có thể ghép ngay** [nội dung slide 4, 5, 10 và lời demo](NOI-DUNG-SLIDE.md). Đã kiểm tra trực tiếp ở chế độ khách. File Figma và prototype S01 đều mở được. Đường mất GPS, xem Minh Long, gửi qua An Phát, quay lại trước khi duyệt, chờ xuất phát và mở lại #19 chạy được.
+
+**B ưu tiên sửa trước khi thử người dùng.** Xem [H1–H4 và kịch bản P6](P6-DANH-GIA.md). Bật Clip content ở Map/LocationPicker, kiểm tra lại S01/S01-T, S02-G/V và S04-W/T. Ẩn chấm vị trí trên S02-E khi chưa có ghim. Bổ sung wireframe online, link chạy trên slide, lưu phiên bản và cập nhật [tiến độ B](../B/TIEN-DO.md). Nếu cần thử trước khi sửa, thống nhất dùng một bản HTML cho cả hai người.
+
+| Phần | Đã có | Còn mở |
 |---|---|---|
-| P1–P2 | [Nguồn công khai và tình huống minh họa](P1-NGUON.md) | Xác minh dữ liệu phỏng vấn nếu có. Ghi rõ căn cứ khi xây persona và hành trình. |
-| P3–P4 | Có danh sách frame, hành vi và nhánh v1 | Hoàn thiện story map, ưu tiên, sơ đồ và bảng đối chiếu nhu cầu → UC → frame. |
-| Nội dung slide | [Bản nháp để B đặt vào slide](NOI-DUNG-SLIDE.md) | Bổ sung kết quả từng phần theo tiến độ. |
-| P6 | Chưa có kết quả thử người dùng | Chuẩn bị nhiệm vụ và biểu mẫu. Gắn quan sát với đúng bản B bàn giao. |
-| Word | Chưa ghép | Chèn phần B viết và ảnh theo mã frame trước khi xuất. |
+| P1 | [Nguồn và 3 tình huống mô phỏng](P1-NGUON.md) | Thiếu dữ liệu 3 phỏng vấn thực theo đề. |
+| P2 | [Hai proto-persona, hai hành trình và storyboard](P2-HANH-TRINH.md) | Kiểm chứng giả thuyết khi có dữ liệu. |
+| P3–P4 | [7 story, ưu tiên, sơ đồ và kiến trúc thông tin](P3-P4-MVP-LUONG.md) | Đồng bộ khi B đổi luồng hoặc tình trạng demo. |
+| P5 | [Thiết kế và hình B](../B/THIET-KE.md) | Tách hình Figma và HTML theo nguồn khi ghép Word. |
+| P6 | [Rà nội bộ, 4 nhiệm vụ, phiếu trống](P6-DANH-GIA.md) | Thử thật với ít nhất 2 người, tổng hợp phát hiện và cải tiến. |
+| Bài nộp | Nội dung slide đã giao B. Các phần viết đã có trên Git. | A ghép Word, B hoàn thiện PowerPoint. |
 
-## Cập nhật gần nhất ở trên
-
-Khi đẩy, ghi mốc, phiên bản, phần có thể sử dụng, phần có thể thay đổi và yêu cầu cụ thể cho B. Một phiên điều phối Git trên máy A tổng hợp các nháp của A1–A3.
+**Ghi nhận sử dụng AI.** A dùng Codex để rà 5 commit của B, đọc nội dung 10 slide, đối chiếu phạm vi v1, tài liệu môn học và nguồn P1, thao tác Figma ở chế độ khách và soạn các phần trên. Yêu cầu đầu vào của lượt này là kiểm tra commit mới của B và bắt đầu phần việc A. Việc chỉ gửi được đơn qua An Phát dẫn đến tách phần so sánh khỏi tiêu chí gửi thành công. Các lượt tự rà là quan sát nội bộ.
