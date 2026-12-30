@@ -2,6 +2,11 @@
 
 [File Figma Design riêng](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV) · [Phạm vi](../PHAM-VI.md)
 
+## 30/12/2026 · 20:13 · v1
+[Chạy từ S01](https://www.figma.com/proto/qpgIuNJpbUiclOk7iQfGLV/ResQRoad?page-id=0%3A1&node-id=3-4&starting-point-node-id=3%3A4&scaling=scale-down) · [Thử mất GPS](https://www.figma.com/proto/qpgIuNJpbUiclOk7iQfGLV/ResQRoad?page-id=0%3A1&node-id=3-209&starting-point-node-id=3%3A209&scaling=scale-down) · [UI kit](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV?node-id=2-80)
+
+Đã tạo 10 component, 17 frame hi-fi và đọc lại 44 liên kết trong Figma. Chưa thử trực tiếp bằng tài khoản A. Chọn An Phát để demo đơn #19. Đang gửi tự chuyển sau 1,2 giây, chờ báo giá 5 giây, đã tiếp nhận 6 giây. Từ S02 chọn “Mất GPS”, đặt ghim và xác nhận. S04-D có thể quay lại. B đang kiểm tra ảnh, làm wireframe và tài liệu. Các trường dùng dữ liệu mẫu, chưa có kết quả P6.
+
 ## 30/12/2026 · 20:08
 Đã tạo file trong Drafts. Chưa xác minh quyền xem của A. Đang dựng bộ thành phần, wireframe và hi-fi S01–S04-T, gồm nhánh GPS và quay lại khi duyệt. Chưa có bản chạy P6. Sẽ ghép slide theo bản nháp của A.
 
