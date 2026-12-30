@@ -71,3 +71,5 @@ Sao chép một phiếu trống cho mỗi phiên. Dùng mã ẩn danh. Ghi ngày
 **Tổng hợp.** Từng nhiệm vụ có ba kết quả quan sát được gồm tự hoàn thành, hoàn thành có hỗ trợ hoặc chưa hoàn thành. Báo số tự hoàn thành trên số người thực sự có cơ hội làm, kèm từng thời gian và số lần lỗi. Tách lượt không quan sát được hoặc bị chặn bởi giới hạn prototype và nêu rõ lý do. Ghi riêng câu trả lời về tổng tiền và thời điểm tính 20 phút. Với mỗi vấn đề, lưu mã người, bước, hành vi, mức độ và lý do, đề xuất, ảnh trước/sau và kết quả thử lại nếu có.
 
 Căn cứ gồm *Thực hành UX.docx* Bài 6, *P6 Evaluation UX UI* slide 28–39 và *HCI 09 Evaluation Prototype* slide 61, 89–90. Bốn nhiệm vụ nằm trong giới hạn tối đa năm nhiệm vụ mỗi người.
+
+**Bản dùng khi tổ chức thử.** [Báo cáo Word](../BAO-CAO-RESQROAD.docx) có kết quả rà soát nội bộ ở mục 4.1–4.2, kịch bản thử ở mục 4.3 và phiếu trống tại Phụ lục A. In riêng một phiếu cho mỗi người. Chỉ trình bày kết quả người dùng sau khi có dữ liệu.

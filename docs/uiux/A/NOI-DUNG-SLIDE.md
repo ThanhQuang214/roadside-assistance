@@ -1,6 +1,29 @@
-# Phần A giao B cho bản trình chiếu tiếp theo
+# Trình bày ResQRoad
+
+## Bản ghép 18 slide
+
+[Mở bản ghép](ResQRoad-P1-P6.pptx). Nhóm có thể trình chiếu trực tiếp hoặc B lấy các trang cần thiết vào bản đang chỉnh. Không ghép nối cả hai bộ vì đã có đủ nội dung bản v1. Nếu dùng bản ghép, đề xuất chia phần nói như sau.
+
+| Người | Slide | Cách chuyển phần |
+|---|---|---|
+| A | 1–5 | Mở bằng câu hỏi xe thủng lốp lúc tiệm đã đóng cửa. Giới thiệu nguồn công khai, rồi hai tình huống giả định. Mai lo nhầm cổng, Nam muốn biết có đáng trả thêm để được hỗ trợ sớm hơn. |
+| A | 6–8 | Giải thích cách chọn MVP. Dừng task flow ở mã đơn, sau đó chỉ hai đường quay lại trong user flow. Chuyển cho B bằng câu “Vậy khi đã có đơn, người lái tìm lại nó ở đâu?” |
+| B | 9–13 | Chỉ hai lối vào ở trang chính. Slide 10 mở prototype từ S01, slide 11 có link UI kit. Trình diễn mất GPS, chọn An Phát, xem lại giá, duyệt và mở lại đơn. Nếu đã demo trực tiếp, chỉ dừng ở ảnh cần giải thích. |
+| A | 14–15 | Tách các lỗi nhóm tự phát hiện khỏi kế hoạch thử với ít nhất hai người. Dừng phần chính ở slide 15. |
+| Cả hai | 16–18 | Khi thầy hỏi, mở 16 cho HTA, 17 cho quan hệ giữa nhu cầu, yêu cầu, use case và phép thử, 18 cho đầu vào AI và cách kiểm tra. |
+
+**Trước khi trình chiếu**, mở sẵn [demo ngoại tuyến](../B/demo.html) và thử đường dẫn Figma từ chế độ trình chiếu. Nếu bản đồ online còn che chữ hoặc mạng yếu, dùng HTML và nêu rõ phiên bản. Đọc phần Notes của từng slide để xem lời dẫn và nguồn. Hai bạn chốt một tệp duy nhất trước khi nộp.
+
+## Đối chiếu với bản v1 của B
 
 Đã đối chiếu 10 slide ở `e82b176`. Số dưới đây theo bản đó. Giữ các slide 1–3 và 6–9 làm khung. Tách 4 và 5 thành các trang ngắn nếu cần, tránh thu nhỏ chữ. Phần 10 tách rà soát nội bộ khỏi thử nghiệm với người dùng.
+
+## Hình ghép sau slide 5 của bản v1
+
+- Đặt [task flow](so-do/02-task-flow.png) ở cuối trang phạm vi MVP. Nói “Khi thấy mã #19, khách đã gửi xong. Công ty vẫn chưa báo tổng tiền.”
+- Dành một trang cho [user flow](so-do/03-user-flow.png). Theo chiều mũi tên, chỉ hai vòng đặt lại ghim và quay lại từ hộp thoại. Đường đứt là phản hồi tự động. Phút di chuyển của đội tính từ lúc xuất phát.
+- Dùng [sitemap](so-do/04-sitemap.png) để giải thích hai lối vào, vì sao chọn nút theo bước và vì sao hộp thoại duyệt giá thuộc chi tiết đơn. Để [HTA](so-do/01-hta.png) trong phần dự phòng khi thầy hỏi cách phân rã nhiệm vụ.
+- Xem mục 1.4–1.5 về chân dung và kịch bản, mục 2.2 về MVP và mục 4.3 về kế hoạch thử trong [báo cáo Word](../BAO-CAO-RESQROAD.docx). PDF chỉ dùng để kiểm tra bố cục ở bước cuối.
 
 ## Slide 4 · Hai người lái có thể vướng ở hai thời điểm khác nhau
 

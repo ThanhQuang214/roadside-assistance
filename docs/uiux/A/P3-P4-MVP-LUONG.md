@@ -130,3 +130,5 @@ Hai bước tạo yêu cầu có thứ tự phụ thuộc, nên dùng nút đi t
 **Thời gian.** Các khoảng tự chuyển lấy từ [bản v1 của B](../B/TIEN-DO.md). Đây là thời gian mô phỏng phản hồi. Ghi thời gian người dùng thao tác riêng khi thử [T1–T4](P6-DANH-GIA.md). Khoảng 20 phút là dự kiến di chuyển của đội cứu hộ.
 
 Căn cứ phương pháp gồm *Thực hành UX.docx*, Bài 3 mục 2–3 và Bài 4 mục 1–4, *P3 Feature set – MVP*, slide 57, 74–75, 77, *P4 Flow IA design*, slide 18, 43, *P4 User Flow IA*, slide 20, 38–49 và *HCI 08 Task Analysis*, slide 24, 98.
+
+**Sơ đồ màu dùng trong PowerPoint.** [HTA](so-do/01-hta.png), [Task flow](so-do/02-task-flow.png), [User flow](so-do/03-user-flow.png) và [Sitemap](so-do/04-sitemap.png). Hình 2.1–2.4 ở Chương 2 trong [báo cáo Word](../BAO-CAO-RESQROAD.docx) dùng nét đen để in. User flow minh họa luồng #19, còn sơ đồ Mermaid phía trên ghi thêm nhánh đổi dịch vụ và xem Minh Long.
