@@ -2,6 +2,9 @@
 
 [File Figma Design riêng](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV) · [Phạm vi](../PHAM-VI.md)
 
+## 30/12/2026 · 20:15 · v1
+Figma Starter đã hết lượt MCP khi chuẩn bị ghi wireframe. Kiểm tra ảnh thấy nét bản đồ tràn qua chữ S01, S02-G/V và nhãn S04-W/T. Trong UI kit, bật **Clip content** cho [Map/LocationPicker](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV?node-id=2-128). Chưa dùng bản online cho P6 trước khi sửa. Ảnh Q/D/A và S02, S03 có thể dùng cho báo cáo. B đang làm bản ngoại tuyến và wireframe.
+
 ## 30/12/2026 · 20:13 · v1
 [Chạy từ S01](https://www.figma.com/proto/qpgIuNJpbUiclOk7iQfGLV/ResQRoad?page-id=0%3A1&node-id=3-4&starting-point-node-id=3%3A4&scaling=scale-down) · [Thử mất GPS](https://www.figma.com/proto/qpgIuNJpbUiclOk7iQfGLV/ResQRoad?page-id=0%3A1&node-id=3-209&starting-point-node-id=3%3A209&scaling=scale-down) · [UI kit](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV?node-id=2-80)
 
