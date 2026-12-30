@@ -19,6 +19,15 @@ Mức độ 0–4 là ước lượng của người rà trên bản mẫu, cầ
 | H3 · 2 | Thẻ Minh Long có vẻ chọn được nhưng chỉ cho xem và chuyển về An Phát. Điều này có thể làm sai phép đo lựa chọn tự do. | Quyền kiểm soát của người dùng | Tách câu hỏi so sánh khỏi thao tác gửi đơn mẫu. Khi mở rộng prototype, thêm luồng gửi cho đội thứ hai hoặc ghi rõ giới hạn trước khi gửi. |
 | H4 · 2 | S04-W và S04-A tự chuyển sau khoảng 5 và 6 giây theo tài liệu B. Người đọc chậm có thể bỏ qua trạng thái. | Nhận biết trạng thái hệ thống | Giữ lịch sử mốc “Đã tiếp nhận” và “Đã xuất phát” ở T. Kiểm tra xem khách có phân biệt được hai mốc sau khi màn hình đã đổi. |
 
+### Đối chiếu bổ sung qua Figma MCP sau 0a8aec0
+
+H1 và H2 vẫn còn trên bản trực tuyến. S01 có nét bản đồ che một phần dòng mô tả. [S02-E](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV?node-id=3-209) có chấm xanh dù hiện “Chưa có vị trí”. Hai điểm dưới đây được phát hiện khi đọc liên kết và nhãn ở các frame. Mức độ là ước lượng nội bộ.
+
+| Mã và mức | Dấu hiệu trên Figma | Ảnh hưởng và cách kiểm tra lại |
+|---|---|---|
+| H5 · 3 | [S03-C](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV?node-id=3-402) ghi “Vá lốp sau xe máy”. Gửi từ đây dẫn đến S03-L rồi S04-W với nhãn “Vá lốp xe máy”. | Người gọi khó biết đội có nhận đúng dịch vụ. Giữ nhãn qua các bước hoặc giới hạn demo ở lựa chọn mặc định. Tự chạy cả hai nhánh và so dịch vụ từ lúc chọn đến khi chờ báo giá. |
+| H6 · 2 | Từ S03 và S03-C, “Sửa thông tin” luôn dẫn về S02-M kể cả khi ban đầu dùng GPS. | R2 có thể bị hiểu là đã kiểm chứng dù luồng cố định nguồn vị trí. Thử riêng đường GPS và đường đặt ghim, kiểm tra khi quay lại vẫn đúng nguồn và mốc đã chọn. |
+
 ### K1 · Kiểm tra chức năng giữ dữ liệu trước khi thử người dùng
 
 Đây là kiểm tra nội bộ cho R2, tách khỏi bốn nhiệm vụ của người tham gia. Codex chạy JavaScript của [demo HTML](../B/demo.html) tại `fe7a664` trong Node.js với DOM và sự kiện bấm mô phỏng. Mã giữ ba trường và ghim thủ công khi trở về từ S03, cập nhật tọa độ sau lần đặt lại, chặn cả ba trường hợp dữ liệu sai bên dưới và cho đi tiếp khi phục hồi. Phép kiểm tra chỉ xác nhận logic xử lý. Cần kiểm tra hiển thị và thao tác trực tiếp trên bản dùng cho P6.

@@ -60,9 +60,12 @@ flowchart TD
   verify -->|Đặt lại| pin
   verify -->|Xác nhận| fixed["S02-M · Đã ghim"]
   fixed -->|Tìm cứu hộ| pick
-  pick -->|Sửa thông tin| edit{"Nguồn vị trí đã lưu?"}
-  edit -->|GPS| form
-  edit -->|Ghim thủ công trên HTML| fixed
+  pick -->|Sửa thông tin trên Figma| fixed
+  pick -->|Đổi| changed["S03-C · Vá lốp sau xe máy"]
+  changed -->|Đổi| pick
+  changed -->|Sửa thông tin| fixed
+  changed -->|Xem Minh Long| alt
+  changed -->|Gửi · trở về nhãn mặc định| lock
   fixed -->|Sửa vị trí| pin
   pick -->|Xem Minh Long| alt["S03-B · Chỉ so sánh"]
   alt -->|Chọn An Phát| chosen["S03 · An Phát được chọn"]
@@ -114,13 +117,15 @@ Hai bước tạo yêu cầu có thứ tự phụ thuộc, nên dùng nút đi t
 | S02, S02-E, S02-M | Biểu mẫu với GPS, lỗi vị trí hoặc ghim thủ công | Mất GPS dẫn tới E. Có vị trí và đủ dữ liệu mới tìm đội. |
 | S02-G, S02-V | Chọn điểm và kiểm tra | Đặt lại về G. Xác nhận về M. |
 | S02-P | Ảnh minh họa | Tùy chọn, chưa kiểm chứng tải tệp thật. |
-| S03, S03-C, S03-B | Chọn đơn vị và các biến thể | B cho xem Minh Long. Chưa xác minh riêng hành vi C. Chỉ dùng An Phát cho bước gửi. |
+| S03, S03-C, S03-B | Chọn đơn vị và các biến thể | “Đổi” chuyển qua lại giữa “Vá lốp xe máy” và “Vá lốp sau xe máy”. S03-B cho xem Minh Long. Chỉ An Phát đi tiếp được. Gửi từ S03-C làm mất nhãn vừa chọn ở S03-L và S04-W. |
 | S03-L | Đang gửi | Khóa thao tác gửi, đợi mã. |
 | S04-W, S04-Q | Cùng đơn đang chờ | W đợi công ty. Q đợi quyết định của khách. |
 | S04-D | Hộp thoại trên báo giá | Quay lại Q giữ đơn. Đồng ý mới sang A. |
 | S04-A, S04-T | Đã tiếp nhận, sau đó đang xử lý | A chưa tính thời gian đi đường. T cho về trang chính và mở lại đơn. |
 
-**Mô hình và quy tắc điều hướng.** Trang chính là điểm vào chung. Hai bước tạo đơn dùng nút tuần tự, không có menu hay tab riêng trong luồng này. “Tìm cứu hộ” tra theo thông tin sự cố và địa điểm. Danh sách mẫu có hai đội nên chưa cần ô tìm tên. “Sửa thông tin” phải giữ dữ liệu. Nhánh về M khi đã ghim dựa trên [HTML](../B/demo.html), cần kiểm tra riêng ở Figma. Lỗi thiếu vị trí dẫn về bước chọn ghim. Thiếu mốc, mô tả dưới 10 ký tự hoặc thiếu liên hệ thì bản HTML báo lỗi tại biểu mẫu.
+**Mô hình và quy tắc điều hướng.** Trang chính là điểm vào chung. Hai bước tạo đơn dùng nút tuần tự, không có menu hay tab riêng trong luồng này. “Tìm cứu hộ” tra theo thông tin sự cố và địa điểm. Danh sách mẫu có hai đội nên chưa cần ô tìm tên.
+
+**Giữ dữ liệu khi sửa.** Trên [Figma](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV?node-id=3-369), cả S03 và S03-C luôn đưa “Sửa thông tin” về S02-M, phù hợp khi người lái đã ghim thủ công. Trên [HTML](../B/demo.html), vị trí tự động quay về S02, ghim thủ công về S02-M. Đây là hành vi mong muốn cho R2. Lỗi thiếu vị trí dẫn về bước chọn ghim. Thiếu mốc, mô tả dưới 10 ký tự hoặc thiếu liên hệ thì bản HTML báo lỗi tại biểu mẫu.
 
 **Thời gian.** Các khoảng tự chuyển lấy từ [bản v1 của B](../B/TIEN-DO.md). Đây là thời gian mô phỏng phản hồi. Ghi thời gian người dùng thao tác riêng khi thử [T1–T4](P6-DANH-GIA.md). Khoảng 20 phút là dự kiến di chuyển của đội cứu hộ.
 
