@@ -2,6 +2,10 @@
 
 [File Figma Design riêng](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV) · [Phạm vi](../PHAM-VI.md)
 
+## 31/12/2026 · Kịch bản trên điện thoại
+
+[Bản Word](ResQRoad-Kich-ban-dien-thoai.docx) có 19 trang ứng với 19 slide và 5 trang chuẩn bị, hỏi đáp. Codex nhận yêu cầu “xuất hướng dẫn thuyết trình ra 1 file doc để t đọc trên điện thoại”, lấy nội dung từ HUONG-DAN-THUYET-TRINH.md, tách lời nói và thao tác, rút gọn phần chuẩn bị. Đã kiểm tra 24 trang bằng Microsoft Word.
+
 ## 31/12/2026 · B trình bày toàn bộ
 
 [PowerPoint dùng chung](ResQRoad-Thuyet-trinh.pptx) · [Kịch bản và cách cập nhật](HUONG-DAN-THUYET-TRINH.md). Dùng 16 slide chính và 3 phụ lục ẩn. Giữ nguyên bản A. B xác nhận đã làm Wireframe và UI Kit, sửa tương tác hai nút hộp thoại và chạy được các luồng. Đây là kiểm tra nội bộ. Chưa có kết quả phỏng vấn và thử người dùng trong tài liệu đã đồng bộ.
