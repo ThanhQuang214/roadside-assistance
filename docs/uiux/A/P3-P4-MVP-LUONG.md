@@ -130,3 +130,28 @@ Hai bước tạo yêu cầu có thứ tự phụ thuộc, nên dùng nút đi t
 **Thời gian.** Các khoảng tự chuyển lấy từ [bản v1 của B](../B/TIEN-DO.md). Đây là thời gian mô phỏng phản hồi. Ghi thời gian người dùng thao tác riêng khi thử [T1–T4](P6-DANH-GIA.md). Khoảng 20 phút là dự kiến di chuyển của đội cứu hộ.
 
 Căn cứ phương pháp gồm *Thực hành UX.docx*, Bài 3 mục 2–3 và Bài 4 mục 1–4, *P3 Feature set – MVP*, slide 57, 74–75, 77, *P4 Flow IA design*, slide 18, 43, *P4 User Flow IA*, slide 20, 38–49 và *HCI 08 Task Analysis*, slide 24, 98.
+
+### Bộ luồng để phóng to khi bảo vệ
+
+Mở [lưới trên Figma](https://www.figma.com/design/kP2ahc3tZmJpr62NAzzwJP/ResQRoad?node-id=5-2) hoặc [trình xem ngoại tuyến](luong/index.html). Xem [ảnh tổng hợp](luong/anh/00-Tong-quan.png) và [bảng tra mười sơ đồ](luong/README.md). U01–U05 thể hiện luồng chính, nhánh thay thế, lỗi, vòng quay lại và điều hướng. T01–T05 mỗi hình đi theo một đường tới mục tiêu. U04 và T05 minh họa cách sửa dữ liệu trên HTML. U05 làm rõ khác biệt giữa quay lại xem giá và xác nhận trả 190.000 đ. Nhánh đổi dịch vụ và các giới hạn Figma được mô tả trong Mermaid và danh mục màn hình ở trên.
+
+### Nguồn hình cho báo cáo và trình chiếu
+
+Thống nhất dùng nguyên PNG màu từ [thư mục sơ đồ](so-do/) khi chèn vào [Word](../BAO-CAO-RESQROAD.docx) và [PowerPoint](ResQRoad-P1-P6.pptx). Chỉ áp dụng kiểu đen trắng cho phần trình bày văn bản và bảng. Nếu thay đổi luồng, cập nhật hình nguồn trước rồi thay cùng một ảnh ở cả hai tệp.
+
+| Ảnh đã xuất | Vị trí trong Word | Slide | Câu hỏi hình trả lời |
+|---|---|---|---|
+| [HTA](so-do/01-hta.png) | Hình 2.1 | 16 | Người lái phải làm những việc nào, khi nào được bỏ qua hoặc lặp lại? |
+| [Task flow](so-do/02-task-flow.png) | Hình 2.2 | 7 | Khi GPS đúng, người lái làm gì để gửi yêu cầu và biết đã gửi thành công? |
+| [User flow](so-do/03-user-flow.png) | Hình 2.3 | 8 | Khi mất GPS hoặc muốn xem lại giá, người lái đi theo nhánh nào để tiếp tục? |
+| [Sitemap](so-do/04-sitemap.png) | Hình 2.4 | 9 | Vì sao trang chính tách lối tạo yêu cầu và lối xem đơn đang xử lý? |
+
+**Cách tạo hình.** Đầu vào gồm mục tiêu người lái, ca sử dụng UC03, UC04, UC09, UC14, mã màn hình và các điều kiện chuyển bước của đơn #19. Codex hỗ trợ dựng hình bằng Python và ReportLab. Bốn bản vẽ vector được kết xuất ở tỷ lệ 2× thành PNG rộng 2.400 px. Sơ đồ Mermaid phía trên diễn tả thêm nhánh đổi dịch vụ và xem Minh Long, không phải tệp trực tiếp sinh ra PNG.
+
+**Vai trò của Figma.** Đề Thực hành UX, phần 4 mục 1–4 yêu cầu phân tích nhiệm vụ, luồng tác vụ, luồng người dùng và kiến trúc thông tin. Phần 5 mục 2–3 yêu cầu wireframe thể hiện luồng và phát triển bản mẫu. Phụ lục công cụ của phần 4 gợi ý FlowMapp AI và plugin Figma. Nhóm dùng Figma để trình diễn tương tác. Chưa thấy quy định phải dựng lại bốn hình trên trong Figma.
+
+**Khi demo.** Theo *P4 User Flow IA*, slide 20 và *P4 Flow IA design*, slide 26, cần chỉ ra luồng chính, luồng thay thế, lỗi, danh mục màn hình và cách điều hướng. Dùng ba tình huống dưới đây để kiểm tra bản mẫu trước khi báo cáo.
+
+1. GPS đúng, chọn An Phát rồi gửi. Chỉ vào mã #19 ở S04-W và giải thích vì sao đây là mốc kết thúc tác vụ gửi.
+2. Mất GPS ở S02-E, đặt ghim tại S02-G, xem lại ở S02-V và thử đặt lại trước khi xác nhận về S02-M. Dùng HTML nếu cần minh họa việc giữ dữ liệu nhập hoặc chặn mô tả quá ngắn.
+3. Từ S04-Q mở S04-D, quay lại để đối chiếu tổng tiền rồi mới duyệt. Phân biệt S04-A với S04-T, sau đó về S01-T và mở lại đúng đơn. Nút quay lại chỉ đóng hộp thoại. Bản mẫu chưa có nhánh từ chối báo giá.

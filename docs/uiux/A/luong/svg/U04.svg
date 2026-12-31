@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="900" viewBox="0 0 1600 900" font-family="Arial, sans-serif" role="img"><title>U04 · Sửa thông tin và so sánh hai đội trước khi gửi</title><desc>Luồng trên bản HTML. Người lái đã có điểm hẹn và có thể kiểm tra lại biểu mẫu trước khi gửi yêu cầu.</desc><defs>
+<marker id="m0" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#112C46"/></marker>
+<marker id="m1" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#AD430F"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#2058C5"/></marker>
+<marker id="m3" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#006960"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="white" stroke="none" stroke-width="2"/>
+<rect x="48" y="32" width="7" height="22" rx="0" fill="#2058C5" stroke="none" stroke-width="2"/>
+<text x="68" y="50" font-size="19" font-weight="700" fill="#2058C5" text-anchor="start" data-max="0" >U04    /    USER FLOW   /   BIỂU MẪU VÀ CHỌN ĐỘI</text>
+<text x="1552" y="50" font-size="19" font-weight="700" fill="#456179" text-anchor="end" data-max="0" >ResQRoad    /    Cứu hộ xe máy</text>
+<text x="46" y="108" font-size="43" font-weight="700" fill="#112C46" text-anchor="start" data-max="1503" >Sửa thông tin và so sánh hai đội trước khi gửi</text>
+<text x="48" y="150" font-size="23" font-weight="400" fill="#456179" text-anchor="start" data-max="1500" >Luồng trên bản HTML. Người lái đã có điểm hẹn và có thể kiểm tra lại biểu mẫu trước khi gửi yêu cầu.</text>
+<path d="M48 178H1552" fill="none" stroke="#CEDBE5" stroke-width="2"/>
+<rect x="52" y="243" width="226" height="94" rx="15" fill="#112C46" stroke="#112C46" stroke-width="2"/>
+<text x="165" y="280" font-size="17" font-weight="700" fill="white" text-anchor="middle" data-max="214" >S02   /   S02-M</text>
+<text x="165" y="313" font-size="22" font-weight="700" fill="white" text-anchor="middle" data-max="211" >Kiểm tra dữ liệu</text>
+<path fill="#FFF1DF" stroke="#D0762F" stroke-width="2.5" d="M478 218l128 72 -128 72 -128 -72Z"/>
+<text x="478" y="285" font-size="21" font-weight="700" fill="#893609" text-anchor="middle" data-max="154" >Đủ thông</text>
+<text x="478" y="310" font-size="21" font-weight="700" fill="#893609" text-anchor="middle" data-max="150" >tin chưa?</text>
+<rect x="687" y="243" width="226" height="94" rx="15" fill="#E6EFFE" stroke="#6C9DE4" stroke-width="2"/>
+<text x="800" y="280" font-size="17" font-weight="700" fill="#154694" text-anchor="middle" data-max="214" >S03</text>
+<text x="800" y="313" font-size="22" font-weight="700" fill="#154694" text-anchor="middle" data-max="211" >So sánh hai đội</text>
+<path fill="#FFF1DF" stroke="#D0762F" stroke-width="2.5" d="M1118 218l128 72 -128 72 -128 -72Z"/>
+<text x="1118" y="285" font-size="21" font-weight="700" fill="#893609" text-anchor="middle" data-max="154" >Đang chọn</text>
+<text x="1118" y="310" font-size="21" font-weight="700" fill="#893609" text-anchor="middle" data-max="150" >đội nào?</text>
+<rect x="1332" y="243" width="206" height="94" rx="15" fill="#F0F5FC" stroke="#A3BEDD" stroke-width="2"/>
+<text x="1435" y="280" font-size="17" font-weight="700" fill="#456179" text-anchor="middle" data-max="194" >S03-L</text>
+<text x="1435" y="313" font-size="22" font-weight="700" fill="#112C46" text-anchor="middle" data-max="191" >Đang gửi</text>
+<path d="M278 290 L350 290" fill="none" stroke="#112C46" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m0)"/>
+<path d="M606 290 L687 290" fill="none" stroke="#112C46" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m0)"/>
+<text x="646" y="269" font-size="18" font-weight="700" fill="#112C46" text-anchor="middle" data-max="0" paint-order="stroke" stroke="white" stroke-width="9" stroke-linejoin="round">Đủ</text>
+<path d="M913 290 L990 290" fill="none" stroke="#112C46" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m0)"/>
+<path d="M1246 290 L1332 290" fill="none" stroke="#112C46" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m0)"/>
+<text x="1289" y="270" font-size="16" font-weight="700" fill="#112C46" text-anchor="middle" data-max="0" paint-order="stroke" stroke="white" stroke-width="9" stroke-linejoin="round">An Phát</text>
+<rect x="365" y="458" width="226" height="94" rx="15" fill="#FFF2E6" stroke="#EBA675" stroke-width="2"/>
+<text x="478" y="495" font-size="17" font-weight="700" fill="#923B10" text-anchor="middle" data-max="214" >S02   /   S02-M</text>
+<text x="478" y="528" font-size="22" font-weight="700" fill="#923B10" text-anchor="middle" data-max="211" >Báo thiếu dữ liệu</text>
+<path d="M478 362 L478 458" fill="none" stroke="#AD430F" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="478" y="419" font-size="18" font-weight="700" fill="#AD430F" text-anchor="middle" data-max="0" paint-order="stroke" stroke="white" stroke-width="9" stroke-linejoin="round">Thiếu</text>
+<path d="M365 505 L165 505 L165 337" fill="none" stroke="#AD430F" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="262" y="488" font-size="18" font-weight="700" fill="#AD430F" text-anchor="middle" data-max="0" paint-order="stroke" stroke="white" stroke-width="9" stroke-linejoin="round">Bổ sung</text>
+<path d="M800 337 L800 414 L640 414 L640 598 L77 598 L77 337" fill="none" stroke="#AD430F" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="350" y="584" font-size="18" font-weight="700" fill="#AD430F" text-anchor="middle" data-max="0" paint-order="stroke" stroke="white" stroke-width="9" stroke-linejoin="round">Sửa thông tin ở bước 1</text>
+<rect x="1005" y="458" width="226" height="94" rx="15" fill="#FFF2E6" stroke="#EBA675" stroke-width="2"/>
+<text x="1118" y="495" font-size="17" font-weight="700" fill="#923B10" text-anchor="middle" data-max="214" >S03    /    Chỉ xem</text>
+<text x="1118" y="528" font-size="22" font-weight="700" fill="#923B10" text-anchor="middle" data-max="211" >Minh Long</text>
+<path d="M1118 362 L1118 458" fill="none" stroke="#112C46" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m0)"/>
+<text x="1118" y="417" font-size="18" font-weight="700" fill="#112C46" text-anchor="middle" data-max="0" paint-order="stroke" stroke="white" stroke-width="9" stroke-linejoin="round">Minh Long</text>
+<path d="M1005 505 L881 505 L881 337" fill="none" stroke="#AD430F" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="939" y="535" font-size="16" font-weight="700" fill="#AD430F" text-anchor="middle" data-max="0" paint-order="stroke" stroke="white" stroke-width="9" stroke-linejoin="round">Chọn An Phát</text>
+<rect x="1322" y="458" width="226" height="94" rx="15" fill="#006960" stroke="#006960" stroke-width="2"/>
+<text x="1435" y="495" font-size="17" font-weight="700" fill="white" text-anchor="middle" data-max="214" >S04-W</text>
+<text x="1435" y="528" font-size="22" font-weight="700" fill="white" text-anchor="middle" data-max="211" >Nhận mã #19</text>
+<path d="M1435 337 L1435 458" fill="none" stroke="#2058C5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" marker-end="url(#m2)"/>
+<text x="1435" y="407" font-size="18" font-weight="700" fill="#2058C5" text-anchor="middle" data-max="0" paint-order="stroke" stroke="white" stroke-width="9" stroke-linejoin="round">1,2 giây</text>
+<rect x="48" y="648" width="1504" height="136" rx="14" fill="#EFF5FA" stroke="none" stroke-width="2"/>
+<text x="74" y="687" font-size="21" font-weight="700" fill="#2058C5" text-anchor="start" data-max="0" >Dữ liệu cần có</text>
+<text x="74" y="724" font-size="22" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >Mốc địa chỉ, mô tả 10–500 ký tự</text>
+<text x="74" y="754" font-size="22" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >và số liên hệ. Ảnh là tùy chọn.</text>
+<text x="562" y="687" font-size="21" font-weight="700" fill="#2058C5" text-anchor="start" data-max="0" >Giá và thời gian dự kiến</text>
+<text x="562" y="724" font-size="22" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >Minh Long 145.000 đ, 30 phút.</text>
+<text x="562" y="754" font-size="22" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >An Phát 160.000 đ, 20 phút.</text>
+<text x="1047" y="687" font-size="21" font-weight="700" fill="#2058C5" text-anchor="start" data-max="0" >Giới hạn của đơn mẫu</text>
+<text x="1047" y="724" font-size="22" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >Chỉ An Phát nhận đơn #19.</text>
+<text x="1047" y="754" font-size="22" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >Minh Long dùng để so sánh.</text>
+<path d="M48 820H1552" fill="none" stroke="#CEDBE5" stroke-width="2"/>
+<path d="M48 859 L100 859" fill="none" stroke="#112C46" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m0)"/>
+<text x="116" y="866" font-size="19" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >Thao tác của khách</text>
+<path d="M340 859 L392 859" fill="none" stroke="#AD430F" stroke-width="3" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="408" y="866" font-size="19" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >Sửa hoặc quay lại</text>
+<path d="M617 859 L669 859" fill="none" stroke="#2058C5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" marker-end="url(#m2)"/>
+<text x="685" y="866" font-size="19" font-weight="400" fill="#112C46" text-anchor="start" data-max="0" >Phản hồi mô phỏng</text>
+<text x="1552" y="867" font-size="19" font-weight="700" fill="#456179" text-anchor="end" data-max="566" >R2   ·   K1 trên HTML       /       R3–R4   ·   T2</text>
+</svg>
