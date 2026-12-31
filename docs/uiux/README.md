@@ -1,11 +1,11 @@
 # ResQRoad · Bắt đầu công việc nhóm UI/UX
 
-Hai người làm song song trên nhánh **`uiux/resqroad`**. Đọc [luồng v1](PHAM-VI.md), [tiến độ A](A/TIEN-DO.md) và [tiến độ B](B/TIEN-DO.md). B đọc [bàn giao luồng Figma](A/figma-flows/README.md) trước khi vẽ. A và B xem [mốc 17](A/TIEN-DO.md) để chốt phần còn thiếu. Dùng [18 slide](A/ResQRoad-P1-P6.pptx) để tập. Bộ 10 slide và prompt khởi tạo ở cuối trang chỉ để tham khảo.
+Hai người làm song song trên nhánh **`uiux/resqroad`**. Đọc [luồng v1](PHAM-VI.md), [tiến độ A](A/TIEN-DO.md) và [tiến độ B](B/TIEN-DO.md). Mở [lưới sơ đồ Figma](https://www.figma.com/design/kP2ahc3tZmJpr62NAzzwJP/ResQRoad?node-id=5-2) hoặc [bộ sơ đồ ngoại tuyến](A/luong/index.html) khi bảo vệ. B tập trung [kiểm tra bản mẫu](A/figma-flows/README.md), không cần vẽ lại luồng trên Figma. Xem [mốc 21](A/TIEN-DO.md). Dùng [18 slide](A/ResQRoad-P1-P6.pptx) để tập. Bộ 10 slide và prompt khởi tạo ở cuối trang chỉ để tham khảo.
 
 | Người | Tự quyết và chịu trách nhiệm tới bản cuối | Giao sớm để người kia dùng |
 |---|---|---|
 | **A · UX và Word** | P1–P3, logic P4, kịch bản và phân tích P6, ghép báo cáo Word. Soạn sẵn tiêu đề, ý chính, nguồn và lời nói cho slide nghiên cứu, luồng và đánh giá. | Luồng đã có ở [PHAM-VI.md](PHAM-VI.md). Đẩy dần nội dung trình chiếu vào `A/NOI-DUNG-SLIDE.md` theo từng phần. |
-| **B · Figma và PowerPoint** | Bố cục và điều hướng P4, UI kit, wireframe và prototype tương tác P5, viết đoạn giải thích thiết kế kèm hình cho Word, ghép slide và chạy demo. | Bàn giao link từng luồng, link chạy và ảnh PNG vào `B/exports/`. Cập nhật `B/TIEN-DO.md` sau từng mốc. |
+| **B · Figma và PowerPoint** | Bố cục và điều hướng P4, UI kit, wireframe và prototype tương tác P5, viết đoạn giải thích thiết kế kèm hình cho Word, ghép slide và chạy demo. | Bàn giao link chạy, ảnh UI Kit và màn hình đã sửa vào `B/exports/`. Cập nhật `B/TIEN-DO.md` sau từng mốc. |
 
 **Chỉ phụ thuộc nhau ở điểm ghép.** A có thể viết báo cáo với mã frame trước khi nhận hình. B tự chọn bố cục, chữ, màu, component và cách nối theo luồng. Khi cần đổi hành vi, ghi đề xuất vào tiến độ của mình gồm mã frame, hiện trạng, thay đổi và lý do. A cập nhật phiên bản phạm vi sau khi thống nhất. Trong lúc chờ, tiếp tục phần độc lập. Nếu thiếu thời gian, ưu tiên đường chính, nhánh mất GPS, duyệt giá và ảnh dự phòng trước các màn hình khác.
 

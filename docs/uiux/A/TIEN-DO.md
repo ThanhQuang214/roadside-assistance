@@ -1,5 +1,17 @@
 # A · Nghiên cứu, luồng và báo cáo
 
+## Mốc 21 · Lưới sơ đồ trên Figma và bản ngoại tuyến
+
+- [Figma riêng của A](https://www.figma.com/design/kP2ahc3tZmJpr62NAzzwJP/ResQRoad?node-id=5-2) có 5 User Flow và 5 Task Flow. Đã kiểm tra ảnh toàn bảng, ẩn bốn khung nháp cũ và giữ nguyên prototype của B. Các khung dùng chữ, khối, đường nối có thể chỉnh sửa và 26 vị trí ảnh lấy từ thư mục B. Quyền xem của người khác cần kiểm tra từ tài khoản được chia sẻ.
+- Xem [đối chiếu R1–R7](luong/README.md) và [lời trình bày](NOI-DUNG-SLIDE.md). Dùng U01 để giới thiệu và U05 để phân tích quyết định về phụ phí. U02 mở từ danh sách khi cần.
+- Đã kiểm tra 10 hình trong [trình xem](luong/index.html) trên Edge. Trên HTML, đổi từ GPS sang ghim vẫn giữ mô tả và liên hệ (T05). Đóng hộp thoại rồi mở lại vẫn thấy tổng 190.000 đ và có thể duyệt (U05). Đây là kiểm tra chức năng. B tiếp tục kiểm tra prototype và bàn giao hình đã sửa.
+
+## Mốc 20 · Trình chiếu luồng ngoại tuyến
+
+- Mở [trình xem](luong/index.html) hoặc [ảnh tổng hợp](luong/anh/00-Tong-quan.png). Đã có bốn User Flow và bốn Task Flow dưới dạng [PNG](luong/anh/) và [SVG](luong/svg/). Dùng T01 → U01 → U02 ở slide 7, 8, 10. [Lời trình bày](NOI-DUNG-SLIDE.md) đã ghi cách mở hình.
+- A đã dựng bộ luồng ngoài Figma. B tập trung vào prototype, ảnh UI Kit và màn hình đã sửa. Giữ nguyên các ảnh cũ trong Word, PowerPoint và bốn ảnh tham khảo ở figma-flows. Khi cập nhật màn hình, dùng [bảng đối chiếu](luong/README.md) để kiểm tra và xuất lại hình liên quan.
+- Codex hỗ trợ dựng SVG và xuất PNG từ sơ đồ nghiệp vụ, ảnh B và demo HTML. Đã kiểm tra bố cục, mở tám hình, bộ lọc, chuyển hình, phóng to và toàn màn hình trong Edge. Đây là kiểm tra công cụ trình chiếu. Dữ liệu người dùng vẫn cần thu thập riêng.
+
 ## Mốc 19 · Đồng bộ chân dung và hành trình với PowerPoint
 
 - Đã sửa nét viền má của Mai và Nam tại [nguồn Canvas](nguoi-dung/dung-hinh.cjs), dựng lại ảnh và thay trực tiếp vào [báo cáo](../BAO-CAO-RESQROAD.docx). So sánh ảnh 20 trang bằng Microsoft Word cho thấy chỉ khuôn mặt ở trang 4 và 5 thay đổi.

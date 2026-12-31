@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResQRoad · Luồng tương tác</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#112c46;background:#edf2f6;font:16px/1.4 Arial,sans-serif}
+main{max-width:1590px;margin:auto;padding:36px 4vw 60px}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;color:#2058c5;letter-spacing:.03em}h1{margin:8px 0 2px;font-size:clamp(24px,3vw,42px);letter-spacing:-.03em}p{margin:4px 0 16px;color:#456179}
+a,button{color:inherit;font:inherit;font-weight:bold;text-decoration:none;cursor:pointer}button,.link{border:1px solid #b9cad9;border-radius:9px;padding:8px 14px;background:white}
+button:hover,.link:hover,button[aria-pressed=true]{color:white;background:#174aa8;border-color:#174aa8}nav{margin:20px 0 25px}nav div{display:flex;gap:7px;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 24px}
+.item{display:block}.item img{width:100%;display:block;border:1px solid #cbd8e3;border-radius:9px;background:white;aspect-ratio:16/9;object-fit:contain}
+.item:hover img{outline:3px solid #2058c5}.item b{color:#2058c5;margin-right:12px}.task b{color:#006960}.item .name{margin:10px 0 0;font-size:18px}
+footer{margin-top:32px;color:#456179}#stage{position:fixed;inset:0;background:#101e2b;color:white;z-index:5}#stage[hidden]{display:none}
+#viewport{position:absolute;inset:0 0 58px;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+#viewport:active{cursor:grabbing}#sheet{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+#tools{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;height:58px;gap:8px;padding:5px 12px;background:#142e43}
+#tools button,#tools a{padding:6px 12px;border:none;background:#2c465b;color:white;border-radius:6px;white-space:nowrap}#tools button:hover,#tools a:hover{background:#2058c5}
+#info{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 12px}
+@media(max-width:760px){#grid{grid-template-columns:1fr}#tools{gap:4px;padding:3px}#tools button,#tools a{padding:6px 7px;font-size:14px}#info,#svg,#full{display:none}main{padding-top:20px}}
+</style></head>
+<body><main><header><span class="brand">ResQRoad &nbsp; / &nbsp; Cứu hộ xe máy</span><a class="link" href="anh/00-Tong-quan.png">Xem ảnh tổng hợp ↗</a></header>
+<h1>Luồng gọi cứu hộ và theo dõi đơn #19</h1>
+<p>Chọn một sơ đồ để trình chiếu. Cuộn để phóng to, kéo để di chuyển, dùng ← → để đổi hình và Esc để trở về.</p>
+<nav><div><button data-filter="" aria-pressed="true">Tất cả</button><button data-filter="U">User Flow</button><button data-filter="T">Task Flow</button></div></nav>
+<div id="grid"></div>
+<footer>Giá và thời gian là dữ liệu minh họa. <a href="README.md">Đối chiếu nghiệp vụ</a> · <a href="../../B/demo.html">Chạy demo HTML</a></footer></main>
+<section id="stage" hidden aria-label="Trình chiếu"><div id="viewport"><img id="sheet" alt="" draggable="false"></div><div id="tools">
+<button id="close">← Trở về</button><span id="info"></span>
+<button id="prev" title="Sơ đồ trước">‹</button><button id="next" title="Sơ đồ sau">›</button>
+<button id="minus" title="Thu nhỏ">−</button><button id="fit" title="Vừa màn hình">Vừa</button><button id="plus" title="Phóng to">+</button>
+<a id="png" download>PNG</a><a id="svg" download>SVG</a><button id="full">Toàn màn hình</button></div></section>
+<script>
+const all=[['U01','Tổng quan đơn #19'],['U02','Mất GPS và đặt lại ghim'],['U03','Chuyển màn hình và mở lại đơn'],['U04','Sửa thông tin và so sánh hai đội'],['U05','Xem lại phụ phí trước khi duyệt giá'],['T01','Gửi yêu cầu'],['T02','Xác nhận điểm hẹn'],['T03','Duyệt báo giá'],['T04','Tìm lại đơn'],['T05','Sửa điểm hẹn và giữ dữ liệu']]
+const $=id=>document.getElementById(id),v=$('viewport'),im=$('sheet'),stage=$('stage')
+let id='',filter='',scale=1,x=0,y=0,drag=null
+function grid(){ $('grid').innerHTML=all.filter(([key])=>key.startsWith(filter)).map(([k,t])=>'<a class="item '+(k[0]==='T'?'task':'')+'" href="#'+k+'"><img alt="'+t+'" src="anh/'+k+'.png"><div class="name"><b>'+k+'</b>'+t+'</div></a>').join('') }
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(a=>a.setAttribute('aria-pressed',a===b));grid()})
+function paint(){
+ let w=Math.min(v.clientWidth,v.clientHeight*16/9),h=w*9/16
+ let mx=Math.max(0,(w*scale-v.clientWidth)/2),my=Math.max(0,(h*scale-v.clientHeight)/2)
+ x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))
+ im.style.width=w+'px';im.style.height=h+'px'
+ im.style.transform='translate('+((v.clientWidth-w*scale)/2+x)+'px,'+((v.clientHeight-h*scale)/2+y)+'px) scale('+scale+')'
+ $('fit').textContent=scale===1?'Vừa':Math.round(scale*100)+'%'
+}
+function reset(){x=y=0;scale=1;paint()}
+function zoom(f,cx=0,cy=0){let s=Math.max(1,Math.min(6,scale*f));x=cx-(cx-x)*s/scale;y=cy-(cy-y)*s/scale;scale=s;paint()}
+function show(){let match=all.find(([k])=>k===location.hash.slice(1));stage.hidden=!match;document.body.style.overflow=match?'hidden':''
+ if(!match){id='';return}
+ id=match[0];$('info').textContent=id+'   /   '+match[1];im.alt=match[1];im.src=$('svg').href='svg/'+id+'.svg';$('png').href='anh/'+id+'.png';reset()
+}
+function move(delta){let list=all.filter(([k])=>k.startsWith(filter)&&id.startsWith(filter));if(!list.length)list=all
+ location.hash=list[(list.findIndex(([k])=>k===id)+delta+list.length)%list.length][0]}
+$('close').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();history.replaceState(null,'',location.href.split('#')[0]);show()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(1/1.4);$('fit').onclick=reset
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()
+v.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-v.clientWidth/2,e.clientY-v.clientHeight/2)}
+v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]}
+v.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];paint()}}
+v.onlostpointercapture=v.onpointerup=v.onpointercancel=()=>drag=null
+v.ondblclick=e=>scale>1?reset():zoom(2,e.clientX-v.clientWidth/2,e.clientY-v.clientHeight/2)
+window.onkeydown=e=>{if(!id)return;let k={ArrowLeft:'prev',ArrowRight:'next',Escape:'close','+':'plus','=':'plus','-':'minus','0':'fit',f:'full'}[e.key];if(k){e.preventDefault();$(k).click()}}
+window.onresize=paint;window.onhashchange=show;grid();show()
+</script></body></html>

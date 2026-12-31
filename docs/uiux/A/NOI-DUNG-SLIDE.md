@@ -2,7 +2,7 @@
 
 Dùng [bản A gồm 18 slide](ResQRoad-P1-P6.pptx). A mở câu chuyện và giải thích phạm vi ở slide 1–8. B trình bày điều hướng và chạy demo ở slide 9–13. A trở lại ở slide 14–15 để kết luận. Giữ slide 15 trên màn hình khi mời đặt câu hỏi. Chỉ mở slide 16–18 khi cần.
 
-**Chuẩn bị trước buổi nói.** B mở sẵn [prototype từ S01](https://www.figma.com/proto/qpgIuNJpbUiclOk7iQfGLV/ResQRoad?page-id=0%3A1&node-id=3-4&starting-point-node-id=3%3A4&scaling=scale-down), [demo HTML cục bộ](../B/demo.html) và U02 nếu B đã bàn giao. Thử đường dẫn ở slide 10 trong chế độ trình chiếu. Slide 11 dẫn đến UI Kit, chỉ mở khi cần giải thích thành phần. Các chỉ dẫn in nghiêng dành cho người thao tác. Tên nút dưới đây theo HTML. Figma dùng dữ liệu cố định.
+**Chuẩn bị trước buổi nói.** B mở sẵn [prototype từ S01](https://www.figma.com/proto/qpgIuNJpbUiclOk7iQfGLV/ResQRoad?page-id=0%3A1&node-id=3-4&starting-point-node-id=3%3A4&scaling=scale-down), [demo HTML cục bộ](../B/demo.html) và [lưới sơ đồ Figma](https://www.figma.com/design/kP2ahc3tZmJpr62NAzzwJP/ResQRoad?node-id=5-2). Dự phòng bằng [bộ luồng ngoại tuyến](luong/index.html). Thử đường dẫn ở slide 10 trong chế độ trình chiếu. Slide 11 dẫn đến UI Kit, chỉ mở khi cần giải thích thành phần. Các chỉ dẫn in nghiêng dành cho người thao tác. Tên nút dưới đây theo HTML. Figma dùng dữ liệu cố định.
 
 ## A · Từ một lần hỏng xe đến đơn cứu hộ
 
@@ -38,13 +38,13 @@ Dùng [bản A gồm 18 slide](ResQRoad-P1-P6.pptx). A mở câu chuyện và gi
 
 ### Slide 7 · Khi nào coi như đã gửi xong?
 
-*Theo [task flow, Hình 2.2](so-do/02-task-flow.png) từ S01 đến S04-W. Nếu dùng T01 của B, dừng ở cùng điểm.*
+*Theo [task flow, Hình 2.2](so-do/02-task-flow.png) từ S01 đến S04-W. Mở [T01](luong/anh/T01.png) nếu cần xem từng màn hình. Dừng ở mã #19.*
 
 “Giả sử vị trí đã đúng. Người lái mở biểu mẫu, kiểm tra sự cố, chọn An Phát và gửi một lần. Khi thấy mã #19, người lái biết yêu cầu đã được gửi. Đến đây nhiệm vụ gửi đã xong. Công ty vẫn chưa báo tổng tiền.”
 
 ### Slide 8 · Khi phải quay lại
 
-*Trên [user flow, Hình 2.3](so-do/03-user-flow.png) hoặc U01 đã đối chiếu, chỉ hai vòng quay lại.*
+*Trên [user flow, Hình 2.3](so-do/03-user-flow.png) hoặc [U01 tổng quan](luong/anh/U01.png), chỉ hai vòng quay lại.*
 
 “Ở vòng đầu, Mai đặt lại ghim nếu thấy sai cổng. Ở vòng sau, Nam đóng hộp thoại để xem lại phụ phí mà vẫn giữ đơn #19. Nét liền là thao tác của khách, nét đứt là phản hồi tự động trong bản mẫu.”
 
@@ -58,11 +58,11 @@ Dùng [bản A gồm 18 slide](ResQRoad-P1-P6.pptx). A mở câu chuyện và gi
 
 “Nam có thể mở thẳng thẻ đơn #19 để xem tiến độ. Còn nếu bắt đầu một yêu cầu mới, anh chọn ‘Gọi cứu hộ ngay’. Em sẽ đi từ lối thứ hai, rồi quay về đây để mở lại đúng đơn vừa gửi.”
 
-### Slide 10 · Phóng to U02 rồi chuyển sang demo
+### Slide 10 · Kiểm tra điểm hẹn trên bản mẫu
 
-*Đưa U02 của B lên toàn màn hình nếu đã có. Phóng to cặp S02-E và S02-G, sau đó dịch sang S02-V và S02-M. Nếu chưa có U02, dùng lần lượt các ảnh [thiếu vị trí](../B/anh/S02-E.png), [đặt ghim](../B/anh/S02-G.png), [kiểm tra](../B/anh/S02-V.png) và [đã xác nhận](../B/anh/S02-M.png).*
+*Chuyển sang bản mẫu. Nếu cần giải thích nhánh đặt lại ghim, chọn U02 trong [danh sách](luong/index.html).*
 
-“Đây là chỗ Mai có thể phát hiện sai cổng. Khi chưa có vị trí, Mai chọn đặt ghim rồi chạm vào bản đồ. Ở hình thứ ba, Mai đã chọn một điểm nhưng vẫn có thể đổi ý.” *Chỉ đường từ V về G.* “Nếu mốc sai, Mai đặt lại. Khi xác nhận, cô thấy điểm hẹn trên biểu mẫu và có thể tìm đội.”
+“Đây là chỗ Mai có thể phát hiện sai cổng. Khi chưa có vị trí, Mai chọn đặt ghim rồi chạm vào bản đồ. Trước khi xác nhận, Mai đã chọn một điểm nhưng vẫn có thể đổi ý.” *Chỉ nút Đặt lại.* “Nếu mốc sai, Mai đặt lại. Khi xác nhận, cô thấy điểm hẹn trên biểu mẫu và có thể tìm đội.”
 
 **Chuyển sang cửa sổ demo tại S01.** “Bây giờ em sẽ thử đặt sai một lần rồi sửa ngay trên bản mẫu.” *Nêu rõ đang dùng Figma hay HTML. Chọn Gọi cứu hộ ngay → Mất GPS → Đặt ghim → chạm bản đồ → Đặt lại → chọn lại → Xác nhận điểm. Chỉ mốc trên biểu mẫu rồi chọn Tìm cứu hộ. Với Figma, giải thích rằng thao tác chuyển giữa các điểm mẫu cố định.*
 
@@ -102,6 +102,13 @@ Dùng [bản A gồm 18 slide](ResQRoad-P1-P6.pptx). A mở câu chuyện và gi
 
 “Quay lại câu chuyện của Mai và Nam, nhóm muốn biết ba điều. Người lái có hẹn đúng cổng, biết mình đồng ý trả bao nhiêu và biết lúc nào bắt đầu chờ 20 phút không? Nhóm em xin cảm ơn và mời thầy cùng các bạn đặt câu hỏi.”
 
+## Khi cần xem từng thao tác
+
+- Slide 11. Mở [U04](luong/index.html#U04) để giải thích trường hợp thiếu thông tin và lý do chỉ gửi được qua An Phát. [T05](luong/index.html#T05) minh họa cách giữ dữ liệu khi sửa vị trí trên HTML.
+- Slide 12. Mở [U05](luong/index.html#U05) để chỉ nhánh quay lại xem phụ phí và [T03](luong/index.html#T03) để đối chiếu giá ước tính với tổng cần duyệt.
+- Slide 13. Mở [T04](luong/index.html#T04) để chỉ lúc bắt đầu tính 20 phút và cách tìm lại mã #19.
+- Nếu được hỏi cách vẽ, giải thích nhóm dùng Codex hỗ trợ chuyển các bước đã đối chiếu với ca sử dụng, ảnh màn hình và HTML thành SVG rồi xuất PNG bằng trình duyệt. Bản Figma riêng dùng chữ, khối và mũi tên chỉnh sửa được, kèm ảnh màn hình của nhóm. Bốn ảnh gốc đang chèn ở Chương 2 và PowerPoint được dựng riêng bằng ReportLab.
+
 ## Nếu demo gặp trục trặc
 
 - **Figma không tải hoặc bản đồ che chữ.** B nói “Em chuyển sang bản HTML chạy trên máy để minh họa cùng tình huống. Phản hồi của công ty được mô phỏng.” Mở [HTML](../B/demo.html) và chọn Mất GPS nếu cần vào thẳng nhánh của Mai.
@@ -114,7 +121,7 @@ Dùng [bản A gồm 18 slide](ResQRoad-P1-P6.pptx). A mở câu chuyện và gi
 
 **Vì sao cần HTA khi đã có hai luồng?** “HTA chia mục tiêu gọi cứu hộ thành những việc nhỏ và cho biết khi nào cần làm lại. Chẳng hạn, sai cổng thì quay lại đặt ghim. Task flow chỉ đi một đường đến mã đơn. User flow cho thấy người lái có thể rẽ nhánh ở đâu.”
 
-**Vì sao duyệt giá bằng hộp thoại?** *B trở về slide 9 hoặc mở U03 nếu đã có.* “Khách đang xem đơn #19. Hộp thoại nhắc lại tổng tiền ngay tại đơn đó. Đóng hộp thoại đưa khách từ S04-D về S04-Q để kiểm tra giá. Khi đội đã đi, thẻ S01-T mở lại S04-T.”
+**Vì sao duyệt giá bằng hộp thoại?** *B trở về slide 9 hoặc mở [U03](luong/anh/U03.png).* “Khách đang xem đơn #19. Hộp thoại nhắc lại tổng tiền ngay tại đơn đó. Đóng hộp thoại đưa khách từ S04-D về S04-Q để kiểm tra giá. Khi đội đã đi, thẻ S01-T mở lại S04-T.”
 
 ### Slide 17 · A nối nhu cầu với use case và phép thử
 
@@ -133,5 +140,5 @@ Dùng [bản A gồm 18 slide](ResQRoad-P1-P6.pptx). A mở câu chuyện và gi
 ## Tài liệu để tra khi tập nói
 
 - **Tình huống và giả định** · [P1, M1–M3](P1-NGUON.md), [P2, hành trình Mai và Nam](P2-HANH-TRINH.md), [báo cáo, mục 1.4–1.5](../BAO-CAO-RESQROAD.docx).
-- **Phạm vi và luồng** · [Báo cáo, mục 2.2 và Hình 2.2–2.3](../BAO-CAO-RESQROAD.docx), [P3–P4, US1–US7 và danh mục màn hình](P3-P4-MVP-LUONG.md), [bàn giao U01, T01, U02, U03](figma-flows/README.md). T01 là sơ đồ tác vụ, T1 là nhiệm vụ thử.
+- **Phạm vi và luồng** · [Báo cáo, mục 2.2 và Hình 2.2–2.3](../BAO-CAO-RESQROAD.docx), [P3–P4, US1–US7 và danh mục màn hình](P3-P4-MVP-LUONG.md), [bộ mười sơ đồ và cách trình chiếu](luong/README.md). T01 là sơ đồ tác vụ, T1 là nhiệm vụ thử.
 - **Bản mẫu và đánh giá** · [Thiết kế và nhật ký của B](../B/THIET-KE.md), [P6, H1–H6, K1 và T1–T4](P6-DANH-GIA.md), [báo cáo, mục 4.3](../BAO-CAO-RESQROAD.docx). Nguồn theo từng slide có trong Notes.
