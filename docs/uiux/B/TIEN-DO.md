@@ -2,6 +2,12 @@
 
 [File Figma Design riêng](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV) · [Phạm vi](../PHAM-VI.md)
 
+## 31/12/2026 · B trình bày toàn bộ
+
+[PowerPoint dùng chung](ResQRoad-Thuyet-trinh.pptx) · [Kịch bản và cách cập nhật](HUONG-DAN-THUYET-TRINH.md). Dùng 16 slide chính và 3 phụ lục ẩn. Giữ nguyên bản A. B xác nhận đã làm Wireframe và UI Kit, sửa tương tác hai nút hộp thoại và chạy được các luồng. Đây là kiểm tra nội bộ. Chưa có kết quả phỏng vấn và thử người dùng trong tài liệu đã đồng bộ.
+
+Prompt cho Codex (trích nguyên văn) “t sẽ là người thuyết trình hết, nên hãy hướng dẫn t cập nhật nốt và gộp hay làm thành 1 slide hoàn chỉnh đủ các phần và hướng dẫn t thuyết trình toàn bộ”. Dùng bản A tại 3e4a49b, lời nói hai người, P6, phiếu thực địa và nhật ký B. Viết lại Notes, bổ sung slide 15, nối hình slide 7–8 tới bảng luồng của A, kiểm tra ảnh bằng PowerPoint. Chưa lấy được ảnh Figma mới do hạn mức MCP. Cần cập nhật ảnh S04-D ở slide 12 và kiểm tra liên kết bằng tài khoản trình chiếu.
+
 ## 30/12/2026 · Tách trang Figma
 
 Codex nhận yêu cầu “t cần chia làm nhiều tab chứ để chung rối quá” cùng ảnh canvas và danh sách frame v1. Đã cập nhật [plugin cục bộ](figma/manifest.json) để giữ nguyên trang Hi-fi & Prototype, tạo trang Wireframe và chuyển nguyên khung UI Kit sang trang riêng. Chạy theo [hướng dẫn](THIET-KE.md#chạy-thử-và-giới-hạn). Kiểm tra mô phỏng hai lần cho 17 wireframe, không sinh trùng. Figma MCP vẫn hết lượt, chưa áp dụng trên file thật. Sau khi chạy cần kiểm tra lại đường bấm và bố cục.
