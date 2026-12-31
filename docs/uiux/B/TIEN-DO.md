@@ -2,6 +2,10 @@
 
 [File Figma Design riêng](https://www.figma.com/design/qpgIuNJpbUiclOk7iQfGLV) · [Phạm vi](../PHAM-VI.md)
 
+## 31/12/2026 · Ví dụ P6
+
+[Bản minh họa](ResQRoad-P6-mo-phong.pptx) tách riêng khỏi PowerPoint chính. Codex dùng bốn nhiệm vụ trong phiếu thực địa để minh họa cách ghi thời gian và phân biệt hoàn thành độc lập với có trợ giúp. Slide 15 và Notes ghi rõ số liệu giả định. Không dùng làm kết quả thực địa. Bản này sử dụng ảnh từ PowerPoint đã lưu trong repo.
+
 ## 31/12/2026 · Kịch bản trên điện thoại
 
 [Bản Word](ResQRoad-Kich-ban-dien-thoai.docx) có 19 trang ứng với 19 slide và 5 trang chuẩn bị, hỏi đáp. Codex nhận yêu cầu “xuất hướng dẫn thuyết trình ra 1 file doc để t đọc trên điện thoại”, lấy nội dung từ HUONG-DAN-THUYET-TRINH.md, tách lời nói và thao tác, rút gọn phần chuẩn bị. Đã kiểm tra 24 trang bằng Microsoft Word.
